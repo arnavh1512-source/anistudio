@@ -110,7 +110,7 @@ def review(ws, take_id=None):
         sheet = Image.new("RGB", (216 * len(tiles), 384), "white")
         for i, im in enumerate(tiles):
             sheet.paste(im, (i * 216, 0))
-        sheet.save(ws / "review/safezones.jpg", quality=88)
+        (ws / "review").mkdir(exist_ok=True); sheet.save(ws / "review/safezones.jpg", quality=88)
     sys.path.insert(0, str(Path(__file__).resolve().parent)); import ep_build
     phone = {}
     for c in m["audio_cues"]:

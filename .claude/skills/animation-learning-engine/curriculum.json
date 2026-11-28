@@ -839,6 +839,25 @@
     "cuts and lines land where the reference's do (within 0.2 s)",
     "the background is alive but quieter than the speakers"
    ]
+  },
+  {
+   "id": "crowd-volume",
+   "name": "Volume as a crowd (pour, pile, plug, mesh)",
+   "prereqs": [
+    "motion-in-picture"
+   ],
+   "mastery": 0,
+   "refs": [
+    "reference-ig-06"
+   ],
+   "evidence": [],
+   "next_review": "2026-11-28",
+   "criteria": [
+    "the mass is hundreds of individual particles, each moving on its own",
+    "the flow reads as a funnel or stream that is dense at the source and thins out",
+    "what lands piles up and stays (world memory)",
+    "the plug and the mesh go from messy to clean, readable at a glance"
+   ]
   }
  ]
 }
