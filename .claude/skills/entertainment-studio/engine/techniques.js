@@ -80,3 +80,44 @@ function foldLayer(J,t0,t,o){ const u=t-t0; if(u<0) return J; const amp=o.amp||.
   const R=(p,c,a)=>{ const dx=p[0]-c[0], dy=p[1]-c[1], cs=Math.cos(a), sn=Math.sin(a); return [c[0]+dx*cs-dy*sn, c[1]+dx*sn+dy*cs, p[2]] };
   const out={...J}, a=th*d; for(const n of ['chest','neck','head','shR','elR','haR','shL','elL','haL']) out[n]=R(J[n],[px,py],a);
   out.head=R(out.head,out.neck,a*.5); return out }
+//   drawStickRef(J, col, o) the reference stick look (owner, 2026-11-29: "you changed the way the stick figure should look"):
+//                         one hip point and one shoulder point (no doubled hip/clavicle lines), thick limbs about 5% of body
+//                         height, a big round head about 21% of body height sitting on the shoulders with no neck, round
+//                         ends for hands and feet. Measured on reference-ig-03. o = {h (body height px, default from J), shade}.
+function drawStickRef(J,col,o={}){ const L=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const H=o.h||((L(J.hip,J.knR)+L(J.knR,J.anR)+L(J.hip,J.neck))*1.18), lw=o.lw||H*.052, r=o.r||H*.105;
+  const hip=J.hip, sh=[J.chest[0]+(J.neck[0]-J.chest[0])*.9, J.chest[1]+(J.neck[1]-J.chest[1])*.9];
+  const ux=J.head[0]-J.neck[0], uy=J.head[1]-J.neck[1], ul=Math.hypot(ux,uy)||1, hc=[sh[0]+ux/ul*r*1.08, sh[1]+uy/ul*r*1.08];
+  const foot=(an,to)=>{ const dx=to[0]-an[0], dy=to[1]-an[1], d=Math.hypot(dx,dy)||1; return [an[0]+dx/d*lw*.9, an[1]+dy/d*lw*.9] };
+  const line=(...ps)=>{ x.beginPath(); x.moveTo(ps[0][0],ps[0][1]); for(const p of ps.slice(1)) x.lineTo(p[0],p[1]); x.stroke() };
+  const dR=J.hipR[2]+J.shR[2], dL=J.hipL[2]+J.shL[2], far=dR<dL?'R':'L', near=far==='R'?'L':'R';
+  const limbs=s=>{ line(hip,J['kn'+s],J['an'+s],foot(J['an'+s],J['to'+s])); line(sh,J['el'+s],J['ha'+s]) };
+  x.save(); x.lineCap='round'; x.lineJoin='round'; x.lineWidth=lw;
+  x.strokeStyle=col; limbs(far); if(o.shade!==false){ x.strokeStyle='rgba(0,0,0,.22)'; limbs(far) }
+  x.strokeStyle=col; line(hip,sh); limbs(near); x.fillStyle=col; x.beginPath(); x.arc(hc[0],hc[1],r,0,7); x.fill(); x.restore() }
+// ---- screen effects (owner shared VisualizeMy's effect list, 2026-11-29; these are our own implementations) ----
+//   glitchFX(amt, seed)   digital glitch on the finished frame: horizontal slices shoved sideways + a red/blue channel split.
+//                         amt 0-1. Use for 2-4 frames on a hit, never as a constant look.
+//   crtFX(o)              old-TV look: scanlines, a soft vignette and a faint colour fringe. o = {lines, dark}.
+//   dragTrail(draw, t, o) datamosh-style drag: redraws the subject at earlier times, fading and pulled along its motion, so
+//                         fast moves melt across 2-4 frames. draw(tt, alpha) must draw the subject at time tt.
+//   textPop(str, px, py, t0, t, o) animated text: letters pop in one by one with overshoot, then a small settle and fade.
+function fxRand(n){ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s) }
+function glitchFX(amt,seed=1){ if(amt<=0) return; const c=x.canvas, w=c.width, h=c.height; x.save(); x.setTransform(1,0,0,1,0,0);
+  const n=Math.round(6+10*amt); for(let i=0;i<n;i++){ const y=fxRand(seed*31+i)*h, hh=8+fxRand(seed*17+i)*70*amt, dx=(fxRand(seed*7+i)-.5)*180*amt;
+    x.drawImage(c,0,y,w,hh,dx,y,w,hh) }
+  const k=Math.round(4+14*amt), im=x.getImageData(0,0,w,h), d=im.data, src=new Uint8ClampedArray(d);
+  for(let p=0;p<d.length;p+=4){ const q=p+k*4, r=p-k*4; if(q<d.length) d[p]=src[q]; if(r>=0) d[p+2]=src[r+2] }
+  x.putImageData(im,0,0); x.restore() }
+function crtFX(o={}){ const c=x.canvas, w=c.width, h=c.height; x.save(); x.setTransform(1,0,0,1,0,0);
+  x.fillStyle=`rgba(0,0,0,${o.dark??.16})`; const step=o.lines||4; for(let y=0;y<h;y+=step) x.fillRect(0,y,w,step/2);
+  const g=x.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,h*.95); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.55)'); x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.globalCompositeOperation='screen'; x.globalAlpha=.06; x.drawImage(c,3,0); x.restore() }
+function dragTrail(draw,t,o={}){ const n=o.n||3, dt=o.dt||1/30; for(let k=n;k>=1;k--) draw(t-k*dt,(o.alpha||.35)*(1-(k-1)/n)) }
+function textPop(str,px,py,t0,t,o={}){ const u=t-t0, dur=o.dur||.9; if(u<0||u>dur) return; const sz=o.size||90, gap=o.gap||.04;
+  x.save(); x.font=`800 ${sz}px ${o.font||'Inst, sans-serif'}`; x.textAlign='center'; x.textBaseline='middle';
+  const ws=[...str].map(ch=>x.measureText(ch).width), tw=ws.reduce((a,b)=>a+b,0); let cx=px-tw/2;
+  [...str].forEach((ch,i)=>{ const v=u-i*gap; const k=Math.max(0,Math.min(1,v/.14)); const s=k<1?(1-Math.pow(1-k,3))*1.25:1.25-.25*Math.min(1,(v-.14)/.12);
+    const fade=u>dur-.2?(dur-u)/.2:1; x.globalAlpha=Math.max(0,fade)*(k>0?1:0); x.save(); x.translate(cx+ws[i]/2,py); x.scale(s,s); x.rotate((fxRand(i+3)-.5)*.25);
+    x.lineWidth=sz*.14; x.strokeStyle=o.stroke||'#1c1c1f'; x.lineJoin='round'; x.strokeText(ch,0,0); x.fillStyle=o.fill||'#ffd34d'; x.fillText(ch,0,0); x.restore(); cx+=ws[i] });
+  x.restore() }

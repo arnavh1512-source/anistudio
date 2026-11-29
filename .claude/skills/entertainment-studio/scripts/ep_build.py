@@ -195,12 +195,20 @@ def build_audio(ws, m, shots, clips, out):
         ms = int(round((starts[c["shot"]] + c["t"]) * 1000))
         flt.append(cue_filter(i, c, ms))
     n = len(m["audio_cues"])
-    flt.append(f"anoisesrc=d={total:.3f}:c=brown:a=0.03:seed=7,lowpass=f=700,highpass=f=60[rt]")
-    flt.append("".join(f"[a{i}]" for i in range(n)) + f"[rt]amix=inputs={n + 1}:normalize=0,atrim=0:{total:.3f},"
+    # the cues are normalised on their own and the room tone is added afterwards at a fixed low level: normalising them
+    # together lifted the room tone to about -10 dBFS when cues were sparse and buried the hits (learn/timing-spacing-01).
+    flt.append("anullsrc=r=48000:cl=stereo,atrim=0:%.3f[sil]" % total)
+    flt.append("".join(f"[a{i}]" for i in range(n)) + f"[sil]amix=inputs={n + 1}:normalize=0,atrim=0:{total:.3f},"
                "acompressor=threshold=0.1:ratio=4:attack=3:release=150:makeup=2,alimiter=limit=0.7[o]")  # tame transients so assembly can reach -14 LUFS
     raw = out.with_name(out.stem + "-raw.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(flt), "-map", "[o]", "-ar", "48000", "-ac", "2", str(raw)], check=True)
-    normalize(raw, out)
+    cues = out.with_name(out.stem + "-cues.wav")
+    normalize(raw, cues)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(cues), "-filter_complex",
+                    f"anoisesrc=d={total:.3f}:c=brown:a=0.03:seed=7,lowpass=f=700,highpass=f=60,aformat=channel_layouts=stereo:sample_rates=48000[rt];"
+                    "[0:a][rt]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=false[o]",
+                    "-map", "[o]", "-ar", "48000", str(out)], check=True)
+    cues.unlink(missing_ok=True)
     return starts, total
 
 
