@@ -24,9 +24,10 @@
     "reference-ig-01"
    ],
    "evidence": [
-    "bench-bump v4: 10 camera moves vs 12, holds 3+ = 0"
+    "bench-bump v4: 10 camera moves vs 12, holds 3+ = 0",
+    "timing-spacing-01: escalated after 1 tries"
    ],
-   "next_review": "2026-11-29",
+   "next_review": "2026-12-02",
    "criteria": [
     "key poses land on the same frames as the reference (within 1 frame)",
     "no unintended holds of 3+ frames",

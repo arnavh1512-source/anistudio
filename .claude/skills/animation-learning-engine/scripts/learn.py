@@ -233,6 +233,8 @@ def scoreboard_row(drill, s, level):
 
 
 def cmd_close(a):
+    if a.lesson and not Path(a.lesson).is_file():
+        sys.exit(f"--lesson must be a record_lesson.py JSON file: {a.lesson}")
     d = Path(a.drill); drill = json.loads(drill_file(d).read_text())
     if drill["status"] == "open":
         if not drill["attempts"]:
@@ -249,9 +251,9 @@ def cmd_close(a):
     text = PLAYBOOK.read_text(); h = "|---|---|---|---|---|\n"
     if h in text:
         PLAYBOOK.write_text(text.replace(h, h + scoreboard_row(drill, s, level), 1))
+    drill["closed"] = today().isoformat(); drill_file(d).write_text(json.dumps(drill, indent=1))  # before the lesson, so a bad lesson file can't leave the drill open
     if a.lesson:
         subprocess.run([sys.executable, str(REPO / ".claude/skills/podcast-scout-skill/scripts/record_lesson.py"), a.lesson], check=True)
-    drill["closed"] = today().isoformat(); drill_file(d).write_text(json.dumps(drill, indent=1))
     print(f"{s['id']}: level {level}, review {s['next_review']}; scoreboard updated" + ("; lesson recorded" if a.lesson else "; no lesson given"))
 
 
@@ -262,7 +264,7 @@ def main(argv=None):
     s = sub.add_parser("start"); s.add_argument("skill"); s.add_argument("ref"); s.add_argument("t0", type=float, nargs="?"); s.add_argument("t1", type=float, nargs="?"); s.add_argument("--name")
     s = sub.add_parser("measure"); s.add_argument("drill"); s.add_argument("take")
     s = sub.add_parser("critique"); s.add_argument("drill"); s.add_argument("verdicts")
-    s = sub.add_parser("close"); s.add_argument("drill"); s.add_argument("--lesson")
+    s = sub.add_parser("close"); s.add_argument("drill"); s.add_argument("--lesson", help="path to a record_lesson.py JSON file")
     a = p.parse_args(argv)
     {"status": cmd_status, "next": cmd_next, "start": cmd_start, "measure": cmd_measure, "critique": cmd_critique, "close": cmd_close}[a.cmd](a)
 

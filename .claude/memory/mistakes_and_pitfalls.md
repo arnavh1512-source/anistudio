@@ -343,3 +343,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: Clips chosen by availability, not meaning; contact positions guessed; no ground constraint after root-aligned splices; 0.1 s blend between unrelated poses.
 - Correction / recipe: Pick clips whose action means the story beat (77_09 duck, 143_39 walk backwards after a body shot); solve the hitter-victim spacing at the hit frame in code (fist x = belly x); mocapSeq ground:true; blends 0.2 s; hold the follow-through 3 frames with a rate .3 segment; foldLayer for a winded fold.
 - Verification: mocap8.mp4: fist overlaps the belly on the hit frame (review/mocap8_hit.jpg), sync 2/2 within 50 ms; owner review pending.
+
+### learn/timing-spacing-01 — Key poses typed onto the reference's exact drawing frames still failed: timing to the frame is not enough without weight.
+
+- Recorded (UTC): 2026-11-29T08:01:50+00:00
+- Evidence: Critic r1 (review/verdicts1.json): all 3 criteria failed, step-holds popped (1% then 8-12% change per frame), forward-lean poses swapped sides; owner on take2: 'totally ai generated'.
+- Cause / rationale: Hand-typed angle poses with step holds; lean-forward hit and fold poses rotated the victim across the attacker.
+- Correction / recipe: Redo timing drills on a captured base (mocap_to_json + mocapSeq + drawStickRef) and apply the reference's timing with warp or rate segments.
+- Verification: Drill closed as escalated on 2026-11-29; mocap takes mocap8/mocap9_fx rendered, owner review pending.

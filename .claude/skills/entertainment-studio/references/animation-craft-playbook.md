@@ -266,6 +266,7 @@ motion 1.43% (v1) -> 4.43% with a motivated camera (competitor 6.53%).
 
 | Date | Benchmark | Still steps (ref) | What improved | Biggest gap now |
 |---|---|---|---|---|
+| 2026-11-29 | learn: timing-spacing (escalated, 1 tries, level 2) | 7.79% local (6.49%) | - | key poses land on the same frames as the reference (within 1 frame); no unintended holds of 3+ frames; spacing eases where the reference eases |
 | 2026-11-29 | learn: explainer-story (escalated, 3 tries, level 1) | - | opens on the viewer's problem; the viewer leaves knowing what to do | one mechanism explained through a concrete scene |
 | 2026-11-29 | learn: series-format (passed, 3 tries, level 3) | - | the same beat grammar works for three different premises; what changes per episode is named; the format is recognisable within 2 seconds | - |
 | 2026-11-29 | learn: heros-journey (passed, 3 tries, level 3) | - | call, refusal or doubt, threshold, ordeal, return each present; the return brings something back; fits the target length without rushing a beat | - |
