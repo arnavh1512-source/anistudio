@@ -234,6 +234,7 @@ colours across many bins.
 **Ours vs reference (same tool):** v3 local motion 2.3% vs 7.6%; v3 froze for up to 16 frames at the end vs a 9-frame max.
 
 ## Pre-render checklist (built from verified mistakes, 2026-11-29)
+- **Body motion comes from motion capture, not typed poses** (owner, 2026-11-29). Start from a CMU clip with `mocap_to_json.py` and `mocapAt`. Typed pose blends read as AI-made: no weight shift, sliding feet, every limb moving at once.
 1. **Scale:** the subject fills its shot (CU = head and shoulders). Run `shot_scale.mjs`; a label is not a framing.
 2. **Life:**
    - every large area has a slow mover;

@@ -327,3 +327,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: The caption 'antihistamines can ease it' was sourced (E11, added after the critic caught it missing), but the animation showed the histamine dots fading away, which teaches that the drug removes histamine; it blocks its effect instead. Draft 2 also packed a split screen into 4 s.
 - Correction / recipe: Check the picture against the source as strictly as the words: every visual action is a claim. Show what the source supports (less swelling, less itch) or source the mechanism (antihistamines block histamine receptors) and draw that (histamine dots bounce off blocked receptors on the nerve and vessel). Add any claim to FACTS.md before drafting.
 - Verification: Escalated after 3 attempts; problem/what-to-do passed with E11 verified word for word; mechanism visual still wrong. The receptor-block visual needs its own source before use.
+
+### learn/timing-spacing-01 — Hand-typed stick poses blended by interpolation read as unnatural / AI-generated to the owner, even after the critic's timing fixes.
+
+- Recorded (UTC): 2026-11-29T03:59:10+00:00
+- Evidence: Owner, 2026-11-29, on take2 (studio-output/learn/timing-spacing-01/take2.mp4): 'The movement is not natural at all its is totally ai generated'. Critic r1 also measured pops (1% then 8-12% change per frame) and side swaps.
+- Cause / rationale: About ten joint angles per pose typed by hand, eased between keys: no weight shift over the planted foot, feet sliding, every limb starting and stopping on the same frame, no follow-through.
+- Correction / recipe: Use recorded human motion as the base: CMU mocap -> mocap_to_json.py -> mocapAt/drawMocap in techniques.js; retime with warp (slopes 0.8-1.25) and add hitLayer for contact. Hand posing only for gags mocap cannot supply.
+- Verification: Mocap take studio-output/learn/timing-spacing-01/mocap3.mp4 rendered; before_after.mp4 sent to the owner; owner verdict pending.

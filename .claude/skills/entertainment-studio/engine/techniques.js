@@ -22,3 +22,33 @@ function pixelCanvas(w,h){ const c=document.createElement('canvas'); c.width=w; 
 function logClock(ticks,t){ let s=''; for(const [tt,label] of ticks) if(tt<=t) s=label; return s }
 // frame-fill report for shot_scale.mjs: scenes that call frameShot record what they asked for and what the frame got
 function shotReport(kind,share){ window.__shotinfo={kind,share:Math.round(share*1000)/1000} }
+// ---- motion capture (owner, 2026-11-29: hand-typed pose blends read as "AI generated"; drive the sticks with real motion) ----
+// mocap_to_json.py turns CMU ASF/AMC into {fps, names, frames:[[x,y,depth,...]]} (metres, y up, side view).
+//   mocapAt(clip, t, o)   joints in canvas px at clip time t: o = {x0, floor, ppm, mirror, warp:[[sceneT, clipT], ...], tScene}
+//                         x0 = canvas x of the hips at the clip's first warped frame; warp retimes the clip piecewise-linearly
+//                         (keep slopes 0.8-1.25 or the motion reads sped up / slowed down).
+//   hitLayer(J, hits, t, o) additive hit reaction on top of the capture: per hit time, the upper body rotates about the hips
+//                         away from the attacker (damped spring), the head lags one beat behind (overlap). o = {dir, amp}.
+//   drawMocap(J, col, o)  our stick look: far limbs first and a shade darker, round joints, head circle on the neck line.
+function warpT(warp,t){ if(!warp||!warp.length) return t; let i=0; while(i<warp.length-2&&t>=warp[i+1][0]) i++;
+  const a=warp[i], b=warp[i+1]||a; if(b===a) return a[1]+(t-a[0]); return a[1]+(t-a[0])*(b[1]-a[1])/(b[0]-a[0]) }
+function mocapAt(clip,t,o){ const ct=warpT(o.warp,t), fr=Math.max(0,Math.min(clip.frames.length-1.001,ct*clip.fps)), i=Math.floor(fr), k=fr-i;
+  const A=clip.frames[i], B=clip.frames[i+1]||A, ref=clip.frames[Math.max(0,Math.min(clip.frames.length-1,Math.round(warpT(o.warp,0)*clip.fps)))];
+  const s=o.mirror?-1:1, J={}; clip.names.forEach((n,q)=>{ const xx=A[q*3]+(B[q*3]-A[q*3])*k, yy=A[q*3+1]+(B[q*3+1]-A[q*3+1])*k, dd=A[q*3+2]+(B[q*3+2]-A[q*3+2])*k;
+    J[n]=[o.x0+s*(xx-ref[0])*o.ppm, o.floor-yy*o.ppm, s*dd] }); return J }
+function hitLayer(J,hits,t,o){ let th=0, hd=0; for(const h of hits){ const u=t-h; if(u<0) continue;
+    th+=(o.amp||.32)*Math.exp(-u*7)*Math.sin(u*14); const v=u-.05; if(v>0) hd+=(o.amp||.32)*.9*Math.exp(-v*6)*Math.sin(v*12) }
+  if(!th&&!hd) return J; const [px,py]=J.hip, R=(p,a)=>{ const dx=p[0]-px, dy=p[1]-py, c=Math.cos(a), s=Math.sin(a); return [px+dx*c-dy*s, py+dx*s+dy*c, p[2]] };
+  const a=-th*(o.dir||1), out={...J}; for(const n of ['chest','neck','shR','elR','haR','shL','elL','haL']) out[n]=R(J[n],a);
+  const nk=out.neck, hh=J.head, dx=hh[0]-J.neck[0], dy=hh[1]-J.neck[1], b=a-hd*(o.dir||1)*.8, c=Math.cos(b), s=Math.sin(b);
+  out.head=[nk[0]+dx*c-dy*s, nk[1]+dx*s+dy*c, hh[2]]; return out }
+function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)';
+  const line=(...ps)=>{ x.beginPath(); x.moveTo(ps[0][0],ps[0][1]); for(const p of ps.slice(1)) x.lineTo(p[0],p[1]); x.stroke() };
+  x.save(); x.lineCap='round'; x.lineJoin='round'; x.lineWidth=lw;
+  const limbs={R:[['hipR','knR','anR','toR'],['shR','elR','haR']], L:[['hipL','knL','anL','toL'],['shL','elL','haL']]};
+  const dR=(J.hipR[2]+J.shR[2]), dL=(J.hipL[2]+J.shL[2]), far=dR<dL?'R':'L', near=far==='R'?'L':'R';
+  const pass=(side,shade)=>{ for(const ch of limbs[side]){ const p=ch.map(n=>J[n]); const root=ch[0].startsWith('hip')?J.hip:J.neck;
+      x.strokeStyle=col; line(root,...p); if(shade){ x.strokeStyle=dark; line(root,...p) } } };
+  pass(far,true); x.strokeStyle=col; line(J.hip,J.chest,J.neck);
+  const hx=J.neck[0]+(J.head[0]-J.neck[0])*.78, hy=J.neck[1]+(J.head[1]-J.neck[1])*.78, r=o.headR||lw*2.1;
+  x.fillStyle=col; x.beginPath(); x.arc(hx,hy,r,0,7); x.fill(); pass(near,false); x.restore() }

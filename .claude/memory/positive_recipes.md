@@ -397,3 +397,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1's only signature was a text counter and the cause (the venue wall) was off screen; draft 2's held wide made small objects unreadable in vertical.
 - Correction / recipe: Rails: the same wide shot with the cause in frame (the speaker through the hatch), the first beat at 1.0 s with the counter ticking on it, the same close-up framing for the decisive beats, and back to the wide for the loop; name what changes per episode (task, object, surprise) and nothing else.
 - Verification: Critic passed all three checks on draft 3 (independent).
+
+### learn/timing-spacing-01 — Drive stick figures from free motion capture (CMU Graphics Lab database, free incl. commercial use; credit it).
+
+- Recorded (UTC): 2026-11-29T03:59:10+00:00
+- Evidence: studio-output/learn/timing-spacing-01/mocap3.mp4: 144_20 Punch_Sequence + 144_26 Right_Blocks, side view, planted feet and staggered limbs from the capture.
+- Cause / rationale: Captured motion carries weight, balance and overlap that hand blends lack.
+- Correction / recipe: mocap_to_json.py SUBJ.asf TRIAL.amc out.json (side view = mean facing direction); trim and embed as {fps,names,frames}; mocapAt(clip,t,{x0,floor:G,ppm:300,mirror,warp}); hitLayer for unblocked hits; drawMocap(J,col,{lw:9,headR:24}); cam zoom about 1.5 keeps two 1.8 m figures in a 1080 frame. Check: dof names are rx/ry/rz (a bug there leaves arms in T-pose; test_mocap.py).
+- Verification: Rendered and frame-checked by me; owner review pending, so not yet owner-approved.
