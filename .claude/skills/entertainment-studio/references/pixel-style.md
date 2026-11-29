@@ -60,6 +60,7 @@ The checker cannot see craft, so check these by eye on a full-size crop next to 
 - `pxBox(P, x, y, w, h, ramp)` draws a lit block. Use it for buildings, phones, books and crates.
 - `pxBlob(P, x, y, rx, ry, col, seed, {rough})` draws an organic patch. Use it for texture, clouds, puddles, islands and stains.
 - `pxSkinSlab(P, polygon, axis, base)` draws a shaded, textured surface: skin, a wall or a table top.
+- Scene kit for any topic: `pxSky(P, y0, y1, cols, seam, x0, x1)` (stepped sky), `pxStars`, `pxNebula`, `pxGlow` (stepped light rings), `pxPlanks` (wood), `pxBuilding` (lit block with flickering windows), `pxPlanet` (banded planet with a night side and a ring that passes behind and in front). Sampler: `studio-output/pixel-sampler/ws/scenes/sampler.js` (a room at night and a planet in space).
 - `pxSprite(P, rows, key, x, y, {scale, flip, outline})` draws any detailed object from a character map. This is how a new
   topic gets crafted sprites: design them at art resolution, a few colours from one ramp each, and give them a coloured outline.
 
@@ -104,6 +105,16 @@ with the shot number; `storyboard.md` lists each line with a VISUAL slot.
 
 **Starters are placeholders.** They do not pass the detail check (the night starter measures 15 colours and 56% flat) and
 must be replaced with each beat's real visual before review.
+
+## Measured results so far (pixel_detail.py, 2026-11-29)
+
+| Scene | Colours | Flat | Edges | Purity | Verdict |
+|---|---|---|---|---|---|
+| reference-ig-06 / ig-07 (compressed video) | 71-128 | 0.29-0.42 | 0.32-0.47 | 0.69-0.79 | the targets |
+| skin cross-section demo | 26 | 0.28 | 0.32 | 0.997 | passes |
+| room at night | 42 | 0.35 | 0.27 | 1.00 | passes |
+| planet in space | 13 | 0.69 | 0.11 | 1.00 | too flat: empty space by nature, add nebulae and debris or frame tighter |
+| night-city storyboard starter | 15 | 0.56 | 0.17 | 1.00 | a placeholder, replace before review |
 
 ## Rules
 

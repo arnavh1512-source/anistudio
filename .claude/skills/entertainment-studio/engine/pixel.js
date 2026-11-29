@@ -374,9 +374,12 @@ function pxSprite(P, rows, key, x, y, o = {}) { const s = o.scale || 1, wd = row
 
 // --- general scene kit (any topic): sky, stars, glow, wood, buildings, planets ------------------------------------------
 // stepped sky: a few broad bands joined with short dithered seams (never a smooth gradient)
-function pxSky(P, y0, y1, cols, seam = 3) { const n = cols.length, H = y1 - y0;
-  for (let y = y0; y < y1; y++) { const u = (y - y0) / H * n, i = Math.min(n - 1, Math.floor(u)), f = u - i; for (let x = 0; x < P.w; x++) {
+function pxSky(P, y0, y1, cols, seam = 8, x0 = 0, x1 = P.w) { const n = cols.length, H = y1 - y0;
+  for (let y = y0; y < y1; y++) { const u = (y - y0) / H * n, i = Math.min(n - 1, Math.floor(u)), f = u - i; for (let x = x0; x < x1; x++) {
       let c = cols[i]; if (i < n - 1 && f * H / n > H / n - seam && BAYER4[(y & 3) * 4 + (x & 3)] < (f * H / n - (H / n - seam)) / seam * 16) c = cols[i + 1]; P.ctx.fillStyle = c; P.ctx.fillRect(x, y, 1, 1) } } }
+// nebula: layered organic clouds in 2-3 close tones (space never needs to be a flat black)
+function pxNebula(P, cx, cy, rx, ry, cols, seed = 1) { cols.forEach((c, k) => { for (let i = 0; i < 7; i++) { const a = pxHash(seed * 9 + i + k * 13) * 6.28, d = pxHash(seed * 5 + i) * (1 - k * .25);
+    pxBlob(P, cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, rx * (.45 - k * .1), ry * (.45 - k * .1), c, seed * 31 + i + k * 7, { rough: .45 }) } }) }
 // twinkling stars: 1-px points, a few with a 4-ray glint that comes and goes
 function pxStars(P, t, n = 60, y1 = P.h, col = '#f4f1ea', seed = 1) { for (let i = 0; i < n; i++) { const x = pxHash(seed + i * 3) * P.w | 0, y = pxHash(seed + i * 7) * y1 | 0, b = Math.sin(t * (1 + pxHash(i) * 3) + i);
     if (b > -.6) P.px(x, y, col); if (i % 9 === 0 && b > .55) { P.px(x - 1, y, col); P.px(x + 1, y, col); P.px(x, y - 1, col); P.px(x, y + 1, col) } } }
@@ -405,13 +408,16 @@ function pxBuilding(P, x, y, w, h, base = '#3a4466', t = 0, seed = 1, o = {}) { 
       P.rect(x + i, y + j, ww, ww, on ? warm[2] : r[0]); if (on) P.px(x + i, y + j, warm[3]) }
   if (o.antenna) { P.line(x + w / 2, y, x + w / 2, y - 8, r[1]); if (Math.sin(t * 4 + seed) > 0) P.px(x + w / 2, y - 9, '#ff5a5a') } }
 // a banded planet with a night side: lit ball, latitude bands, then a dithered terminator on the far side
-function pxPlanet(P, cx, cy, r, base = '#c98a5a', t = 0, o = {}) { const ramp = pxR(base, 6, { shift: 18 }); pxBall(P, cx, cy, r, ramp, { shine: false });
-  const bands = o.bands ?? 6; for (let i = 0; i < bands; i++) { const by = cy - r + (i + .5) * (2 * r / bands) + Math.sin(t * .6 + i) * .8, half = Math.sqrt(Math.max(0, r * r - (by - cy) ** 2));
-    if (i % 2) for (let xx = -half + 1; xx < half - 1; xx++) if (pxHash(i * 31 + ((xx + t * 6) | 0)) > .3) P.px(cx + xx, by, ramp[2]) }
-  const night = pxR('#141428', 3); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d > r * r) continue; const u = (x * .8 + y * .6) / r; // light from top-left
+function pxPlanet(P, cx, cy, r, base = '#c98a5a', t = 0, o = {}) { const ramp = pxR(base, 6, { shift: 18 }), rc = o.ring ? pxR(o.ring, 4) : null;
+  // the ring's far half goes behind the planet, its near half in front
+  const ring = front => { if (!rc) return; for (let a = 0; a < Math.PI * 2; a += .003) { const isFront = Math.sin(a) > 0; if (isFront !== front) continue;
+      const x = cx + Math.cos(a) * r * 1.7, y = cy + Math.sin(a) * r * .38; P.px(x, y, rc[front ? 2 : 1]); P.px(x, y + 1, rc[front ? 1 : 0]) } };
+  ring(false); pxBall(P, cx, cy, r, ramp, { shine: false });
+  const bands = o.bands ?? 6; for (let i = 0; i < bands; i++) { const by = Math.round(cy - r + (i + .5) * (2 * r / bands)), half = Math.sqrt(Math.max(0, r * r - (by - cy) ** 2));
+    if (i % 2) for (let xx = Math.ceil(-half) + 2; xx < half - 2; xx++) if (pxHash(i * 31 + ((xx + t * 6) >> 2)) > .25) P.px(cx + xx, by, ramp[2]) }
+  const night = pxR('#141428', 3); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d > r * r) continue; const u = (x * .8 + y * .6) / r; // light from the top-left
       if (u > .35 && (u > .62 || (u - .35) / .27 * 16 > BAYER4[((cy + y) & 3) * 4 + ((cx + x) & 3)])) P.px(cx + x, cy + y, u > .8 ? night[0] : night[1]) }
-  if (o.ring) { const rc = pxR(o.ring, 4); for (let a = 0; a < Math.PI * 2; a += .004) { const rx = r * 1.7, ry = r * .38, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry; const front = Math.sin(a) > 0;
-      if (front || Math.hypot(x - cx, y - cy) > r) { P.px(x, y, rc[front ? 2 : 1]); P.px(x, y + 1, rc[1]) } } } }
+  ring(true) }
 
 // --- Aseprite sprites (imported with scripts/ase_import.py; our own reader of the published .aseprite spec) -------------
 // pxAse(P, spr, x, y, t, o): draw the frame of sprite spr (PXASE.NAME) that plays at time t (seconds), with its top-left at
