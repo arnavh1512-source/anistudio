@@ -29,7 +29,7 @@ PLAYBOOK = ES / "references" / "animation-craft-playbook.md"
 CV_PY = os.environ.get("LEARN_CV_PYTHON", str(Path.home() / ".cache/venv-rea/bin/python"))
 MAX_ATTEMPTS = 3
 # measured number -> allowed relative gap to the reference (None: report only)
-TOLERANCE = {"local_motion_mean_pct": .25, "repeated_frames_pct": None, "camera_moves": .2, "cuts": None, "holds_over_3": None}
+TOLERANCE = {"local_motion_rel_pct": .25, "local_motion_mean_pct": None, "repeated_frames_pct": None, "camera_moves": .2, "cuts": None, "holds_over_3": None}
 
 
 def today():
@@ -77,7 +77,7 @@ def compare(ref, take):
 
 
 def summary(motion):
-    return {"local_motion_mean_pct": motion["local_motion_mean_pct"], "repeated_frames_pct": motion["repeated_frames_pct"],
+    return {"local_motion_rel_pct": motion.get("local_motion_rel_pct"), "local_motion_mean_pct": motion["local_motion_mean_pct"], "repeated_frames_pct": motion["repeated_frames_pct"],
             "camera_moves": len(motion["camera_moves"]), "cuts": len(motion["cuts"]), "holds_over_3": len(motion["holds_over_3_frames"])}
 
 
@@ -227,7 +227,7 @@ def scoreboard_row(drill, s, level):
     v = last.get("verdicts") or {}
     good = "; ".join(c for c, x in v.items() if x["pass"]) or "-"
     gaps = "; ".join(c for c, x in v.items() if not x["pass"]) or "-"
-    lm = last.get("measured", {}).get("local_motion_mean_pct")
+    lm = last.get("measured", {}).get("local_motion_rel_pct") or last.get("measured", {}).get("local_motion_mean_pct")
     still = f"{lm['take']}% local ({lm['ref']}%)" if lm else "-"
     return f"| {today().isoformat()} | learn: {s['id']} ({drill['status']}, {len(drill['attempts'])} tries, level {level}) | {still} | {good} | {gaps} |\n"
 

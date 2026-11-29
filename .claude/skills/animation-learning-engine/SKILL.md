@@ -65,7 +65,7 @@ Story drills take a text reference and no time window (`learn.py start logline r
 
 ## Verdict rules
 - The reference window must be one shot. `start` writes `review/window_sheet.jpg` (a frame every 0.25 s) so you can check it.
-- An attempt passes only when two things hold: every criterion has `pass: true` and a finding (what was seen, at what time), and no measured number is outside tolerance (local motion ±25%, camera moves ±20%).
+- An attempt passes only when two things hold: every criterion has `pass: true` and a finding (what was seen, at what time), and no measured number is outside tolerance (relative local motion ±25%, camera moves ±20%). Relative local motion is the mean local motion divided by the area that moves at all in the clip, so a close-framed take is compared fairly with a reference whose figures are small; whole-frame local motion is reported as context only. Camera moves count only when the edges of the picture change.
 - A failed criterion must carry a fix. An attempt with no verdicts stays NEEDS WORK.
 - After three failed attempts the drill escalates. Its gaps are recorded, and the level rises only to 2, and only if the critic confirmed the timing.
 - Level 4 is never set by the script. It needs an owner-reviewed episode that uses the skill.

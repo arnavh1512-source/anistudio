@@ -45,8 +45,10 @@ class Verdicts(unittest.TestCase):
 
 class Measure(unittest.TestCase):
     def test_compare_tolerance(self):
-        m = learn.compare({"local_motion_mean_pct": 8.0, "cuts": 2}, {"local_motion_mean_pct": 5.0, "cuts": 3})
-        self.assertFalse(m["local_motion_mean_pct"]["ok"])
+        m = learn.compare({"local_motion_rel_pct": 8.0, "local_motion_mean_pct": 8.0, "cuts": 2},
+                          {"local_motion_rel_pct": 5.0, "local_motion_mean_pct": 2.0, "cuts": 3})
+        self.assertFalse(m["local_motion_rel_pct"]["ok"])
+        self.assertIsNone(m["local_motion_mean_pct"]["ok"])  # whole-frame motion is context only: it depends on figure size
         self.assertIsNone(m["cuts"]["ok"])
 
     def test_sheet_grid(self):

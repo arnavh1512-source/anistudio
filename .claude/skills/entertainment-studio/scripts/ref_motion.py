@@ -61,7 +61,7 @@ def main(video, out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     cap = cv2.VideoCapture(str(video)); fps = cap.get(cv2.CAP_PROP_FPS) or 30
     orb = cv2.ORB_create(1500); bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
-    rows, prev = [], None
+    rows, prev, active = [], None, None
     while True:
         ok, f = cap.read()
         if not ok: break
@@ -71,9 +71,13 @@ def main(video, out):
             cam = camera(prev, g, orb, bf) if raw > .05 and not static_background(prev, g) else (1.0, 0.0, 0.0, 0.0, None)
             if cam and cam[4] is not None:
                 warped = cv2.warpAffine(prev, cam[4], (g.shape[1], g.shape[0]), borderMode=cv2.BORDER_REPLICATE)
-                local = float((cv2.absdiff(warped, g) > 18).mean() * 100)
+                mask = cv2.absdiff(warped, g) > 18
             else:
-                local = raw
+                mask = cv2.absdiff(prev, g) > 10
+            local = float(mask.mean() * 100)
+            if raw <= 40:  # cuts would mark the whole frame as active; opening drops compression specks
+                m = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+                active = m if active is None else (active | m)
             s, r, dx, dy = (cam[:4] if cam else (1.0, 0.0, 0.0, 0.0))
             rows.append({"i": len(rows) + 1, "t": round((len(rows) + 1) / fps, 3), "changed_pct": round(raw, 2), "scale": round(s, 4), "rot_deg": round(r, 3),
                          "dx": round(dx / sc, 2), "dy": round(dy / sc, 2), "local_pct": round(local, 2), "cam_ok": cam is not None})
@@ -97,7 +101,11 @@ def main(video, out):
     peaks = sorted(range(len(loc)), key=lambda i: -loc[i])[:12]
     rep_json = {"video": str(video), "fps": fps, "frames": len(rows) + 1, "cuts": cuts, "camera_moves": sorted(moves, key=lambda m: m["start"]),
                 "repeated_frames_pct": round(float(rep.mean() * 100), 1), "single_repeats": runs.count(1), "holds_over_3_frames": [x for x in runs if x >= 3],
-                "local_motion_mean_pct": round(float(loc.mean()), 2), "action_peaks": sorted({rows[i]["t"] for i in peaks})}
+                "local_motion_mean_pct": round(float(loc.mean()), 2),
+                # motion as a share of the area that moves at all in the clip: comparable between small and large figures
+                # (smears-ghosts-01: figures at 72% vs 17% of frame height made the whole-frame number meaningless)
+                "active_area_pct": round(float(active.mean() * 100), 2) if active is not None else 0.0,
+                "local_motion_rel_pct": round(float(loc.mean()) / max(.01, float(active.mean() * 100)) * 100, 1) if active is not None else 0.0, "action_peaks": sorted({rows[i]["t"] for i in peaks})}
     (out / "motion.json").write_text(json.dumps(rep_json, indent=1))
     print(json.dumps({k: v for k, v in rep_json.items() if k != "camera_moves"}, indent=0)); print(f"camera moves: {len(moves)} -> {out}/motion.json")
 
