@@ -121,13 +121,14 @@ function textPop(str,px,py,t0,t,o={}){ const u=t-t0, dur=o.dur||.9; if(u<0||u>du
     const fade=u>dur-.2?(dur-u)/.2:1; x.globalAlpha=Math.max(0,fade)*(k>0?1:0); x.save(); x.translate(cx+ws[i]/2,py); x.scale(s,s); x.rotate((fxRand(i+3)-.5)*.25);
     x.lineWidth=sz*.14; x.strokeStyle=o.stroke||'#1c1c1f'; x.lineJoin='round'; x.strokeText(ch,0,0); x.fillStyle=o.fill||'#ffd34d'; x.fillText(ch,0,0); x.restore(); cx+=ws[i] });
   x.restore() }
-//   speedSmear(poseAt, draw, t, o) ghosts only where the motion is fast, measured on reference-ig-03 10.40-10.47 s: when any
-//                         joint moves more than o.thr px since the last frame (default half a body width), 2-4 copies at the
-//                         in-between times trail behind, each further copy fainter and more blurred along the move; nothing
-//                         older than 2 frames, so ghosts are gone within 3 frames. poseAt(tt) -> joints, draw(J, alpha).
-//                         Returns the frame's top joint speed in px/frame (log it to check the threshold).
-function speedSmear(poseAt,draw,t,o={}){ const dt=1/30, a=poseAt(t), b=poseAt(t-dt); let v=0;
-  for(const n in a) v=Math.max(v,Math.hypot(a[n][0]-b[n][0],a[n][1]-b[n][1]));
-  const thr=o.thr||60; if(v<thr) return v; const k=Math.min(1,(v-thr)/thr), n=2+Math.round(2*k);
-  for(let i=n;i>=1;i--){ const back=i/n*(o.span||1.6)*dt; x.save(); x.filter=`blur(${Math.round((o.blur||10)*i/n*(.6+k))}px)`; draw(poseAt(t-back),(o.alpha||.5)*(1-(i-1)/n)*(.7+.3*k)); x.restore() }
-  return v }
+//   speedSmear(poseAt, draw, t, o) ghosts only where the motion is fast, measured on reference-ig-03 10.40-10.53 s: when any
+//                         joint moves more than o.thr px since the last frame (default 110 = about a body width at body
+//                         height 500), copies 1, 2 and 3 frames back trail behind: alpha .85/.6/.35, blur 0/14/28 px
+//                         (o.alphas, o.blurs). After the move slows, the trail stays 2 more frames at x.5 then x.2 instead of
+//                         popping off. poseAt(tt) -> joints, draw(J, alpha). Returns this frame's top joint speed (px/frame).
+function speedSmear(poseAt,draw,t,o={}){ const dt=1/30, thr=o.thr||110, sp=tt=>{ const a=poseAt(tt), b=poseAt(tt-dt); let v=0;
+    for(const n in a) v=Math.max(v,Math.hypot(a[n][0]-b[n][0],a[n][1]-b[n][1])); return v };
+  const v0=sp(t); let lag=-1; for(let L=0;L<3;L++) if(sp(t-L*dt)>=thr){ lag=L; break } if(lag<0) return v0;
+  const fade=[1,.5,.2][lag], al=o.alphas||[.85,.6,.35], bl=o.blurs||[0,14,28], t0=t-lag*dt;
+  for(let i=al.length;i>=1;i--){ x.save(); if(bl[i-1]) x.filter=`blur(${bl[i-1]}px)`; draw(poseAt(t0-i*dt),al[i-1]*fade); x.restore() }
+  return v0 }
