@@ -173,3 +173,16 @@ the vessel at 8.2 s), zooms **out** decelerate (16x pull-out at 24.1-24.7 s, hal
 - **Log-spaced clock:** 10 SEC, 20, 35, 55, 1 MIN, 4, 6, 9, DAY 1, 2, 4, 6, 7.
 - **Surface sign:** a trickle from the nostril with one drop falling through the air.
 Candidates to test in drills, not proof of what drives views.
+
+## 2026-11-29: owner-supplied competitor clip reference-ig-07 (mosquito bite, pixel art, 9:16, 32.1 s)
+
+Owner-requested comparison with our mosquito-bite Reel v1 (full teardown: studio-output/mosquito-bite-reel/review/competitor-teardown.md).
+Measured: motion inside the picture 6.53% vs ours 1.43%; 36 camera moves vs 15; 0 cuts vs 1. Their tools:
+- **Dense textured layers:** cell rows with nuclei, fibres, a fat layer, a nerve, a lymph vessel.
+- **A macro mouthpart:** saliva down one channel and blood up the other at once.
+- **A mid-story outside bridge:** the mosquito leaves with a red, full belly; a red bump ring at MIN 4.
+- **A huge dome** for the bump.
+- **A healing mechanism:** immune cells exit through the lymph vessel.
+- **Context props:** grass, a flower, a shadow.
+- **Small labels near their targets.**
+We were ahead on sourced numbers (20-30 min, 24-36 h) and on showing the labrum probing.
