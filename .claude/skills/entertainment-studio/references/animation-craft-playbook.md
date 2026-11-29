@@ -233,6 +233,34 @@ colours across many bins.
 
 **Ours vs reference (same tool):** v3 local motion 2.3% vs 7.6%; v3 froze for up to 16 frames at the end vs a 9-frame max.
 
+## Pre-render checklist (built from verified mistakes, 2026-11-29)
+1. **Scale:** the subject fills its shot (CU = head and shoulders). Run `shot_scale.mjs`; a label is not a framing.
+2. **Life:**
+   - every large area has a slow mover;
+   - crowds jostle in place (about a particle width per 2 frames);
+   - the camera travels to each event (`camTrack`);
+   - run `ep_review.py --ref` and close any gap over 25%.
+3. **No visible cuts inside one place:** change the look while still, lock brackets on the target, dive into a glow (`diveZoom` + `colourSwap`), land with a decelerating settle.
+4. **Mechanism first:** show how it works in a macro shot (e.g. saliva down one channel, blood up the other), then the effect. Return to the outside mid-story to bridge a time jump.
+5. **Stick rules (owner):**
+   - plain stick hands;
+   - elbows forward, knees back;
+   - two characters never tangle;
+   - a prop is held by putting the arm end at its handle;
+   - a gag beat is the biggest motion in its frame.
+6. **Contact and surfaces:** props sit on a visible surface; secondary reactions sit on or next to what was hit.
+7. **Facts and reviews:**
+   - every on-screen claim has a source in a FACTS.md before the script;
+   - the independent critic agent judges, not self-review;
+   - the reference window is one shot (check the contact sheet).
+
+## Inside-the-body explainer recipe (references ig-01/04/06, competitor ig-07, our mosquito v1 -> v2)
+The structure: hit or bite outside -> brackets lock -> accelerating dive (colour-match swap) -> SLOW macro of the mechanism ->
+back outside for the visible sign -> dive again -> FAST clock (seconds -> minutes -> hours -> days) through the reaction and
+the healing, each with a cause -> decelerating pull-out to the healed surface. Dense textured layers (cell rows with
+nuclei, fibres, vessel, lymph, nerve, fat); small labels near their targets; no hard cuts. Measured on mosquito v2:
+motion 1.43% (v1) -> 4.43% with a motivated camera (competitor 6.53%).
+
 ## Scoreboard (update after every benchmark)
 
 | Date | Benchmark | Still steps (ref) | What improved | Biggest gap now |

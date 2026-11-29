@@ -21,7 +21,9 @@ function frameShot(kind,Js,bx=.5){ const sp=SHOT_SPAN[kind], top=Math.min(...Js.
   // keep both hands inside the frame width
   if(kind==='MCU'||kind==='MS'||kind==='WS'){ const hx=Js.flatMap(J=>[J.hf[0],J.hb[0],J.hd[0]]), hw=Math.max(...hx)-Math.min(...hx)+Js[0].R*5; k=Math.min(k,.92*W/hw) }
   const tx=(Math.max(...xs)+Math.min(...xs))/2;
-  const cy=top-(sp[3]-.5)*H/k, cx=tx-(bx-.5)*W/k; return [cx,cy,k/1.18] }
+  const cy=top-(sp[3]-.5)*H/k, cx=tx-(bx-.5)*W/k;
+  if(typeof shotReport==='function') shotReport(kind,Math.max(...Js.map(J=>(J.hip[1]-(J.hd[1]-J.R))*k/H)));
+  return [cx,cy,k/1.18] }
 // share of frame height the subject's head-to-hip span covers after cam(cx,cy,z): for checks
 function subjectShare(J,z){ return (J.hip[1]-(J.hd[1]-J.R))*z*1.18/H }
 // over-the-shoulder foreground: the listener's head and shoulder, big, dark, soft, in the near lower corner (screen space)

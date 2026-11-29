@@ -135,8 +135,51 @@ def review(ws, take_id=None):
     return report
 
 
+CV_PY = Path.home() / ".cache/venv-rea/bin/python"   # OpenCV lives in the rea-video venv
+
+
+def motion_summary(video, out, t0=None, t1=None):
+    """ref_motion numbers for a video (or a window of it): motion inside the picture, camera moves, cuts."""
+    out = Path(out); out.mkdir(parents=True, exist_ok=True); src = Path(video)
+    if t0 is not None:
+        src = out / "window.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-to", str(t1), "-i", str(video), "-an", "-c:v", "libx264", "-crf", "20", str(src)], check=True)
+    subprocess.run([str(CV_PY), str(Path(__file__).resolve().parent / "ref_motion.py"), str(src), str(out)], check=True, stdout=subprocess.DEVNULL)
+    m = json.loads((out / "motion.json").read_text())
+    if t0 is not None:
+        src.unlink(missing_ok=True)
+    return {"motion_pct": m["local_motion_mean_pct"], "camera_moves": len(m["camera_moves"]), "cuts": len(m["cuts"]), "repeated_pct": m["repeated_frames_pct"]}
+
+
+def motion_gap(ours, ref):
+    """Relative gaps; motion below the reference by more than 25% is the gap our drills keep finding."""
+    gap = {k: round((ours[k] - ref[k]) / ref[k], 3) if ref[k] else None for k in ("motion_pct", "camera_moves")}
+    return {"ours": ours, "ref": ref, "gap": gap, "motion_ok": gap["motion_pct"] is not None and gap["motion_pct"] >= -0.25}
+
+
+def shot_scale(ws):
+    """Run the frame-fill check (shot_scale.mjs); returns (ok, lines)."""
+    r = subprocess.run(["node", str(Path(__file__).resolve().parent / "shot_scale.mjs"), str(ws)], capture_output=True, text=True)
+    lines = [l for l in r.stdout.splitlines() if l.strip()]
+    return r.returncode == 0, lines
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspace"); ap.add_argument("--take")
+    ap.add_argument("--ref", help="reference video to compare motion with (lesson: our frames are 2-7x stiller than references)")
+    ap.add_argument("--window", nargs=2, type=float, metavar=("T0", "T1"), help="reference window, one shot")
     a = ap.parse_args()
-    review(a.workspace, a.take)
+    report = review(a.workspace, a.take); ws = Path(a.workspace)
+    ok, lines = shot_scale(ws)
+    if any("subject" in l for l in lines):
+        print("frame fill (shot_scale.mjs):"); [print("  " + l) for l in lines if "not checked" not in l]
+        report["shot_scale_ok"] = ok; report["shot_scale"] = lines
+    if a.ref:
+        video = ws / next(t for t in json.loads((ws / "workspace.json").read_text())["takes"] if t["id"] == report["take"])["file"]
+        g = motion_gap(motion_summary(video, ws / "review/motion_take"), motion_summary(a.ref, ws / "review/motion_ref", *(a.window or (None, None))))
+        report["motion_vs_ref"] = g
+        print(f"motion vs reference: ours {g['ours']['motion_pct']}% vs {g['ref']['motion_pct']}% ({g['gap']['motion_pct']:+.0%})"
+              f"{'' if g['motion_ok'] else '  BELOW: frame closer on the action, movers in every large area, a camera that travels to each event'};"
+              f"  camera moves {g['ours']['camera_moves']} vs {g['ref']['camera_moves']}; cuts {g['ours']['cuts']} vs {g['ref']['cuts']}")
+    (ws / "review/auto-review.json").write_text(json.dumps(report, indent=1) + "\n")

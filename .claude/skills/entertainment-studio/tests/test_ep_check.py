@@ -221,3 +221,29 @@ class StickRules(unittest.TestCase):
         self.assertEqual(r["ab2"], -1.3)    # a raised arm may fold either way
         self.assertEqual(r["lf2"], -.4)     # knees bend backwards
         self.assertEqual(r["lb2"], -.2)
+
+
+class Techniques(unittest.TestCase):
+    def test_dive_and_camera(self):
+        import subprocess, pathlib
+        js = (pathlib.Path(__file__).resolve().parents[1] / "engine/techniques.js").read_text()
+        code = js + """;const z=t=>diveZoom(t,0,1,8,3), half=Math.log(Math.sqrt(8));
+let kh=0; for(let i=0;i<=1000;i++){ if(Math.log(z(i/1000))>=half){ kh=i/1000; break } }
+const c=camTrack([[0,0,0,1],[1,10,20,2]],.5);
+console.log(JSON.stringify({kh,end:z(1),c,clock:logClock([[0,'A'],[2,'B']],1.5),po:pullOut(0.5,0,1,6)}))"""
+        r = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+        self.assertAlmostEqual(r["kh"], 0.794, places=2)   # half the dive lands at ~79% of the move (reference-ig-06)
+        self.assertAlmostEqual(r["end"], 8)
+        self.assertEqual(r["c"], {"cx": 5, "cy": 10, "z": 1.5})
+        self.assertEqual(r["clock"], "A")
+        self.assertLess(r["po"], 2)                        # a pull-out is mostly done by its midpoint
+
+
+class MotionGap(unittest.TestCase):
+    def test_gap_flags_a_still_take(self):
+        import importlib.util, pathlib
+        spec = importlib.util.spec_from_file_location("ep_review", pathlib.Path(__file__).resolve().parents[1] / "scripts/ep_review.py")
+        er = importlib.util.module_from_spec(spec); spec.loader.exec_module(er)
+        g = er.motion_gap({"motion_pct": 1.4, "camera_moves": 15}, {"motion_pct": 6.5, "camera_moves": 36})
+        self.assertFalse(g["motion_ok"]); self.assertLess(g["gap"]["motion_pct"], -0.7)
+        self.assertTrue(er.motion_gap({"motion_pct": 5.5, "camera_moves": 30}, {"motion_pct": 6.5, "camera_moves": 36})["motion_ok"])

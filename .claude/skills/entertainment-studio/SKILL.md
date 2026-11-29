@@ -41,7 +41,8 @@ python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<w
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws>          # render missing shots, assemble takes
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws> --export # copy the selected take to export/
 python3 .claude/skills/entertainment-studio/scripts/ep_check.py studio-output/<ws>          # entertainment checks
-python3 .claude/skills/entertainment-studio/scripts/ep_review.py studio-output/<ws>         # measured review: loop seam, sound sync, phone safe zones
+python3 .claude/skills/entertainment-studio/scripts/ep_review.py studio-output/<ws>         # measured review: loop seam, sound sync, phone safe zones, frame fill
+python3 .claude/skills/entertainment-studio/scripts/ep_review.py studio-output/<ws> --ref <ref.mp4> [--window T0 T1]  # + motion vs the reference
 ```
 
 `ep_build.py` reuses the studio's tools: the Think! stick-engine rig (`think-stick-engine/engine/stick.html`, `faces.js`) for drawing, `motion/scripts/render.mjs` for frame-accurate rendering, `assemble.py` for concatenation and loudness, and `qc_video.py` (with `--min-duration`) for technical QC. Each shot's render key is a hash of the rig, `_common.js`, its own scene file, its shot definition and the asset version files it uses. A shot re-renders only when one of those changes; the build reports which shots rendered and which were reused. **Phone rule for sound:** most viewers hear Reels on a phone speaker, which reproduces little below ~150 Hz. Start every episode's `sound/` from the canonical `.claude/skills/entertainment-studio/sound/make_foley.sh` (every sound keeps real energy above 150 Hz); `ep_review.py` flags any cue sound that is mostly below it. Found on A03/A04: the sound-check boom was 99.7% sub-bass, so the cause of the gag was near-silent on phones.
@@ -51,6 +52,30 @@ An episode's own sounds go in `sound/` (e.g. foley synthesised by a local script
 Audio is rebuilt every time (cheap): cues are placed at shot start plus local time over a quiet room tone, compressed, and normalised with a measured two-pass `loudnorm` before assembly, because `assemble.py`'s single pass undershoots on short clips with sparse cues.
 
 Lessons from A03 (first use): build every pose with `P()` (a partial pose has no legs and the figure silently vanishes); IK picks the lower elbow so arms never swing up across the face; per-frame motion measurement catches a "moving hold" that is actually frozen. When a character pulls a prop, pull it toward the character's own shoulder: pulling it away from the body runs out of arm reach, the IK clamps and the hand leaves the prop. Give every gag beat a visible cause and plant what the payoff depends on (A03: the sound-check thump knocks the spoon off; the caramel string shows it is sticky before it sticks), and keep the physics consistent (a spoon glued caramel side down shows its clean back).
+
+## Engine helpers (opt-in; loaded on every shot page, a shot's render key depends on them only when used)
+
+**`engine/shots.js`: shot sizes and stick rules**
+- `frameShot('CU'|'MCU'|'MS'|'WS'|'TWO', [jointsOf(X,pose,s,{dir})], bx)` returns `[cx,cy,z]` for `cam(...)`. It frames from the character's real joints, so a close-up is a close-up. Frame from a resting pose, so acting doesn't make the camera jitter.
+- `ovShoulder(side,col)` draws the listener's dark, soft head and shoulder in a lower corner for over-the-shoulder shots. Don't also draw that character in the room.
+- `ovTableEdge(top,col,items)` draws a foreground table across the bottom of a 9:16 seated two-shot.
+- `useFullHands()` gives plain stick hands (no palm or fingers, owner rule) and wraps `fig` with `stickRules()`:
+  - elbows on hanging or forward arms fold forward only;
+  - knees fold back only;
+  - raised arms may fold either way.
+
+**`engine/techniques.js`: proven camera and look techniques**
+- `camTrack(keys,t)`: a motivated travelling camera, one key per story beat.
+- `diveZoom(t,t0,t1,size,p)`: the accelerating dive, with half the zoom done at about 79% of the move.
+- `pullOut(t,t0,t1,from)`: the decelerating pull-out.
+- `colourSwap(x,a,col)`: dive into a glow until its colour fills the frame, then start the next scene in that colour. No visible cut.
+- `pixelCanvas(w,h)`: hard pixel art. Draw on a small canvas, labels too, then `blit()` with no smoothing.
+- `logClock(ticks,t)`: the fast-clock label.
+- Example of all of them in use: `studio-output/mosquito-bite-reel-v2/` (kept local).
+
+**Checks built from our mistakes (run by `ep_review.py`)**
+- `scripts/shot_scale.mjs <ws>` seeks every `frameShot` scene to mid-shot. It fails a shot whose subject covers less of the frame than its label promises (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip). Measure the render, never the intention.
+- `ep_review.py --ref <video> [--window T0 T1]` compares motion inside the picture, camera moves and cuts with the reference. It flags motion more than 25% below the reference; our frames have measured 2-7x stiller than every reference.
 
 ## Vertical Reels and Shorts
 
