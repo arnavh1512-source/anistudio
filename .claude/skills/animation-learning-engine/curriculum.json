@@ -751,12 +751,14 @@
    "prereqs": [
     "suspense"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "horror-tension-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "a normal space becomes wrong in small steps",
     "the scare is set up by silence or stillness",

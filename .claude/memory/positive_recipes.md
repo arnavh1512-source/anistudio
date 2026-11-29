@@ -373,3 +373,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1's clues contradicted the answer and a salted drum pad gave it away; draft 2's clues were fair but pointed only at the drummer (only he wore a ring, the drumming stopped at every theft), so the thief was obvious by 12 s and the rest was a dead wait.
 - Correction / recipe: Give a second character the same surface clues (break at the same moment via a shared break bell, a two-pronged fork that leaves two dots, a ring); build suspicion on him; clear him on screen (the fries vanish while the hero watches him); let one small detail planted in frame 1 decide (a square-cornered dent matches only the drummer's square-stoned ring). Show that deciding detail in a held close-up long enough to read on a phone.
 - Verification: Critic passed all three checks on draft 3 (independent), after 1/3 and 2/3.
+
+### learn/horror-tension-01 — Horror-lite: every wrong step is visible and caused by the eventual answer; keep the hold alive; release with a planted comic object
+
+- Recorded (UTC): 2026-11-29T03:40:45+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/horror-tension-01
+- Cause / rationale: Draft 1's wrong steps were partly sound-only (a hum stopping) and the reveal did not explain them (a pan swinging by itself, frost on the outside of the door).
+- Correction / recipe: Make each step visible and traceable to the answer (the fridge window light blinks off, the handle twitches, a frost handprint forms on the inside of the window); hold stillness before the scare but keep tiny motion (trembling fingers, creeping frost); plant the release object early (the drummer's sticks by the door become his white flag).
+- Verification: Critic passed all three checks on draft 2 (independent).
