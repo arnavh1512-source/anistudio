@@ -293,3 +293,19 @@ _No tested recipes recorded yet._
 - Cause / rationale: v1 held one wide static view of the skin, drew the mechanism as a thin line, and only went outside at the end; the camera did not move between events, so the frame was mostly still pink.
 - Correction / recipe: Give the camera a keyframe per story beat (push into the mast cells, up to the nerve for the itch, back for the bump, in on the immune cells, down to the lymph vessel) with smoothstep between. Show mechanisms in a macro shot (a fat tube with saliva down one channel and blood up the other). Return outside mid-story (the mosquito leaves full, a red ring forms) to bridge the time jump. Draw everything, labels included, on one low-res canvas and scale it up without smoothing for real pixels. Tie label leader targets to the camera so they stay on their subject.
 - Verification: v2 renders (QC PASS, 29.5 s); measured as above. Not yet reviewed by the owner or the critic agent; sound is placeholder.
+
+### learn/comic-misdirection-01 — Misdirection: show both objects from frame 1, make the turn one fast image, end on it
+
+- Recorded (UTC): 2026-11-29T01:45:39+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/comic-misdirection-01
+- Cause / rationale: Draft 1 hid the chilli until the turn (unfair, slow two-second reach) and followed the punch with a bigger gag (the pan bursting into flame) that stole it.
+- Correction / recipe: Put the real target in frame from the start, next to the expected one; the turn is one quick action (about one second); end on a frame-filling close-up of the punch with a deadpan reaction; cut everything after it. Give the hold a small movement so it is not a frozen still.
+- Verification: Critic passed all three checks on draft 2 (independent).
+
+### learn/running-gag-callback-01 — Running gag: a distinctive prop, a fixed trigger, each return changed, and a final return that is bigger and causally earned
+
+- Recorded (UTC): 2026-11-29T01:45:39+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/running-gag-callback-01
+- Cause / rationale: Draft 1 ended quietly after a bigger crash, and the drummer had a spoon Dev was still holding (a continuity cheat); a newcomer could not tell the spoon was his.
+- Correction / recipe: Give the gag object a mark (red handle) and show its owner loving it; keep the trigger identical (the thump); vary each result; the last return must be the biggest and caused on screen (the strongest thump rips it from his grip through the hatch to the band); end on the owner's reaction.
+- Verification: Critic passed all three checks on draft 2 (independent).

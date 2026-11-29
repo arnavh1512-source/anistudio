@@ -539,12 +539,14 @@
    "prereqs": [
     "rule-of-three"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "comic-misdirection-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the setup leads to an expected meaning",
     "the punch word/image arrives last",
@@ -558,12 +560,14 @@
    "prereqs": [
     "setup-payoff"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "running-gag-callback-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the gag appears at least three times, changed each time",
     "the final callback tops the earlier ones",
