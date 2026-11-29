@@ -1,0 +1,284 @@
+// pixel.js: the pixel-art engine (owner request, 2026-11-29: "the pixel style in my repo deeply and detailed integrated").
+// Loaded on every shot page; a shot's render key depends on this file only when its scenes call one of its functions.
+// Read references/pixel-style.md for the rules and recipes. Everything here draws on a small canvas in whole pixels and is
+// scaled up with smoothing off at the end, so the frame is real pixel art, never smooth art with a filter on top.
+//
+// Stage and camera
+//   const P = pixelStage(scale)        low-res stage, scale = screen pixels per art pixel (6 -> 320x180 for 16:9, 180x320 9:16)
+//   P.begin(col)                       clear (fill with col) at the start of a frame
+//   P.view(cx, cy, z)                  world camera, same maths as the engine's cam(): world point -> art pixel, snapped so the
+//                                      whole picture moves in whole art pixels (no shimmering)
+//   P.at([x, y])                       world point -> [px, py] art pixel (integers)
+//   P.blit()                           scale the stage to the frame with smoothing off (call last, then overlays)
+// Palettes (original, 16 colours each, dark to light where it matters): PIXPAL.paper, PIXPAL.dusk, PIXPAL.forest, PIXPAL.lab, PIXPAL.ink
+//   P.quantize(pal, dither)            snap every pixel to the palette; dither 0-1 adds 4x4 Bayer noise before snapping
+// Drawing (art-pixel coordinates, integers)
+//   P.px(x,y,c)  P.rect(x,y,w,h,c)  P.line(x0,y0,x1,y1,c,w)  P.circle(cx,cy,r,c)  P.ring(cx,cy,r,c)  P.poly(pts,c)
+//   P.dither(x,y,w,h,c1,c2,k)          ordered blend of two colours, k = share of c2 (0-1); the pixel-art "gradient" step
+//   P.bands(x,y,w,h,cols,vertical)     stepped gradient through several colours, joined with dither
+//   P.outline(c, fn)                   draw fn() on its own layer and give everything on it a 1-px outline of colour c
+//   P.layer(fn, post)                  draw fn() on a transparent layer, let post(layerCtx) edit it, then composite it
+// Text: a 5x7 bitmap font drawn here (A-Z, 0-9, punctuation): P.text(str, x, y, c, {outline, scale, align})  P.textWidth(str)
+// Characters
+//   P.stick(J, col, o)                 a stick figure from world joints (mocapSeq / mocapAt output) in the reference stick
+//                                      look, in whole pixels: thick limbs, a big round head with a 1-px light, far limbs a shade
+//                                      darker, 1-px dark outline. o = {h, lw, r, dark, outline:false, outlineCol}
+// Effects (all in whole pixels)
+//   P.ghosts(poseAt, col, t, o)        speed-triggered ghosts as dithered copies (pixel art has no blur): same trigger and timing
+//                                      as speedSmear, coverage 75/50/25%
+//   P.spark(x, y, t0, t, c)            4-ray sparkle that grows then shrinks over 6 frames
+//   P.dust(x, y, t0, t, c, n)          1-2 px dust squares kicked out along the floor, gone in 12 frames
+//   P.flash(c, t0, t, frames)          whole-stage flash for a hit, 1-2 frames
+//   P.shake(t0, t, px, frames)         whole-pixel screen shake offset for the blit
+// Timing
+//   onTwos(t), onThrees(t)             snap time to 2- or 3-frame steps (sprites in pixel games move on twos)
+
+const PIXPAL = {
+  // our paper stick world, in 16 steps: ink, shadows, the two fighter colours with shade and light, paper tones
+  paper: ['#141418', '#2a2a33', '#4a4a57', '#7b7b88', '#b9b3a6', '#d6d0c2', '#ece8dd', '#faf7ef',
+          '#1f3357', '#2f4f80', '#6f8fc0', '#a8372a', '#d0582c', '#f08a4b', '#f2c14e', '#ffe9a8'],
+  dusk:  ['#120d1f', '#2b1b3d', '#4b2a5c', '#7a3b6e', '#b34e6b', '#e3735e', '#f5a35f', '#ffd27a',
+          '#1c2a4a', '#2f4f7a', '#4f86a8', '#8fc2c9', '#e8e2d0', '#ffffff', '#3a2a24', '#6b4a36'],
+  forest:['#0e1612', '#1d2e22', '#2e4a31', '#456b3f', '#6b9147', '#a3b85a', '#d9d27a', '#f4f0c8',
+          '#3b2a1e', '#5e4330', '#8a6640', '#c29a5e', '#2b3f52', '#4f7a8a', '#9cc7c0', '#ffffff'],
+  lab:   ['#0b1220', '#16253b', '#22405e', '#2f6688', '#3f93ad', '#6cc4c8', '#b2ecdf', '#f2fff9',
+          '#1d1d26', '#3a3a4a', '#6b6b80', '#a9a9bd', '#e44b5a', '#ff8a5c', '#ffd166', '#8be36b'],
+  ink:   ['#000000', '#1a1a1a', '#333333', '#4d4d4d', '#666666', '#808080', '#999999', '#b3b3b3',
+          '#cccccc', '#e6e6e6', '#ffffff', '#c0392b', '#e67e22', '#f1c40f', '#27ae60', '#2980b9'],
+};
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function onTwos(t) { return Math.floor(t * 15 + 1e-6) / 15 }
+function onThrees(t) { return Math.floor(t * 10 + 1e-6) / 10 }
+function pixRGB(c) { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
+
+// 5x7 bitmap font, our own glyphs: each glyph is 7 rows of 5 bits (MSB = left column)
+const PFONT = {
+  A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30],
+  E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16], G: [14, 17, 16, 23, 17, 17, 15], H: [17, 17, 17, 31, 17, 17, 17],
+  I: [14, 4, 4, 4, 4, 4, 14], J: [7, 2, 2, 2, 2, 18, 12], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31],
+  M: [17, 27, 21, 21, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16],
+  Q: [14, 17, 17, 17, 21, 18, 13], R: [30, 17, 17, 30, 20, 18, 17], S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4],
+  U: [17, 17, 17, 17, 17, 17, 14], V: [17, 17, 17, 17, 17, 10, 4], W: [17, 17, 17, 21, 21, 21, 10], X: [17, 17, 10, 4, 10, 17, 17],
+  Y: [17, 17, 10, 4, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31],
+  0: [14, 17, 19, 21, 25, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 2, 4, 8, 31], 3: [30, 1, 1, 14, 1, 1, 30],
+  4: [2, 6, 10, 18, 31, 2, 2], 5: [31, 16, 30, 1, 1, 17, 14], 6: [6, 8, 16, 30, 17, 17, 14], 7: [31, 1, 2, 4, 8, 8, 8],
+  8: [14, 17, 17, 14, 17, 17, 14], 9: [14, 17, 17, 15, 1, 2, 12],
+  ' ': [0, 0, 0, 0, 0, 0, 0], '!': [4, 4, 4, 4, 4, 0, 4], '?': [14, 17, 1, 2, 4, 0, 4], '.': [0, 0, 0, 0, 0, 12, 12],
+  ',': [0, 0, 0, 0, 12, 4, 8], ':': [0, 12, 12, 0, 12, 12, 0], '-': [0, 0, 0, 31, 0, 0, 0], "'": [4, 4, 8, 0, 0, 0, 0],
+  '+': [0, 4, 4, 31, 4, 4, 0], '/': [1, 1, 2, 4, 8, 16, 16], '%': [24, 25, 2, 4, 8, 19, 3], '#': [10, 10, 31, 10, 31, 10, 10],
+  '(': [2, 4, 8, 8, 8, 4, 2], ')': [8, 4, 2, 2, 2, 4, 8], '=': [0, 0, 31, 0, 31, 0, 0], '"': [10, 10, 0, 0, 0, 0, 0],
+};
+
+function pixelStage(scale = 6) {
+  const w = Math.round(W / scale), h = Math.round(H / scale), R = Math.round;
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return [c, g] };
+  const [c, g] = mk();
+  // every primitive draws on P.ctx; P.layer() points it at a fresh transparent layer and back
+  const P = { c, g, ctx: g, w, h, scale, shakeX: 0, shakeY: 0 };
+  P.begin = (col) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (col) { g.fillStyle = col; g.fillRect(0, 0, w, h) } else g.clearRect(0, 0, w, h); P.shakeX = P.shakeY = 0 };
+  // same mapping as cam(): screen = W/2 + (X - cx) * z * 1.18, then / scale; the camera offset snaps to whole art pixels
+  P.view = (cx, cy, z) => { P.cx = cx; P.cy = cy; P.z = z; P.k = z * 1.18 / scale; P.offX = R(w / 2 - cx * P.k); P.offY = R(h / 2 - cy * P.k) };
+  P.view(W / 2, H / 2, 1 / 1.18);
+  P.at = (p) => [R(p[0] * P.k) + P.offX, R(p[1] * P.k) + P.offY];
+  P.px = (x, y, col) => { P.ctx.fillStyle = col; P.ctx.fillRect(R(x), R(y), 1, 1) };
+  P.rect = (x, y, ww, hh, col) => { P.ctx.fillStyle = col; P.ctx.fillRect(R(x), R(y), Math.max(1, R(ww)), Math.max(1, R(hh))) };
+  // Bresenham line with a square brush of width wd
+  P.line = (x0, y0, x1, y1, col, wd = 1) => { const q = P.ctx; q.fillStyle = col; x0 = R(x0); y0 = R(y0); x1 = R(x1); y1 = R(y1); const o = (wd - 1) >> 1;
+    let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1, err = dx + dy;
+    for (let guard = 0; guard < 8192; guard++) { q.fillRect(x0 - o, y0 - o, wd, wd); if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx } if (e2 <= dx) { err += dx; y0 += sy } } };
+  // filled circle by rows, symmetric about the centre pixel
+  P.circle = (cx, cy, r, col) => { const q = P.ctx; q.fillStyle = col; cx = R(cx); cy = R(cy); const rr = r * r + r * .8, n = Math.ceil(r);
+    for (let y = -n; y <= n; y++) { if (rr - y * y < 0) continue; const half = Math.floor(Math.sqrt(rr - y * y)); q.fillRect(cx - half, cy + y, half * 2 + 1, 1) } };
+  P.ring = (cx, cy, r, col) => { const q = P.ctx; q.fillStyle = col; cx = R(cx); cy = R(cy); let x = R(r), y = 0, d = 1 - x;
+    while (x >= y) { for (const [a, b] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) q.fillRect(cx + a, cy + b, 1, 1);
+      y++; if (d < 0) d += 2 * y + 1; else { x--; d += 2 * (y - x) + 1 } } };
+  // scanline polygon fill, integer rows
+  P.poly = (pts, col) => { const q = P.ctx; q.fillStyle = col; const ys = pts.map(p => p[1]), y0 = Math.ceil(Math.min(...ys)), y1 = Math.floor(Math.max(...ys));
+    for (let y = y0; y <= y1; y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+        if ((ay <= y && by > y) || (by <= y && ay > y)) xs.push(ax + (y - ay) * (bx - ax) / (by - ay)) }
+      xs.sort((u, v) => u - v); for (let i = 0; i + 1 < xs.length; i += 2) q.fillRect(R(xs[i]), y, Math.max(1, R(xs[i + 1]) - R(xs[i])), 1) } };
+  P.dither = (x, y, ww, hh, c1, c2, k) => { const q = P.ctx; x = R(x); y = R(y); ww = R(ww); hh = R(hh);
+    for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) { const X = x + i, Y = y + j; q.fillStyle = k * 16 > BAYER4[(Y & 3) * 4 + (X & 3)] ? c2 : c1; q.fillRect(X, Y, 1, 1) } };
+  P.bands = (x, y, ww, hh, cols, vertical = true) => { const n = cols.length - 1, L = vertical ? hh : ww;
+    for (let s2 = 0; s2 < L; s2++) { const u = s2 / Math.max(1, L - 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i;
+      if (vertical) P.dither(x, y + s2, ww, 1, cols[i], cols[i + 1], k); else P.dither(x + s2, y, 1, hh, cols[i], cols[i + 1], k) } };
+  // draw fn() on its own transparent layer; post(layerCtx) may edit it (outline, dither mask); then composite onto the stage
+  P.layer = (fn, post) => { const [lc, lg] = mk(); const keep = P.ctx; P.ctx = lg; try { fn() } finally { P.ctx = keep } if (post) post(lg); keep.drawImage(lc, 0, 0) };
+  P.outlineLayer = (col) => (lg) => { const im = lg.getImageData(0, 0, w, h), d = im.data, src = new Uint8ClampedArray(d), [r, gg, b] = pixRGB(col);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (src[i + 3] > 127) continue; let edge = false;
+      for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + ox, Y = y + oy; if (X >= 0 && Y >= 0 && X < w && Y < h && src[(Y * w + X) * 4 + 3] > 127) { edge = true; break } }
+      if (edge) { d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255 } }
+    lg.putImageData(im, 0, 0) };
+  P.outline = (col, fn) => P.layer(fn, P.outlineLayer(col));
+  P.coverLayer = (k) => (lg) => { const im = lg.getImageData(0, 0, w, h), d = im.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = (y * w + x) * 4; if (d[q + 3] && !(k * 16 > BAYER4[(y & 3) * 4 + (x & 3)])) d[q + 3] = 0 }
+    lg.putImageData(im, 0, 0) };
+  P.quantize = (pal, dither = 0) => { const im = g.getImageData(0, 0, w, h), d = im.data, cols = pal.map(pixRGB);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 8) continue; const n = dither ? (BAYER4[(y & 3) * 4 + (x & 3)] / 16 - .47) * 64 * dither : 0;
+      let best = 0, bd = 1e9; for (let k = 0; k < cols.length; k++) { const cc = cols[k], e = (d[i] + n - cc[0]) ** 2 * .3 + (d[i + 1] + n - cc[1]) ** 2 * .59 + (d[i + 2] + n - cc[2]) ** 2 * .11; if (e < bd) { bd = e; best = k } }
+      d[i] = cols[best][0]; d[i + 1] = cols[best][1]; d[i + 2] = cols[best][2]; d[i + 3] = 255 }
+    g.putImageData(im, 0, 0) };
+  P.textWidth = (str, s = 1) => [...String(str)].length * 6 * s - s;
+  P.text = (str, x, y, col, o = {}) => { const s = o.scale || 1; str = String(str).toUpperCase();
+    const X = R(x - (o.align === 'center' ? P.textWidth(str, s) / 2 : o.align === 'right' ? P.textWidth(str, s) : 0)), Y = R(y);
+    const draw = (dx, dy, cc) => { let cx = X + dx; for (const ch of str) { const gl = PFONT[ch] || PFONT['?'];
+        for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (gl[r] >> (4 - b) & 1) P.rect(cx + b * s, Y + dy + r * s, s, s, cc); cx += 6 * s } };
+    if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) draw(dx * s, dy * s, o.outline);
+    draw(0, 0, col) };
+  // the reference stick look in whole pixels; J = world joints (mocapSeq / mocapAt), mapped through P.view
+  P.stickBody = (J, col, o = {}) => { const L = (a, b2) => Math.hypot(a[0] - b2[0], a[1] - b2[1]);
+    const Hw = o.h || ((L(J.hip, J.knR) + L(J.knR, J.anR) + L(J.hip, J.neck)) * 1.18), k = P.k;
+    const lw = o.lw || Math.max(2, R(Hw * .052 * k)), r = o.r || Math.max(2, Hw * .105 * k);
+    const sh = [J.chest[0] + (J.neck[0] - J.chest[0]) * .9, J.chest[1] + (J.neck[1] - J.chest[1]) * .9];
+    const ux = J.head[0] - J.neck[0], uy = J.head[1] - J.neck[1], ul = Math.hypot(ux, uy) || 1, rw = r / k;
+    const hc = [sh[0] + ux / ul * rw * 1.08, sh[1] + uy / ul * rw * 1.08];
+    const dR = J.hipR[2] + J.shR[2], dL = J.hipL[2] + J.shL[2], far = dR < dL ? 'R' : 'L', near = far === 'R' ? 'L' : 'R';
+    const seg = (a, b2, cc) => { const p = P.at(a), q = P.at(b2); P.line(p[0], p[1], q[0], q[1], cc, lw) };
+    const limbs = (sd, cc) => { seg(J.hip, J['kn' + sd], cc); seg(J['kn' + sd], J['an' + sd], cc); seg(sh, J['el' + sd], cc); seg(J['el' + sd], J['ha' + sd], cc) };
+    limbs(far, o.dark || pixShade(col, -.28)); seg(J.hip, sh, col); limbs(near, col); const hp = P.at(hc); P.circle(hp[0], hp[1], r, col);
+    if (o.light !== false) P.rect(hp[0] - R(r * .45), hp[1] - R(r * .55), Math.max(1, R(r * .35)), Math.max(1, R(r * .35)), pixShade(col, .3)) };
+  P.stick = (J, col, o = {}) => P.layer(() => P.stickBody(J, col, o), o.outline === false ? null : P.outlineLayer(o.outlineCol || '#141418'));
+  // dithered ghosts: the pixel version of speedSmear (pixel art has no blur, so pixel coverage drops instead of alpha)
+  P.ghosts = (poseAt, col, t, o = {}) => { const dt = 1 / 30, thr = o.thr || 110;
+    const sp = tt => { const a = poseAt(tt), b2 = poseAt(tt - dt); let v = 0; for (const n in a) v = Math.max(v, Math.hypot(a[n][0] - b2[n][0], a[n][1] - b2[n][1])); return v };
+    let lag = -1; for (let Lg = 0; Lg < 3; Lg++) if (sp(t - Lg * dt) >= thr) { lag = Lg; break } if (lag < 0) return false;
+    const cover = (o.cover || [.75, .5, .25]).map(cv => cv * [1, .5, .2][lag]);
+    for (let i = cover.length; i >= 1; i--) P.layer(() => P.stickBody(poseAt(t - i * dt), col, { ...o, light: false }), P.coverLayer(cover[i - 1]));
+    return true };
+  P.spark = (x, y, t0, t, col) => { const f = Math.floor((t - t0) * 30 + 1e-6); if (f < 0 || f > 5) return; const n = [1, 2, 3, 3, 2, 1][f]; x = R(x); y = R(y);
+    P.rect(x, y, 1, 1, col); for (let i = 1; i <= n; i++) { P.rect(x + i, y, 1, 1, col); P.rect(x - i, y, 1, 1, col); P.rect(x, y + i, 1, 1, col); P.rect(x, y - i, 1, 1, col) } };
+  P.dust = (x, y, t0, t, col, n = 6) => { const u = t - t0; if (u < 0 || u > .4) return; const f = Math.floor(u * 30 + 1e-6);
+    for (let i = 0; i < n; i++) { const dir = i % 2 ? 1 : -1, sp = 6 + (i * 37 % 9), lift = 1 + (i * 53 % 5);
+      if (f < 12 - (i % 3) * 2) P.rect(x + dir * sp * u * 3, y - lift * Math.sin(Math.min(1, u * 4) * Math.PI), f < 4 ? 2 : 1, f < 4 ? 2 : 1, col) } };
+  P.flash = (col, t0, t, frames = 2) => { const f = Math.floor((t - t0) * 30 + 1e-6); if (f < 0 || f >= frames) return; g.save(); g.globalCompositeOperation = 'difference'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.restore() };
+  P.shake = (t0, t, amt = 2, frames = 6) => { const f = Math.floor((t - t0) * 30 + 1e-6); if (f < 0 || f >= frames) { P.shakeX = P.shakeY = 0; return } const s2 = amt * (1 - f / frames); P.shakeX = R((f % 2 ? 1 : -1) * s2); P.shakeY = R((f % 3 - 1) * s2 * .5) };
+  P.blit = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    x.drawImage(c, P.shakeX * scale, P.shakeY * scale, w * scale, h * scale); x.restore() };
+  return P;
+}
+function pixShade(hex, k) { const [r, g, b] = pixRGB(hex), f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + [r, g, b].map(v => f(v).toString(16).padStart(2, '0')).join('') }
+
+// =====================================================================================================================
+// THE REFERENCE PIXEL LOOK: inside-the-body explainers (reference-ig-01, ig-04, ig-06, ig-07; studied 2026-11-29)
+// Measured: art pixels about 3 px on a 720-wide 9:16 video (~240x427 art grid; use pixelStage(4) at 1080x1920 = 270x480),
+// ~60 colours, pinks for tissue, deep blood red, teal, cream, olive, near-black. Tissue layers are flat bands with lighter
+// edge lines and blotchy dithered texture and NO outline; cells and props are sprites WITH a 1-px dark outline. A playback chip
+// (SLOW / fast-forward clock / rewind) sits top left on a dark band; labels are a white noun + a yellow verb on a leader line,
+// typed on; floating motes in every frame; dive zooms make the pixels themselves bigger (blitZoom). All artwork original.
+// Read references/pixel-style.md. Units below are art pixels.
+// =====================================================================================================================
+PIXPAL.flesh = {
+  bg: '#0b0b0e', bg2: '#16161b', grid: '#23242c',
+  skin: ['#f3c9b2', '#e4aa91', '#cb8a73', '#a86651', '#7d4636'],            // outside skin, light to dark
+  epi: ['#f4c4c6', '#e5a6ad', '#cc8590', '#a9636f'], nuc: '#3e6e62',          // epidermis cells and their nuclei
+  der: ['#dc9aa2', '#cf8590', '#bd6f7d', '#a35a69', '#84434f'], fib: '#f3bcc4', // dermis base, texture, fibres
+  blood: '#560a19', vEdge: '#b3203a', vLight: '#e8505f',                       // vessel core, wall, wall highlight
+  rbc: ['#7a0a1e', '#c8102e', '#ea3f54'],                                       // red cell rim, body, light
+  plt: ['#a58f68', '#dccaa0', '#f6ecd2'],                                       // platelet shade, body, light
+  fat: ['#7d6a2c', '#a8903f', '#cdb65e', '#e6d690'],                            // fat cells
+  lym: ['#5f7044', '#87995f', '#a8ba7d'], nerve: '#efe2cc',                    // lymph vessel, nerve
+  teal: ['#0f4f55', '#1f8a90', '#38c0c4'], yel: '#f6d24a',                     // saliva / granules, histamine-like dots
+  mac: ['#8d856f', '#cfc6b0', '#efeadb'], mnuc: '#4f7f6f',                     // macrophage
+  ink: '#121216', white: '#f4f1ea', yellow: '#f7cf47', dim: '#8a8a95',
+};
+function pxHash(n) { const s = Math.sin(n * 91.3458 + 47.853) * 43758.5453; return s - Math.floor(s) }
+
+// --- backgrounds -----------------------------------------------------------------------------------------------------
+function pxGrid(P, cell = 16, col) { const F = PIXPAL.flesh; P.rect(0, 0, P.w, P.h, F.bg); for (let x = 0; x < P.w; x += cell) P.rect(x, 0, 1, P.h, col || F.grid); for (let y = 0; y < P.h; y += cell) P.rect(0, y, P.w, 1, col || F.grid) }
+function pxTopBand(P, h = 26) { P.rect(0, 0, P.w, h, PIXPAL.flesh.bg) }   // the dark band the playback chip sits on
+
+// --- tissue layers (flat bands, edge lines, blotchy texture, no outline) -----------------------------------------------
+// surface line y(x): gentle waves so layers never look ruled; pass bump(x) to raise a dome (swelling)
+function pxSurf(y0, amp = 1.5, bump) { return x => Math.round(y0 + amp * Math.sin(x * .07) + amp * .6 * Math.sin(x * .19 + 1.3) - (bump ? bump(x) : 0)) }
+// blotches: soft-edged patches of a second tone, the texture that keeps big flat areas alive (ig-07 dermis)
+function pxBlotches(P, x0, y0, w, h, col, seed = 1, n = 40) { for (let i = 0; i < n; i++) { const bw = 6 + pxHash(seed + i) * 18 | 0, bh = 2 + pxHash(seed + i * 3) * 4 | 0;
+    const bx = x0 + pxHash(seed + i * 7) * w | 0, by = y0 + pxHash(seed + i * 11) * h | 0; P.rect(bx, by, bw, bh, col); P.rect(bx + 2, by - 1, Math.max(1, bw - 4), 1, col) } }
+// epidermis: rows of square cells with nuclei, a light top edge (ig-06/ig-07); top(x) from pxSurf
+function pxEpidermis(P, top, depth = 26, x0 = 0, x1 = P.w, cw = 7, ch = 6) { const F = PIXPAL.flesh;
+  for (let x = x0; x < x1; x++) { const t = top(x); P.rect(x, t, 1, depth, F.epi[1]); P.rect(x, t, 1, 1, F.epi[0]); P.rect(x, t + depth - 1, 1, 1, F.epi[3]) }
+  for (let row = 0; row < Math.floor((depth - 2) / (ch + 1)); row++) for (let x = x0 + (row % 2) * (cw >> 1); x < x1; x += cw + 1) { const t = top(x) + 2 + row * (ch + 1);
+    P.rect(x, t, cw, ch, F.epi[row === 0 ? 0 : 1]); P.rect(x, t + ch - 1, cw, 1, F.epi[2]); P.rect(x + cw - 1, t, 1, ch, F.epi[2]);
+    if (pxHash(x * 13 + row) > .25) P.rect(x + (cw >> 1) - 1, t + (ch >> 1) - 1, 2, 2, F.nuc) } }
+// dermis: base tone, blotches, wavy light fibres
+function pxDermis(P, top, bottom, seed = 3, x0 = 0, x1 = P.w) { const F = PIXPAL.flesh;
+  for (let x = x0; x < x1; x++) { const t = top(x), b = bottom(x); P.rect(x, t, 1, b - t, F.der[0]) }
+  const yt = Math.min(...[x0, (x0 + x1) / 2, x1 - 1].map(top)), yb = Math.max(...[x0, (x0 + x1) / 2, x1 - 1].map(bottom));
+  pxBlotches(P, x0, yt, x1 - x0, yb - yt, F.der[1], seed, Math.round((x1 - x0) * (yb - yt) / 260));
+  for (let k = 0; k < Math.max(2, (yb - yt) / 9 | 0); k++) { const yy = yt + 4 + k * 9, ph = pxHash(seed * 7 + k) * 6;
+    for (let x = x0; x < x1; x++) { const y = Math.round(yy + 2.2 * Math.sin(x * .045 + ph) + Math.sin(x * .13 + ph * 2)); if (y > top(x) + 1 && y < bottom(x) - 1) P.rect(x, y, 1, 1, F.fib) } } }
+// a blood vessel along y = mid(x): dark core, bright wall, light inner edge; red cells flow along it at speed px/s
+function pxVessel(P, mid, r, t = 0, o = {}) { const F = PIXPAL.flesh, x0 = o.x0 ?? 0, x1 = o.x1 ?? P.w;
+  for (let x = x0; x < x1; x++) { const m = mid(x); P.rect(x, m - r - 1, 1, 2 * r + 3, F.vEdge); P.rect(x, m - r + 1, 1, 2 * r - 1, F.blood); P.rect(x, m - r, 1, 1, F.vLight); P.rect(x, m + r, 1, 1, F.der[4]) }
+  const n = o.cells ?? Math.round((x1 - x0) / 9), sp = o.speed ?? 24;
+  for (let i = 0; i < n; i++) { const L = x1 - x0 + 20, px2 = x0 - 10 + ((pxHash(i * 5 + (o.seed || 0)) * L + t * sp * (.8 + .4 * pxHash(i))) % L), dy = (pxHash(i * 9) - .5) * (r * 1.1);
+    pxRBC(P, px2, mid(px2) + dy, r > 11 ? 4 : r > 5 ? 3 : 2, i * 1.7 + t * 3) } }
+function pxFat(P, top, bottom, seed = 5, x0 = 0, x1 = P.w, cr0 = 8) { const F = PIXPAL.flesh, step = cr0 * 2 + 1; for (let x = x0; x < x1; x++) P.rect(x, top(x), 1, bottom(x) - top(x), F.fat[0]);
+  for (let row = 0; row < 80; row++) { let any = false; for (let x = x0 + (row % 2) * (step >> 1); x < x1 + step; x += step) { const cy = top(x) + cr0 + row * (step - 2); if (cy > bottom(x) + cr0) continue; any = true;
+      const cr = cr0 - 1 + (pxHash(x + row * 31 + seed) * 2 | 0); P.circle(x, cy, cr, F.fat[1]); P.circle(x - 1, cy - 1, cr - 2, F.fat[2]); P.rect(x - (cr >> 1), cy - (cr >> 1) - 1, Math.max(2, cr >> 1), 1, F.fat[3]) }
+    if (!any) break } }
+function pxLymph(P, mid, r = 3, x0 = 0, x1 = P.w) { const F = PIXPAL.flesh; for (let x = x0; x < x1; x++) { const m = mid(x); P.rect(x, m - r, 1, 2 * r + 1, F.lym[1]); P.rect(x, m - r, 1, 1, F.lym[2]); P.rect(x, m + r, 1, 1, F.lym[0]); if (x % 14 === 0) P.rect(x, m - r, 1, 2 * r + 1, F.lym[0]) } }
+function pxNerve(P, pts, seed = 9) { const F = PIXPAL.flesh; for (let i = 0; i + 1 < pts.length; i++) P.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], F.nerve, 1);
+  for (let i = 1; i < pts.length - 1; i += 2) { const [x, y] = pts[i], d = pxHash(seed + i) > .5 ? 1 : -1; P.line(x, y, x + d * 9, y - 7, F.nerve, 1) } }
+// a whole skin cross-section, top to bottom, in one call; returns the layer lines so actors can be placed on them
+function pxSkinSection(P, t = 0, o = {}) { const F = PIXPAL.flesh, top = o.top ?? 70, bump = o.bump, k = o.size ?? 1;
+  const s0 = pxSurf(top, 1.5 * k, bump), ed = Math.round(26 * k), s1 = x => s0(x) + ed, vMid = pxSurf(top + (o.vesselAt ?? 70), 2 * k, bump && (x => bump(x) * .5));
+  const s2 = pxSurf(top + (o.fatAt ?? 200), 2 * k), s3 = x => P.h;
+  for (let x = 0; x < P.w; x++) P.rect(x, 0, 1, s0(x), o.above || F.bg);   // outside the body: dark, as in the references
+  pxDermis(P, s1, s2, 3); pxEpidermis(P, s0, ed, 0, P.w, Math.round(7 * k), Math.round(6 * k));
+  if (o.lymph !== false) pxLymph(P, pxSurf(top + (o.lymphAt ?? 150), 1.5 * k), Math.round(3 * k));
+  if (o.nerve !== false) pxNerve(P, [[P.w * .8, top + ed], [P.w * .78, top + 70 * k], [P.w * .82, top + 110 * k], [P.w * .79, top + 150 * k], [P.w * .81, top + 200 * k]]);
+  pxVessel(P, vMid, o.vesselR ?? Math.round(7 * k), t, { speed: o.flow ?? 24 });
+  pxFat(P, s2, s3, 5, 0, P.w, Math.round(8 * k));
+  return { surface: s0, epiBottom: s1, vessel: vMid, fatTop: s2 } }
+
+// --- cell and prop sprites (1-px dark outline) ------------------------------------------------------------------------
+function pxRBC(P, x, y, r = 3, ph = 0) { const F = PIXPAL.flesh, wob = Math.round(Math.sin(ph) * .6); P.circle(x, y, r + .4, F.rbc[0]); P.circle(x, y, r - .4 + wob * .3, F.rbc[1]); P.rect(x - 1, y - 1, 1, 1, F.rbc[2]) }
+function pxPlatelet(P, x, y, t = 0, active = 0) { const F = PIXPAL.flesh; P.circle(x, y, 2.4, F.ink); P.circle(x, y, 1.8, F.plt[1]); P.rect(x - 1, y - 1, 1, 1, F.plt[2]);
+  if (active > 0) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + t * 2, L = 2 + Math.round(active * 3); P.line(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, F.plt[0], 1) } }
+// macrophage: a pale blob that changes shape (pseudopods) and can reach toward a target
+function pxMacrophage(P, x, y, t = 0, o = {}) { const F = PIXPAL.flesh, r = o.r || 9, n = 18, pts = [];
+  const reach = o.toward ? Math.atan2(o.toward[1] - y, o.toward[0] - x) : null;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; let rr = r * (1 + .12 * Math.sin(a * 3 + t * 2.1) + .08 * Math.sin(a * 5 - t * 3.3));
+    if (reach !== null) { const d = Math.cos(a - reach); if (d > .7) rr += (o.reach ?? 5) * (d - .7) / .3 } pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]) }
+  const grow = pts.map(([px2, py2]) => [px2 + Math.sign(px2 - x), py2 + Math.sign(py2 - y)]);
+  P.poly(grow, F.ink); P.poly(pts, F.mac[1]); P.circle(x - 2, y - 2, r * .45, F.mac[2]); P.circle(x + 1, y + 1, r * .3, F.mnuc); P.rect(x - 3, y - 4, 2, 1, F.white) }
+// mast-cell-like sprite: cream body packed with granules that can be released (release 0-1 pushes them outward)
+function pxGranuleCell(P, x, y, t = 0, release = 0, n = 14, k = 1) { const F = PIXPAL.flesh; P.circle(x, y, 7.4 * k, F.ink); P.circle(x, y, 6.6 * k, F.plt[1]); P.circle(x, y, 2 * k, F.mnuc);
+  const gs = Math.max(2, Math.round(2 * k)); for (let i = 0; i < n; i++) { const a = pxHash(i) * 6.283, d = (3 + pxHash(i * 3) * 3) * k + release * (6 + pxHash(i * 7) * 18) * k, gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d - release * pxHash(i * 5) * 4 * k;
+    P.rect(gx, gy, gs, gs, F.yel); P.rect(gx, gy + gs - 1, Math.max(1, gs >> 1), 1, F.fat[1]) } }
+function pxDrop(P, x, y, col = 'teal') { const F = PIXPAL.flesh, c = F[col] || F.teal; P.circle(x, y, 2.4, F.ink); P.circle(x, y, 1.8, c[1]); P.rect(x - 1, y - 1, 1, 1, c[2]) }
+function pxDebris(P, x, y, seed = 1, k = 1) { const F = PIXPAL.flesh, pts = []; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, r = (2 + pxHash(seed * 13 + i) * 2) * k; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]) }
+  P.poly(pts.map(([a, b]) => [a + Math.sign(a - x), b + Math.sign(b - y)]), F.ink); P.poly(pts, '#8e8a94'); P.rect(x - k, y - k, Math.max(1, k | 0), Math.max(1, k | 0), '#c4c0ca') }
+
+// --- crowds, flows, motes -----------------------------------------------------------------------------------------------
+// many individual cells pouring from a source point through a funnel toward a sink, each on its own path (ig-06 "volume")
+function pxPour(P, src, sink, t, t0, o = {}) { const n = o.n ?? 120, dur = o.dur ?? 1.4, spread = o.spread ?? 14;
+  for (let i = 0; i < n; i++) { const born = t0 + pxHash(i * 3) * (o.over ?? 2); const u = (t - born) / dur; if (u < 0) continue; const k = Math.min(1, u), e = 1 - Math.pow(1 - k, 2);
+    const sx = (pxHash(i * 7) - .5) * 4, ex = (pxHash(i * 11) - .5) * spread * 2, ey = (pxHash(i * 13) - .5) * spread * .8;
+    const x = src[0] + sx + (sink[0] + ex - src[0] - sx) * e, y = src[1] + (sink[1] + ey - src[1]) * e + Math.sin(i + t * 3) * .8;
+    (o.sprite || pxRBC)(P, x, y, o.r ?? 2, i + t * 2) } }
+function pxMotes(P, t, n = 26, col) { const F = PIXPAL.flesh; for (let i = 0; i < n; i++) { const x = (pxHash(i) * P.w + t * (3 + pxHash(i * 2) * 5)) % P.w, y = (pxHash(i * 5) * P.h + Math.sin(t * .8 + i) * 4 + P.h) % P.h;
+    if ((Math.floor(t * 4 + i) % 9) !== 0) P.rect(x, y, 1, 1, col || (i % 3 ? F.fib : F.white)) } }
+
+// --- interface: playback chip, clock, labels ----------------------------------------------------------------------------
+// mode 'slow' (play icon + SLOW), 'ff' (fast-forward + clock text), 'rw' (rewind), 'play'
+function pxChip(P, mode, txt = '', o = {}) { const F = PIXPAL.flesh, x = o.x ?? 6, y = o.y ?? 8, c = F.white;
+  if (mode === 'ff' || mode === 'rw') for (const k of [0, 5]) { const ox = x + k; if (mode === 'ff') P.poly([[ox, y], [ox + 5, y + 3.5], [ox, y + 7]], c); else P.poly([[ox + 5, y], [ox, y + 3.5], [ox + 5, y + 7]], c) }
+  else if (mode === 'pause') { P.rect(x, y, 2, 7, c); P.rect(x + 4, y, 2, 7, c) } else P.poly([[x, y], [x + 5, y + 3.5], [x, y + 7]], c);
+  const label = mode === 'slow' ? 'SLOW' : txt; if (!label) return; const parts = String(label).split(' ');
+  if (mode === 'ff' && parts.length > 1) { P.text(parts[0], x + 14, y, F.white); P.text(parts.slice(1).join(' '), x + 14 + P.textWidth(parts[0] + ' '), y, F.yellow) } else P.text(label, x + (mode === 'ff' || mode === 'rw' ? 14 : 9), y, F.white) }
+// label: white noun + yellow verb, typed on letter by letter after a leader line draws out to the target
+function pxLabel(P, noun, verb, target, at, t0, t, o = {}) { const F = PIXPAL.flesh, u = t - t0; if (u < 0 || (o.until && t > o.until)) return;
+  const k = Math.min(1, u / .12), lx = at[0] + (target[0] - at[0]) * 0, ly = at[1] + 8;
+  P.line(lx, ly, Math.round(lx + (target[0] - lx) * k), Math.round(ly + (target[1] - ly) * k), F.white, 1); if (k >= 1) P.rect(target[0] - 1, target[1] - 1, 3, 3, F.white);
+  const cps = o.cps ?? 30, nN = Math.max(0, Math.min(noun.length, Math.floor((u - .1) * cps))), nV = Math.max(0, Math.min((verb || '').length, Math.floor((u - .1) * cps) - noun.length));
+  P.text(noun.slice(0, nN), at[0], at[1] - 8, F.white, { outline: F.ink }); if (verb) P.text(verb.slice(0, nV), at[0], at[1], F.yellow, { outline: F.ink }) }
+// target ring and corner brackets locking onto a point (ig-01, ig-04)
+function pxTarget(P, x, y, t0, t, col) { const F = PIXPAL.flesh, u = t - t0; if (u < 0) return; const c = col || F.white, r = Math.max(6, Math.round(22 - u * 60)), b = 4;
+  P.ring(x, y, Math.max(4, r - 6), c); for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { P.rect(x + sx * r - (sx > 0 ? b - 1 : 0), y + sy * r, b, 1, c); P.rect(x + sx * r, y + sy * r - (sy > 0 ? b - 1 : 0), 1, b, c) } }
+
+// --- camera: pixels grow with the zoom (the reference dives scale the pixel art itself) ---------------------------------
+// draw the stage scaled by z about art point (cx, cy), nearest neighbour; z = 1 is a normal blit
+function pxBlitZoom(P, cx, cy, z = 1) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.fillStyle = PIXPAL.flesh.bg; x.fillRect(0, 0, W, H);
+  const s = P.scale * z, ox = Math.round(W / 2 - cx * s), oy = Math.round(H / 2 - cy * s); x.drawImage(P.c, ox + P.shakeX * P.scale, oy + P.shakeY * P.scale, P.w * s, P.h * s); x.restore() }

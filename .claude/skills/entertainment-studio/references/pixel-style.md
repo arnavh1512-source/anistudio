@@ -1,0 +1,81 @@
+# Pixel style: the reference look (inside-the-body pixel explainers)
+
+Owner request, 2026-11-29: integrate the pixel style of the owner-supplied references deeply into the repo. The references are
+reference-ig-01 (bump on the head), ig-04 (funny bone), ig-06 (nosebleed) and ig-07 (a competitor's mosquito bite). They are
+9:16 pixel-art explainers set inside the body. They guide craft only: every sprite, layer and scene we make is our own artwork,
+and we never copy a reference's characters, script or layout.
+
+Engine: `engine/pixel.js`, which is loaded on every shot page. Demo: `studio-output/pixel-demo/ws/scenes/pb01.js`, which runs
+outside, then a dive, then a cross-section with a macrophage and a mast cell.
+
+## What the references do (measured at full size, 2026-11-29)
+
+| Property | Measurement | Engine default |
+|---|---|---|
+| Art pixel | about 3 px on a 720x1280 video, so an art grid of about 240x427 | `pixelStage(4)` on 1080x1920 = 270x480 |
+| Colours | about 60 per frame (90% coverage): tissue pinks, deep blood red, teal, cream, olive, near-black | `PIXPAL.flesh` |
+| Tissue layers | flat bands, lighter edge lines, blotchy dithered texture, **no outline** | `pxEpidermis`, `pxDermis`, `pxVessel`, `pxFat`, `pxLymph`, `pxNerve`, `pxSkinSection` |
+| Cells and props | sprites **with a 1-px dark outline**, 2-3 tones and a light spot | `pxRBC`, `pxPlatelet`, `pxMacrophage`, `pxGranuleCell`, `pxDrop`, `pxDebris` |
+| Outside the body | near-black above the skin surface; a dark grid behind outside shots | `pxSkinSection` (dark above the surface), `pxGrid` |
+| Time | a playback chip top left on a dark band: play/SLOW, fast-forward with a log-spaced clock (white unit, yellow number), rewind | `pxChip`, `pxTopBand`, `logClock` |
+| Labels | white noun plus yellow verb, at most 4 words, typed on after a leader line draws out to the actor | `pxLabel` |
+| Locking onto a spot | a ring with corner brackets closing in | `pxTarget` |
+| Volume | hundreds of individual cells pouring through a gap, each on its own path | `pxPour` |
+| Life in every frame | floating motes | `pxMotes` |
+| Camera | dives that make the pixels themselves bigger: accelerating in, decelerating out (ig-06: half the dive done at 79% of its time, pull-out at 28%) | `pxBlitZoom` with `diveZoom` / `pullOut` from techniques.js |
+
+## Rules
+
+1. **Draw at art resolution, then scale.** Never draw smooth art and filter it. Positions are whole art pixels. The camera offset
+   snaps to whole art pixels (`P.view`), and zooms scale the art with nearest-neighbour (`pxBlitZoom`).
+2. **Two kinds of drawing.** Tissue is flat bands with edge lines and blotches, and has no outline. Actors (cells, drops, debris,
+   tools) are sprites with a 1-px dark outline, so they read on any tissue.
+3. **Size the section to the frame.** The references are close: the vessel is about 25-30 art px thick, epidermis cells about 7x6,
+   fat cells about 16 px across, a macrophage about 30 px. Use `pxSkinSection(P, t, {size: 1.6, vesselR: 14})` or bigger. A
+   whole-skin diagram with tiny parts is the most common miss (the first demo render made it).
+4. **Dark above the surface, dark band behind the chip.** The interface lives on near-black; the tissue never runs under it.
+5. **Something moves everywhere.** Red cells flow in the vessel (flow speed is a story tool: slow in SLOW, fast after the clock
+   starts), macrophages change shape, motes drift, granules spill. A still tissue frame looks like a diagram, not a film.
+6. **Time does the cutting.** Hold one set and move the clock (`logClock` ticks: seconds, minutes, hours, days) instead of cutting.
+7. **Labels name the next step of the story**, not a glossary entry: noun white, verb yellow, at most 4 words, near the actor, gone
+   when that step is over (`until`). Any fact in a label still needs a source in the episode's FACTS file.
+8. **Palette.** Start from `PIXPAL.flesh`. Optionally call `P.quantize(paletteArray)` at the end of the frame to force every pixel
+   onto a fixed palette (`dither` 0-1 adds ordered noise first). Keep teal, yellow and cream for actors, so they pop off the pinks.
+9. **Text.** Use the 5x7 bitmap font (`P.text`), our own glyphs, upper case, at art resolution, with a 1-px dark outline when it
+   sits on tissue.
+10. **Timing.** Sprites may step on twos (`onTwos(t)`) for the game feel. Flows and the camera stay on ones.
+
+## API (art-pixel units)
+
+Stage: `const P = pixelStage(4)`, `P.begin(col)`, `P.view(cx, cy, z)` (world camera, same maths as `cam()`), `P.at(worldPoint)`,
+`P.blit()` or `pxBlitZoom(P, cx, cy, z)` at the end.
+
+Primitives: `P.px`, `P.rect`, `P.line` (Bresenham, square brush), `P.circle`, `P.ring`, `P.poly`, `P.dither(x,y,w,h,c1,c2,k)`,
+`P.bands`, `P.layer(fn, post)`, `P.outline(col, fn)`, `P.quantize(pal, dither)`, `P.text(str, x, y, col, {outline, scale, align})`,
+`P.textWidth`.
+
+Reference look: `pxGrid`, `pxTopBand`, `pxSurf(y0, amp, bump)` (layer line, with an optional dome for swelling), `pxBlotches`,
+`pxEpidermis`, `pxDermis`, `pxVessel(P, mid, r, t, {speed, cells})`, `pxFat`, `pxLymph`, `pxNerve`,
+`pxSkinSection(P, t, {top, size, vesselAt, vesselR, lymphAt, fatAt, flow, bump, lymph, nerve})` returns the layer lines
+`{surface, epiBottom, vessel, fatTop}` so actors can sit on them.
+
+Sprites: `pxRBC`, `pxPlatelet(P, x, y, t, active)`, `pxMacrophage(P, x, y, t, {r, toward, reach})`,
+`pxGranuleCell(P, x, y, t, release, n, size)`, `pxDrop(P, x, y, 'teal')`, `pxDebris(P, x, y, seed, size)`.
+
+Crowds and life: `pxPour(P, src, sink, t, t0, {n, dur, over, spread, sprite, r})`, `pxMotes(P, t, n)`.
+
+Interface: `pxChip(P, 'slow' | 'ff' | 'rw' | 'play' | 'pause', 'MIN 5')`, `pxLabel(P, noun, verb, target, at, t0, t, {until, cps})`,
+`pxTarget(P, x, y, t0, t)`.
+
+Generic pixel effects (any pixel scene): `P.spark`, `P.dust`, `P.flash`, `P.shake`, `P.ghosts` (dithered speed ghosts),
+`P.stick` (stick figures in pixels; not the reference look, kept for game-style shots).
+
+## Recipe: an inside-the-body Short in this look
+
+1. Outside first: the visible sign on the skin (`pxGrid` behind, skin as flat-shaded polygons, a few texture strokes), `pxTarget`
+   locks onto it, then the dive: `pxBlitZoom(P, x, y, diveZoom(t, t0, t1, 9, 2.8))`.
+2. Inside: `pxSkinSection` sized to the frame, `pxTopBand` and `pxChip('slow')` while the cause replays slowly.
+3. Start the clock: `pxChip('ff', logClock(ticks, t))`. Each tick brings one actor and one label.
+4. Volume with `pxPour`; actors with `pxMacrophage` / `pxGranuleCell` / `pxPlatelet`; motes always on.
+5. Back out with a decelerating pull-out to the outside framing, so the last frame matches the first and the Short loops.
+6. Run `ep_review.py` (sync, stills) and check full-size frames against a reference frame before showing anyone.

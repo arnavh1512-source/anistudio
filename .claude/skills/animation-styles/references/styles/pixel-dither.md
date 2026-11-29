@@ -1,4 +1,6 @@
 # Pixel Dither (handheld-console look)
+
+**Engine (use this, not the starter code):** `.claude/skills/entertainment-studio/engine/pixel.js` with `pixelStage`, palettes, dither, `P.quantize`, the pixel font and, for inside-the-body explainers, the reference look (`pxSkinSection`, cell sprites, playback chip, labels, dives that scale the pixels). Rules and measurements: `.claude/skills/entertainment-studio/references/pixel-style.md`.
 *(adapted from @janustiu's tutorial; see also pixel-art.md)*
 
 A smooth high-resolution object collapses into pixels on the beat; from then on, the resolution itself is the effect.

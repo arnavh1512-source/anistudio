@@ -136,8 +136,13 @@ function speedSmear(poseAt,draw,t,o={}){ const dt=1/30, thr=o.thr||110, sp=tt=>{
 //                         "cartoon animation filter" (Wang, Drucker, Agrawala, Cohen, SIGGRAPH 2006). Subtracting smoothed
 //                         acceleration pulls each move back before it starts and overshoots it after it stops.
 //                         o = {sigma (frames, default 3), amount A (default .8), fps 30}. Costs 6.sigma+1 pose samples.
+//                         Warning (critic, anticipation-follow-01): filtering each joint's position separately stretches limbs
+//                         (+19% arm on a cross) and pushes fists through targets. Use it on the root or slow body motion, not
+//                         on a striking arm, and author real wind-ups (coil, hold, strike) on top of the capture.
 function cartoonFilter(poseAt,t,o={}){ const sg=o.sigma||3, A=o.amount??.8, dt=1/(o.fps||30), R=Math.ceil(3*sg); const base=poseAt(t);
   let gs=0; const ws=[]; for(let k=-R;k<=R;k++){ const g=Math.exp(-k*k/(2*sg*sg)); ws.push([k,g]); gs+=g }
   const acc={}; for(const n in base) acc[n]=[0,0];
-  for(const [k,g] of ws){ const w=(g/gs)*(k*k/(sg*sg*sg*sg)-1/(sg*sg)); if(!w) continue; const J=poseAt(t+k*dt); for(const n in J){ acc[n][0]+=w*J[n][0]; acc[n][1]+=w*J[n][1] } }
+  // the truncated kernel does not sum to zero; filtering x(t+k)-x(t) keeps a still pose exactly still (critic, anticipation-follow-01:
+  // the raw weights scaled every coordinate 1.3% about the world origin and sank the feet 11 px below the floor)
+  for(const [k,g] of ws){ const w=(g/gs)*(k*k/(sg*sg*sg*sg)-1/(sg*sg)); if(!w||!k) continue; const J=poseAt(t+k*dt); for(const n in J){ acc[n][0]+=w*(J[n][0]-base[n][0]); acc[n][1]+=w*(J[n][1]-base[n][1]) } }
   const out={}; for(const n in base) out[n]=[base[n][0]-A*sg*sg*acc[n][0], base[n][1]-A*sg*sg*acc[n][1], base[n][2]]; return out }

@@ -65,6 +65,11 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - Audio: cues are normalised on their own, and the room tone is mixed in afterwards at a fixed low level (normalising them together used to lift the room tone to about -10 dBFS and bury sparse hits).
 - Example: `studio-output/learn/timing-spacing-01/ws/scenes/m01.js`. Hand-pose only what capture cannot supply (cartoon gags, impossible moves), and keep capture underneath where you can.
 
+**`engine/pixel.js`: the pixel engine, built on the owner's pixel references (2026-11-29). Read `references/pixel-style.md` first.**
+- `pixelStage(4)` gives a 270x480 art-pixel stage on 1080x1920, with whole-pixel camera snapping, original palettes (`PIXPAL.flesh` for inside the body), dither, palette snapping, crisp lines and circles, outlines and our own 5x7 pixel font.
+- The reference look: `pxSkinSection` (epidermis cells, dermis fibres, a vessel with flowing red cells, lymph, nerve, fat, dark above the surface), outlined cell sprites (`pxRBC`, `pxPlatelet`, `pxMacrophage`, `pxGranuleCell`, `pxDrop`, `pxDebris`), `pxPour` crowds, `pxMotes`, the playback chip and clock (`pxChip` + `logClock`), white noun / yellow verb labels on leader lines (`pxLabel`), `pxTarget`, and dives where the pixels grow (`pxBlitZoom` + `diveZoom`).
+- Generic pixel effects: `P.spark`, `P.dust`, `P.flash`, `P.shake`, `P.ghosts`, `onTwos`. Demo: `studio-output/pixel-demo/ws/scenes/pb01.js`. Tests: `tests/test_pixel.py`.
+
 **`engine/shots.js`: shot sizes and stick rules**
 - `frameShot('CU'|'MCU'|'MS'|'WS'|'TWO', [jointsOf(X,pose,s,{dir})], bx)` returns `[cx,cy,z]` for `cam(...)`. It frames from the character's real joints, so a close-up is a close-up. Frame from a resting pose, so acting doesn't make the camera jitter.
 - `ovShoulder(side,col)` draws the listener's dark, soft head and shoulder in a lower corner for over-the-shoulder shots. Don't also draw that character in the room.
