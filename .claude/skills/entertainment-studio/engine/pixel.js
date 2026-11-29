@@ -70,6 +70,7 @@ const PFONT = {
 };
 
 function pixelStage(scale = 6) {
+  window.PIXEL_ART = true;  // the shot page then skips the paper grain
   const w = Math.round(W / scale), h = Math.round(H / scale), R = Math.round;
   const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return [c, g] };
   const [c, g] = mk();
@@ -182,40 +183,82 @@ PIXPAL.flesh = {
   mac: ['#8d856f', '#cfc6b0', '#efeadb'], mnuc: '#4f7f6f',                     // macrophage
   ink: '#121216', white: '#f4f1ea', yellow: '#f7cf47', dim: '#8a8a95',
 };
+const PXR = {};  // cached ramps per base colour
+function pxR(base, n = 5, o) { const k = base + n + JSON.stringify(o || {}); return PXR[k] || (PXR[k] = pxRamp(base, n, o)) }
 function pxHash(n) { const s = Math.sin(n * 91.3458 + 47.853) * 43758.5453; return s - Math.floor(s) }
 
 // --- backgrounds -----------------------------------------------------------------------------------------------------
 function pxGrid(P, cell = 16, col) { const F = PIXPAL.flesh; P.rect(0, 0, P.w, P.h, F.bg); for (let x = 0; x < P.w; x += cell) P.rect(x, 0, 1, P.h, col || F.grid); for (let y = 0; y < P.h; y += cell) P.rect(0, y, P.w, 1, col || F.grid) }
 function pxTopBand(P, h = 26) { P.rect(0, 0, P.w, h, PIXPAL.flesh.bg) }   // the dark band the playback chip sits on
 
+// outside skin as a lit slab: a polygon filled with a hue-shifted ramp in bands across its width, organic blotches, pores,
+// fine creases and a rim light, so even the "plain" outside shots stay crafted. pts = polygon, axis = [dx, dy] across the slab.
+function pxSkinSlab(P, pts, axis, base = '#e4aa91', seed = 4) { const ramp = pxR(base, 6, { shift: 14 }), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys)), al = Math.hypot(...axis), ax = axis[0] / al, ay = axis[1] / al;
+  const proj = pts.map(p => p[0] * ax + p[1] * ay), p0 = Math.min(...proj), p1 = Math.max(...proj);
+  // mask of the slab, so texture never spills outside it
+  const mc = document.createElement('canvas'); mc.width = P.w; mc.height = P.h; const mg = mc.getContext('2d', { willReadFrequently: true }); const keep = P.ctx; P.ctx = mg; P.poly(pts, '#fff'); P.ctx = keep;
+  const mask = mg.getImageData(0, 0, P.w, P.h).data;
+  // three broad tones across the slab (rim light, base, shadow side) with 2-px dithered seams; many thin bands read as stripes
+  const stops = [[.09, 5], [.66, 4], [.86, 3], [1.01, 2]], seam = 2 / Math.max(1, (p1 - p0));
+  P.layer(() => { const q = P.ctx, im = q.getImageData(0, 0, P.w, P.h), d = im.data;
+    for (let y = Math.max(0, y0); y < Math.min(P.h, y1); y++) for (let x = Math.max(0, x0); x < Math.min(P.w, x1); x++) { const i = (y * P.w + x) * 4; if (!mask[i + 3]) continue;
+      const u = (x * ax + y * ay - p0) / (p1 - p0); let j = stops.findIndex(st => u < st[0]); if (j < 0) j = stops.length - 1;
+      let k = stops[j][1]; if (j > 0 && u - stops[j - 1][0] < seam && BAYER4[(y & 3) * 4 + (x & 3)] < 8) k = stops[j - 1][1];
+      const c = pixRGB(ramp[k]); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 }
+    q.putImageData(im, 0, 0);
+    for (let i = 0; i < 26; i++) pxBlob(P, x0 + pxHash(seed + i) * (x1 - x0), y0 + pxHash(seed + i * 3) * (y1 - y0), 4 + pxHash(i) * 8, 2 + pxHash(i * 2) * 2, ramp[3], seed + i, { rough: .4 });
+    for (let i = 0; i < 90; i++) { const x = x0 + pxHash(seed * 3 + i) * (x1 - x0), y = y0 + pxHash(seed * 5 + i) * (y1 - y0); P.px(x, y, ramp[2]) }             // pores
+    for (let i = 0; i < 24; i++) { const x = x0 + pxHash(seed * 7 + i) * (x1 - x0), y = y0 + pxHash(seed * 9 + i) * (y1 - y0); P.line(x, y, x - ay * 3, y + ax * 3, ramp[2], 1) } }, // fine creases
+  (lg) => { const im = lg.getImageData(0, 0, P.w, P.h), d = im.data, c = pixRGB(ramp[0]);
+    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const i = (y * P.w + x) * 4; if (!mask[i + 3]) { d[i + 3] = 0; continue } let edge = false;
+      for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= P.w || Y >= P.h || !mask[(Y * P.w + X) * 4 + 3]) { edge = true; break } }
+      if (edge) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 } }
+    lg.putImageData(im, 0, 0) }) }
+
 // --- tissue layers (flat bands, edge lines, blotchy texture, no outline) -----------------------------------------------
 // surface line y(x): gentle waves so layers never look ruled; pass bump(x) to raise a dome (swelling)
 function pxSurf(y0, amp = 1.5, bump) { return x => Math.round(y0 + amp * Math.sin(x * .07) + amp * .6 * Math.sin(x * .19 + 1.3) - (bump ? bump(x) : 0)) }
 // blotches: soft-edged patches of a second tone, the texture that keeps big flat areas alive (ig-07 dermis)
-function pxBlotches(P, x0, y0, w, h, col, seed = 1, n = 40) { for (let i = 0; i < n; i++) { const bw = 6 + pxHash(seed + i) * 18 | 0, bh = 2 + pxHash(seed + i * 3) * 4 | 0;
-    const bx = x0 + pxHash(seed + i * 7) * w | 0, by = y0 + pxHash(seed + i * 11) * h | 0; P.rect(bx, by, bw, bh, col); P.rect(bx + 2, by - 1, Math.max(1, bw - 4), 1, col) } }
+function pxBlotches(P, x0, y0, w, h, col, seed = 1, n = 40) { for (let i = 0; i < n; i++) { const rx = 4 + pxHash(seed + i) * 10, ry = 2 + pxHash(seed + i * 3) * 4;
+    pxBlob(P, x0 + pxHash(seed + i * 7) * w | 0, y0 + pxHash(seed + i * 11) * h | 0, rx, ry, col, seed * 31 + i, { rough: .35 }) } }
 // epidermis: rows of square cells with nuclei, a light top edge (ig-06/ig-07); top(x) from pxSurf
-function pxEpidermis(P, top, depth = 26, x0 = 0, x1 = P.w, cw = 7, ch = 6) { const F = PIXPAL.flesh;
-  for (let x = x0; x < x1; x++) { const t = top(x); P.rect(x, t, 1, depth, F.epi[1]); P.rect(x, t, 1, 1, F.epi[0]); P.rect(x, t + depth - 1, 1, 1, F.epi[3]) }
-  for (let row = 0; row < Math.floor((depth - 2) / (ch + 1)); row++) for (let x = x0 + (row % 2) * (cw >> 1); x < x1; x += cw + 1) { const t = top(x) + 2 + row * (ch + 1);
-    P.rect(x, t, cw, ch, F.epi[row === 0 ? 0 : 1]); P.rect(x, t + ch - 1, cw, 1, F.epi[2]); P.rect(x + cw - 1, t, 1, ch, F.epi[2]);
-    if (pxHash(x * 13 + row) > .25) P.rect(x + (cw >> 1) - 1, t + (ch >> 1) - 1, 2, 2, F.nuc) } }
+function pxEpidermis(P, top, depth = 26, x0 = 0, x1 = P.w, cw = 7, ch = 6) { const F = PIXPAL.flesh, nr = pxR('#3e6e62', 3);
+  for (let x = x0; x < x1; x++) { const t = top(x); P.rect(x, t, 1, depth, F.epi[2]); P.rect(x, t, 1, 1, F.epi[0]) }
+  const rows = Math.floor((depth - 2) / (ch + 1));
+  for (let row = 0; row < rows; row++) for (let x = x0 + (row % 2) * (cw >> 1) - cw; x < x1; x += cw + 1) { const t = top(x) + 1 + row * (ch + 1), deep = row / Math.max(1, rows - 1);
+    const hh = row === rows - 1 ? ch + 2 : ch;  // the basal row is taller, as in the references
+    P.rect(x, t, cw, hh, deep > .6 ? F.epi[1] : F.epi[0]); P.rect(x, t, cw, 1, '#fbd6d4'); P.rect(x, t, 1, hh, '#f8cfcf');   // lit top-left edges
+    P.rect(x, t + hh - 1, cw, 1, F.epi[3]); P.rect(x + cw - 1, t + 1, 1, hh - 1, F.epi[2]);                                   // shadowed bottom-right
+    if (pxHash(x * 13 + row) > .15) { const nx = x + (cw >> 1), ny = t + (hh >> 1); pxBlob(P, nx, ny, Math.max(1, cw * .22), Math.max(1, hh * (row === rows - 1 ? .32 : .22)), nr[1], x + row * 7, { rough: .4 }); P.px(nx - 1, ny - 1, nr[2]) } } }
 // dermis: base tone, blotches, wavy light fibres
 function pxDermis(P, top, bottom, seed = 3, x0 = 0, x1 = P.w) { const F = PIXPAL.flesh;
   for (let x = x0; x < x1; x++) { const t = top(x), b = bottom(x); P.rect(x, t, 1, b - t, F.der[0]) }
-  const yt = Math.min(...[x0, (x0 + x1) / 2, x1 - 1].map(top)), yb = Math.max(...[x0, (x0 + x1) / 2, x1 - 1].map(bottom));
-  pxBlotches(P, x0, yt, x1 - x0, yb - yt, F.der[1], seed, Math.round((x1 - x0) * (yb - yt) / 260));
-  for (let k = 0; k < Math.max(2, (yb - yt) / 9 | 0); k++) { const yy = yt + 4 + k * 9, ph = pxHash(seed * 7 + k) * 6;
-    for (let x = x0; x < x1; x++) { const y = Math.round(yy + 2.2 * Math.sin(x * .045 + ph) + Math.sin(x * .13 + ph * 2)); if (y > top(x) + 1 && y < bottom(x) - 1) P.rect(x, y, 1, 1, F.fib) } } }
+  const yt = Math.min(...[x0, (x0 + x1) / 2, x1 - 1].map(top)), yb = Math.max(...[x0, (x0 + x1) / 2, x1 - 1].map(bottom)), area = (x1 - x0) * (yb - yt);
+  pxBlotches(P, x0, yt, x1 - x0, yb - yt, F.der[1], seed, Math.round(area / 420));
+  pxBlotches(P, x0, yt, x1 - x0, yb - yt, F.der[2], seed + 50, Math.round(area / 1500));
+  // short wavy collagen strands, light, in drifting groups (long ruled lines read as stripes)
+  for (let i = 0; i < area / 160; i++) { const sx = x0 + pxHash(seed * 5 + i) * (x1 - x0), sy = yt + pxHash(seed * 9 + i) * (yb - yt), L = 10 + pxHash(i * 3) * 22, ph = pxHash(i * 7) * 6;
+    for (let k = 0; k < L; k++) { const xx = Math.round(sx + k), yy = Math.round(sy + 1.6 * Math.sin(k * .22 + ph)); if (xx < x1 && yy > top(xx) + 1 && yy < bottom(xx) - 1) P.px(xx, yy, k > 1 && k < L - 2 ? F.fib : F.der[1]) } } }
+// capillary loops rising from a vessel toward the skin surface (reference-ig-07): thin U-shaped tubes in the vessel wall colour
+function pxCapillaries(P, from, to, every = 34, seed = 2, x0 = 0, x1 = P.w) { const F = PIXPAL.flesh;
+  for (let x = x0 + 10 + (pxHash(seed) * every | 0); x < x1; x += every) { const y0 = from(x), y1 = to(x) + 4, w = 6;
+    for (const xx of [x, x + w]) { for (let y = y1 + 1; y < y0; y++) { P.rect(xx - 1, y, 3, 1, F.vEdge); P.px(xx - 1, y, F.vLight) } }
+    P.rect(x - 1, y1 - 1, w + 3, 3, F.vEdge); P.rect(x, y1 - 1, w + 1, 1, F.vLight) } }
+// small dark cell nuclei scattered through connective tissue (fibroblasts; reference-ig-07 dermis): 2-3 px dashes
+function pxSpecks(P, top, bottom, density = 1 / 260, seed = 7, x0 = 0, x1 = P.w, col) { const c = col || '#3e6e62';
+  const yt = Math.min(top(x0), top(x1 - 1)), yb = Math.max(bottom(x0), bottom(x1 - 1)), n = Math.round((x1 - x0) * (yb - yt) * density);
+  for (let i = 0; i < n; i++) { const x = x0 + pxHash(seed + i * 3) * (x1 - x0) | 0, y = yt + pxHash(seed + i * 5) * (yb - yt) | 0; if (y <= top(x) + 2 || y >= bottom(x) - 2) continue;
+    const L = 2 + (pxHash(i * 7) * 2 | 0); P.rect(x, y, L, 1, c); if (pxHash(i * 11) > .6) P.px(x + 1, y - 1, c) } }
 // a blood vessel along y = mid(x): dark core, bright wall, light inner edge; red cells flow along it at speed px/s
 function pxVessel(P, mid, r, t = 0, o = {}) { const F = PIXPAL.flesh, x0 = o.x0 ?? 0, x1 = o.x1 ?? P.w;
   for (let x = x0; x < x1; x++) { const m = mid(x); P.rect(x, m - r - 1, 1, 2 * r + 3, F.vEdge); P.rect(x, m - r + 1, 1, 2 * r - 1, F.blood); P.rect(x, m - r, 1, 1, F.vLight); P.rect(x, m + r, 1, 1, F.der[4]) }
   const n = o.cells ?? Math.round((x1 - x0) / 9), sp = o.speed ?? 24;
   for (let i = 0; i < n; i++) { const L = x1 - x0 + 20, px2 = x0 - 10 + ((pxHash(i * 5 + (o.seed || 0)) * L + t * sp * (.8 + .4 * pxHash(i))) % L), dy = (pxHash(i * 9) - .5) * (r * 1.1);
     pxRBC(P, px2, mid(px2) + dy, r > 11 ? 4 : r > 5 ? 3 : 2, i * 1.7 + t * 3) } }
-function pxFat(P, top, bottom, seed = 5, x0 = 0, x1 = P.w, cr0 = 8) { const F = PIXPAL.flesh, step = cr0 * 2 + 1; for (let x = x0; x < x1; x++) P.rect(x, top(x), 1, bottom(x) - top(x), F.fat[0]);
+function pxFat(P, top, bottom, seed = 5, x0 = 0, x1 = P.w, cr0 = 8) { const F = PIXPAL.flesh, step = cr0 * 2 + 1, ramp = pxR('#c9b25a', 5, { shift: 8 }); for (let x = x0; x < x1; x++) P.rect(x, top(x), 1, bottom(x) - top(x), ramp[0]);
   for (let row = 0; row < 80; row++) { let any = false; for (let x = x0 + (row % 2) * (step >> 1); x < x1 + step; x += step) { const cy = top(x) + cr0 + row * (step - 2); if (cy > bottom(x) + cr0) continue; any = true;
-      const cr = cr0 - 1 + (pxHash(x + row * 31 + seed) * 2 | 0); P.circle(x, cy, cr, F.fat[1]); P.circle(x - 1, cy - 1, cr - 2, F.fat[2]); P.rect(x - (cr >> 1), cy - (cr >> 1) - 1, Math.max(2, cr >> 1), 1, F.fat[3]) }
+      pxBall(P, x, cy, cr0 - 1 + (pxHash(x + row * 31 + seed) * 1.5), ramp, { squash: .92 }) }
     if (!any) break } }
 function pxLymph(P, mid, r = 3, x0 = 0, x1 = P.w) { const F = PIXPAL.flesh; for (let x = x0; x < x1; x++) { const m = mid(x); P.rect(x, m - r, 1, 2 * r + 1, F.lym[1]); P.rect(x, m - r, 1, 1, F.lym[2]); P.rect(x, m + r, 1, 1, F.lym[0]); if (x % 14 === 0) P.rect(x, m - r, 1, 2 * r + 1, F.lym[0]) } }
 function pxNerve(P, pts, seed = 9) { const F = PIXPAL.flesh; for (let i = 0; i + 1 < pts.length; i++) P.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], F.nerve, 1);
@@ -225,7 +268,7 @@ function pxSkinSection(P, t = 0, o = {}) { const F = PIXPAL.flesh, top = o.top ?
   const s0 = pxSurf(top, 1.5 * k, bump), ed = Math.round(26 * k), s1 = x => s0(x) + ed, vMid = pxSurf(top + (o.vesselAt ?? 70), 2 * k, bump && (x => bump(x) * .5));
   const s2 = pxSurf(top + (o.fatAt ?? 200), 2 * k), s3 = x => P.h;
   for (let x = 0; x < P.w; x++) P.rect(x, 0, 1, s0(x), o.above || F.bg);   // outside the body: dark, as in the references
-  pxDermis(P, s1, s2, 3); pxEpidermis(P, s0, ed, 0, P.w, Math.round(7 * k), Math.round(6 * k));
+  pxDermis(P, s1, s2, 3); pxSpecks(P, s1, s2, 1 / 240, 7); if (o.capillaries !== false) pxCapillaries(P, x => vMid(x) - (o.vesselR ?? Math.round(7 * k)), s1, Math.round(34 * k)); pxEpidermis(P, s0, ed, 0, P.w, Math.round(7 * k), Math.round(6 * k));
   if (o.lymph !== false) pxLymph(P, pxSurf(top + (o.lymphAt ?? 150), 1.5 * k), Math.round(3 * k));
   if (o.nerve !== false) pxNerve(P, [[P.w * .8, top + ed], [P.w * .78, top + 70 * k], [P.w * .82, top + 110 * k], [P.w * .79, top + 150 * k], [P.w * .81, top + 200 * k]]);
   pxVessel(P, vMid, o.vesselR ?? Math.round(7 * k), t, { speed: o.flow ?? 24 });
@@ -233,21 +276,22 @@ function pxSkinSection(P, t = 0, o = {}) { const F = PIXPAL.flesh, top = o.top ?
   return { surface: s0, epiBottom: s1, vessel: vMid, fatTop: s2 } }
 
 // --- cell and prop sprites (1-px dark outline) ------------------------------------------------------------------------
-function pxRBC(P, x, y, r = 3, ph = 0) { const F = PIXPAL.flesh, wob = Math.round(Math.sin(ph) * .6); P.circle(x, y, r + .4, F.rbc[0]); P.circle(x, y, r - .4 + wob * .3, F.rbc[1]); P.rect(x - 1, y - 1, 1, 1, F.rbc[2]) }
-function pxPlatelet(P, x, y, t = 0, active = 0) { const F = PIXPAL.flesh; P.circle(x, y, 2.4, F.ink); P.circle(x, y, 1.8, F.plt[1]); P.rect(x - 1, y - 1, 1, 1, F.plt[2]);
-  if (active > 0) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + t * 2, L = 2 + Math.round(active * 3); P.line(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, F.plt[0], 1) } }
+function pxRBC(P, x, y, r = 3, ph = 0) { pxBall(P, x, y, r, pxR('#c8102e', 5), { squash: .82 + .06 * Math.sin(ph), dimple: r >= 3 ? .55 : 0 }) }
+function pxPlatelet(P, x, y, t = 0, active = 0) { const F = PIXPAL.flesh, ramp = pxR('#dccaa0', 4); pxBall(P, x, y, 2.2, ramp, { squash: .8 });
+  if (active > 0) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + t * 2, L = 2 + Math.round(active * 3); P.line(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, ramp[1], 1) } }
 // macrophage: a pale blob that changes shape (pseudopods) and can reach toward a target
 function pxMacrophage(P, x, y, t = 0, o = {}) { const F = PIXPAL.flesh, r = o.r || 9, n = 18, pts = [];
   const reach = o.toward ? Math.atan2(o.toward[1] - y, o.toward[0] - x) : null;
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; let rr = r * (1 + .12 * Math.sin(a * 3 + t * 2.1) + .08 * Math.sin(a * 5 - t * 3.3));
     if (reach !== null) { const d = Math.cos(a - reach); if (d > .7) rr += (o.reach ?? 5) * (d - .7) / .3 } pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]) }
   const grow = pts.map(([px2, py2]) => [px2 + Math.sign(px2 - x), py2 + Math.sign(py2 - y)]);
-  P.poly(grow, F.ink); P.poly(pts, F.mac[1]); P.circle(x - 2, y - 2, r * .45, F.mac[2]); P.circle(x + 1, y + 1, r * .3, F.mnuc); P.rect(x - 3, y - 4, 2, 1, F.white) }
+  const mr = pxR('#cfc6b0', 5); P.poly(grow, mr[0]); P.poly(pts, mr[2]); P.poly(pts.map(([a, b]) => [x + (a - x) * .78 - 1.5, y + (b - y) * .78 - 1.5]), mr[3]);
+  P.poly(pts.map(([a, b]) => [x + (a - x) * .4 - 3, y + (b - y) * .4 - 3]), mr[4]); pxBall(P, x + 1, y + 1, r * .3, pxR('#4f7f6f', 4)) }
 // mast-cell-like sprite: cream body packed with granules that can be released (release 0-1 pushes them outward)
-function pxGranuleCell(P, x, y, t = 0, release = 0, n = 14, k = 1) { const F = PIXPAL.flesh; P.circle(x, y, 7.4 * k, F.ink); P.circle(x, y, 6.6 * k, F.plt[1]); P.circle(x, y, 2 * k, F.mnuc);
-  const gs = Math.max(2, Math.round(2 * k)); for (let i = 0; i < n; i++) { const a = pxHash(i) * 6.283, d = (3 + pxHash(i * 3) * 3) * k + release * (6 + pxHash(i * 7) * 18) * k, gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d - release * pxHash(i * 5) * 4 * k;
-    P.rect(gx, gy, gs, gs, F.yel); P.rect(gx, gy + gs - 1, Math.max(1, gs >> 1), 1, F.fat[1]) } }
-function pxDrop(P, x, y, col = 'teal') { const F = PIXPAL.flesh, c = F[col] || F.teal; P.circle(x, y, 2.4, F.ink); P.circle(x, y, 1.8, c[1]); P.rect(x - 1, y - 1, 1, 1, c[2]) }
+function pxGranuleCell(P, x, y, t = 0, release = 0, n = 14, k = 1) { const F = PIXPAL.flesh; pxBall(P, x, y, 6.6 * k, pxR('#dccaa0', 5), { shine: false }); pxBall(P, x, y, 2 * k, pxR('#4f7f6f', 3));
+  const yr = pxR('#f6d24a', 4); for (let i = 0; i < n; i++) { const a = pxHash(i) * 6.283, d = (3 + pxHash(i * 3) * 3) * k + release * (6 + pxHash(i * 7) * 18) * k, gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d - release * pxHash(i * 5) * 4 * k;
+    pxBall(P, gx, gy, Math.max(1, 1.1 * k), yr, { shine: k > 1.4 }) } }
+function pxDrop(P, x, y, col = 'teal') { const base = { teal: '#1f8a90', yel: '#f6d24a', rbc: '#c8102e' }[col] || col; pxBall(P, x, y, 2.4, pxR(base, 4)) }
 function pxDebris(P, x, y, seed = 1, k = 1) { const F = PIXPAL.flesh, pts = []; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, r = (2 + pxHash(seed * 13 + i) * 2) * k; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]) }
   P.poly(pts.map(([a, b]) => [a + Math.sign(a - x), b + Math.sign(b - y)]), F.ink); P.poly(pts, '#8e8a94'); P.rect(x - k, y - k, Math.max(1, k | 0), Math.max(1, k | 0), '#c4c0ca') }
 
@@ -279,6 +323,51 @@ function pxTarget(P, x, y, t0, t, col) { const F = PIXPAL.flesh, u = t - t0; if 
   P.ring(x, y, Math.max(4, r - 6), c); for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { P.rect(x + sx * r - (sx > 0 ? b - 1 : 0), y + sy * r, b, 1, c); P.rect(x + sx * r, y + sy * r - (sy > 0 ? b - 1 : 0), 1, b, c) } }
 
 // --- camera: pixels grow with the zoom (the reference dives scale the pixel art itself) ---------------------------------
-// draw the stage scaled by z about art point (cx, cy), nearest neighbour; z = 1 is a normal blit
+// draw the stage scaled by z about art point (cx, cy), nearest neighbour. The screen size of an art pixel is rounded to a whole
+// number and the image is placed on whole screen pixels, so every art pixel stays one uniform square during the dive ("pixelated
+// nicely": a fractional scale makes some pixels 4 px wide and others 5). z = 1 is a normal blit.
 function pxBlitZoom(P, cx, cy, z = 1) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.fillStyle = PIXPAL.flesh.bg; x.fillRect(0, 0, W, H);
-  const s = P.scale * z, ox = Math.round(W / 2 - cx * s), oy = Math.round(H / 2 - cy * s); x.drawImage(P.c, ox + P.shakeX * P.scale, oy + P.shakeY * P.scale, P.w * s, P.h * s); x.restore() }
+  const s = Math.max(1, Math.round(P.scale * z)), ox = Math.round(W / 2 - cx * s), oy = Math.round(H / 2 - cy * s);
+  x.drawImage(P.c, ox + P.shakeX * s, oy + P.shakeY * s, P.w * s, P.h * s); x.restore() }
+
+// =====================================================================================================================
+// PIXEL CRAFT: shading that works for any topic (owner, 2026-11-29: "whatever we make should be pixelated nicely")
+// Measured against reference-ig-07 at full size: sprites are lit from the top-left with 3-5 hue-shifted tones, a highlight
+// cluster and an outline in the darkest tone of their own colour (not black); textures are irregular blobs, not stripes.
+// =====================================================================================================================
+function pxHSL(hex) { let [r, g, b] = pixRGB(hex).map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6 } return [h * 360, s, l] }
+function pxFromHSL(h, s, l) { h = ((h % 360) + 360) % 360 / 360; const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))) };
+  return '#' + [f(0), f(8), f(4)].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('') }
+// a hue-shifted ramp around a base colour, dark to light: shadows drift toward purple-blue and gain saturation, highlights drift
+// toward warm yellow and lose a little saturation (the classic pixel-art ramp; flat lightness-only ramps look muddy)
+function pxRamp(base, n = 5, o = {}) { const [h, s, l] = pxHSL(base), out = [], spread = o.spread ?? .42, shift = o.shift ?? 22;
+  for (let i = 0; i < n; i++) { const u = n === 1 ? 0 : i / (n - 1) * 2 - 1;  // -1 darkest .. +1 lightest
+    const towards = u < 0 ? 250 : 55, dh = (((towards - h + 540) % 360) - 180) * Math.min(1, Math.abs(u)) * shift / 90;
+    out.push(pxFromHSL(h + dh, Math.max(0, Math.min(1, s * (u < 0 ? 1 + .25 * -u : 1 - .3 * u))), Math.max(.03, Math.min(.97, l + u * spread * (u < 0 ? l : 1 - l))))) }
+  return out }
+// a lit ball or disc: per-pixel light from the top-left, quantised to the ramp (no dither on small sprites), outline in the
+// darkest tone, a highlight cluster. squash < 1 flattens it into a disc; dimple adds the biconcave dip of a red blood cell.
+function pxBall(P, cx, cy, r, ramp, o = {}) { const n = ramp.length, sq = o.squash ?? 1, lx = -.55, ly = -.65, lz = .52, R = Math.round; cx = R(cx); cy = R(cy);
+  const rr = r + .35, ry = rr * sq; for (let y = -Math.ceil(ry) - 1; y <= Math.ceil(ry) + 1; y++) for (let x = -Math.ceil(rr) - 1; x <= Math.ceil(rr) + 1; x++) {
+    const nx = x / rr, ny = y / ry, d2 = nx * nx + ny * ny; if (d2 > 1) { if (o.outline !== false) { const nx2 = x / (rr + 1), ny2 = y / (ry + 1); if (nx2 * nx2 + ny2 * ny2 <= 1) P.px(cx + x, cy + y, o.outlineCol || ramp[0]) } continue }
+    const nz = Math.sqrt(1 - d2); let lit = nx * lx + ny * ly + nz * lz; if (o.dimple) lit -= o.dimple * Math.exp(-d2 * 6) * .8;
+    const k = Math.max(1, Math.min(n - 1, Math.round((lit * .5 + .5) * (n - 1) + .2))); P.px(cx + x, cy + y, ramp[k]) }
+  if (o.shine !== false && r >= 2) { P.px(cx - R(r * .45), cy - R(ry * .5), ramp[n - 1]); if (r >= 4) P.px(cx - R(r * .45) + 1, cy - R(ry * .5), ramp[n - 1]) } }
+// irregular organic patch (texture blotches, tissue islands, clouds, puddles): radius modulated by smooth noise, filled by rows
+function pxBlob(P, cx, cy, rx, ry, col, seed = 1, o = {}) { const R = Math.round, rough = o.rough ?? .28, k = [pxHash(seed), pxHash(seed * 2), pxHash(seed * 3)].map(v => v * 6.28);
+  const rad = a => 1 + rough * (.55 * Math.sin(a * 2 + k[0]) + .3 * Math.sin(a * 3 + k[1]) + .15 * Math.sin(a * 5 + k[2]));
+  for (let y = -R(ry * (1 + rough)); y <= R(ry * (1 + rough)); y++) for (let x = -R(rx * (1 + rough)); x <= R(rx * (1 + rough)); x++) {
+    const a = Math.atan2(y / ry, x / rx), d = Math.hypot(x / rx, y / ry); if (d <= rad(a)) P.px(cx + x, cy + y, col) } }
+// a lit block (crates, buildings, phones, books): front face base, top face light, side face dark, outline in the darkest tone
+function pxBox(P, x, y, w, h, ramp, o = {}) { const n = ramp.length, top = o.top ?? Math.max(1, Math.round(h * .18)), side = o.side ?? Math.max(1, Math.round(w * .14));
+  P.rect(x, y + top, w, h - top, ramp[Math.floor(n / 2)]); P.poly([[x, y + top], [x + side, y], [x + w + side, y], [x + w, y + top]], ramp[n - 1]);
+  P.poly([[x + w, y + top], [x + w + side, y], [x + w + side, y + h - top], [x + w, y + h]], ramp[1]);
+  P.rect(x, y + top, w, 1, ramp[n - 2]); P.rect(x, y + h - 1, w, 1, ramp[1]);
+  if (o.outline !== false) { const c = ramp[0]; P.line(x - 1, y + top, x - 1, y + h, c); P.line(x - 1, y + h, x + w, y + h, c); P.line(x + w, y + h, x + w + side + 1, y + h - top, c);
+    P.line(x + w + side + 1, y + h - top, x + w + side + 1, y - 1, c); P.line(x + w + side + 1, y - 1, x + side, y - 1, c); P.line(x + side, y - 1, x - 1, y + top, c) } }
+// sprites from character maps: the way to draw any topic's objects in detail. rows = strings of the same length, one char per
+// pixel; key maps chars to colours ('.' or ' ' = transparent). o = {flip, scale, outline} (outline adds a 1-px rim in key['#'] or ink).
+function pxSprite(P, rows, key, x, y, o = {}) { const s = o.scale || 1, wd = rows[0].length, R = Math.round; x = R(x); y = R(y);
+  const draw = () => rows.forEach((row, j) => [...row].forEach((ch, i) => { const c = key[ch]; if (!c) return; P.rect(x + (o.flip ? wd - 1 - i : i) * s, y + j * s, s, s, c) }));
+  if (o.outline) P.layer(draw, P.outlineLayer(o.outline === true ? (key['#'] || PIXPAL.flesh.ink) : o.outline)); else draw() }

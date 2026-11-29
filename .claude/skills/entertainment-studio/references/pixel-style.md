@@ -24,6 +24,45 @@ outside, then a dive, then a cross-section with a macrophage and a mast cell.
 | Life in every frame | floating motes | `pxMotes` |
 | Camera | dives that make the pixels themselves bigger: accelerating in, decelerating out (ig-06: half the dive done at 79% of its time, pull-out at 28%) | `pxBlitZoom` with `diveZoom` / `pullOut` from techniques.js |
 
+## "Pixelated nicely": clean pixel art first (owner rule, 2026-11-29)
+
+The owner's bar is that anything made in this style is **pixelated nicely**, whatever the topic, not only detailed.
+`scripts/pixel_detail.py` checks it on the rendered video:
+```
+python3 .claude/skills/entertainment-studio/scripts/pixel_detail.py take.mp4 --art 4 --ref studio-output/reference-ig-06/ref.mp4 --ref-art 3
+```
+- **Purity of at least 0.95:** at least 95% of art-pixel cells are one uniform colour. Grain, blur, smoothing, smooth text
+  overlays or a fractional zoom fail it. The demo scores 0.997.
+- **Detail:** at least 24 colours, edge density within 70% of the reference's, and a flat share no more than 15 points above
+  the reference's.
+
+The checker cannot see craft, so check these by eye on a full-size crop next to a reference crop:
+1. **One grid.** Every element, text and interface included, is drawn on the same art stage at the same scale. Never mix
+   art-pixel sizes, and never put smooth overlays (`ovSubs`, smooth labels) on a pixel shot.
+2. **Whole-number zooms only.** `pxBlitZoom` rounds the screen size of an art pixel, so every pixel stays a uniform square.
+3. **No grain, blur or anti-aliasing.** The shot page skips the paper grain when `pixelStage` is used (`window.PIXEL_ART`).
+4. **Light comes from the top-left everywhere.** Use `pxBall` / `pxBox`; never fill a sprite flat.
+5. **Hue-shifted ramps.** Use `pxRamp` (shadows toward purple-blue, highlights toward warm), 3-5 tones per material. Ramps that
+   change only lightness look muddy.
+6. **Coloured outlines.** Outline each sprite in the darkest tone of its own ramp (`pxBall` does this), not pure black. Black is
+   for interface text outlines.
+7. **Organic texture, not stripes.** Use blobs (`pxBlob`, `pxBlotches`), short wavy strands, specks (`pxSpecks`). Long ruled lines
+   and many thin parallel bands read as stripes.
+8. **Few broad tones on big surfaces,** with 2-px dithered seams (`pxSkinSlab`). Dither only at transitions, never as noise
+   over a whole area.
+9. **Clusters, not noise.** No orphan single pixels except deliberate highlights, pores and motes. Shapes are at least 2 px.
+10. **Clean lines.** Use `P.line` (Bresenham, no doubled corners). Prefer 1:1, 1:2 and 2:1 slopes for long edges.
+
+## Craft tools for any topic
+
+- `pxRamp(base, n)` (or cached `pxR`) gives a hue-shifted ramp.
+- `pxBall(P, x, y, r, ramp, {squash, dimple, outline, shine})` draws a lit sphere or disc. Use it for cells, fruit, planets, eyes, coins and drops.
+- `pxBox(P, x, y, w, h, ramp)` draws a lit block. Use it for buildings, phones, books and crates.
+- `pxBlob(P, x, y, rx, ry, col, seed, {rough})` draws an organic patch. Use it for texture, clouds, puddles, islands and stains.
+- `pxSkinSlab(P, polygon, axis, base)` draws a shaded, textured surface: skin, a wall or a table top.
+- `pxSprite(P, rows, key, x, y, {scale, flip, outline})` draws any detailed object from a character map. This is how a new
+  topic gets crafted sprites: design them at art resolution, a few colours from one ramp each, and give them a coloured outline.
+
 ## Rules
 
 1. **Draw at art resolution, then scale.** Never draw smooth art and filter it. Positions are whole art pixels. The camera offset

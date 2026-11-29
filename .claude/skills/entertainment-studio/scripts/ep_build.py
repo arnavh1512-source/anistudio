@@ -151,7 +151,8 @@ def shot_page(ws, m, shot, key):
   const sd=tm&&tm.scene_dur||d, ts=tm?Math.max(0,Math.min(sd-1e-3,tm.keys?ramp(tm.keys):tm.from+(tm.to-tm.from)*t/d)):t; NOW=ts; CAMZ=1; CAMX=0;
   const draw=()=>{ x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.fillStyle=PAPER; x.fillRect(0,0,W,H); S[SH.scene](ts/sd,ts,sd,SH.args||{}) };
   SHAKE=0; draw(); if(SHAKE>0){ const sk=SHAKE; SHAKE=sk; draw() }
-  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.drawImage(grain(),0,0,W,H); ovDraw(SH,tOv);
+  // pixel-art shots (pixelStage sets PIXEL_ART) skip the paper grain: noise over art pixels breaks the pixel look
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; if(!window.PIXEL_ART) x.drawImage(grain(),0,0,W,H); ovDraw(SH,tOv);
   if(!window.SHOT.tag) return; x.font='700 24px Inst'; const tw=x.measureText(window.SHOT.tag).width; x.fillStyle='rgba(20,20,24,.62)'; x.fillRect(28,26,tw+28,40); x.fillStyle='#f6f2e9'; x.textBaseline='middle'; x.fillText(window.SHOT.tag,42,47) };
 document.fonts.ready.then(()=>seek(0));
 </script></body></html>

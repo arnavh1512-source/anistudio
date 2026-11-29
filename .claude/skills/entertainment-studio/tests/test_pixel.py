@@ -28,6 +28,19 @@ class PixelEngine(unittest.TestCase):
         self.assertEqual(out[0], out[1]); self.assertNotEqual(out[1], out[2]); self.assertEqual(out[2], out[3])
 
 
+    def test_ramp_is_hue_shifted_dark_to_light(self):
+        out = json.loads(self.node("console.log(JSON.stringify(pxRamp('#c8102e',5).map(c=>pxHSL(c))))"))
+        ls = [c[2] for c in out]; self.assertEqual(ls, sorted(ls))              # dark to light
+        self.assertNotAlmostEqual(out[0][0], out[-1][0], delta=5)                # shadows and highlights shift hue
+
+    def test_purity_flags_grain(self):
+        import numpy as np, pixel_detail
+        clean = np.kron(np.random.default_rng(1).integers(0, 255, (40, 30, 3)), np.ones((4, 4, 1))).astype(np.uint8)
+        noisy = np.clip(clean.astype(int) + np.random.default_rng(2).integers(-20, 20, clean.shape), 0, 255).astype(np.uint8)
+        self.assertGreater(pixel_detail.purity(clean, 4), .99)
+        self.assertLess(pixel_detail.purity(noisy, 4), .5)
+
+
 class Integration(unittest.TestCase):
     def test_global_names_do_not_clash_with_other_engine_files(self):
         names = ep_build.engine_names(PIXEL)

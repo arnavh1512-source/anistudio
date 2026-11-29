@@ -351,3 +351,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: Hand-typed angle poses with step holds; lean-forward hit and fold poses rotated the victim across the attacker.
 - Correction / recipe: Redo timing drills on a captured base (mocap_to_json + mocapSeq + drawStickRef) and apply the reference's timing with warp or rate segments.
 - Verification: Drill closed as escalated on 2026-11-29; mocap takes mocap8/mocap9_fx rendered, owner review pending.
+
+### pixel-demo — First pixel renders were detailed but not cleanly pixelated: paper grain over every art pixel, flat-filled sprites with black outlines, striped rectangle textures, and fractional dive zooms giving uneven pixel sizes.
+
+- Recorded (UTC): 2026-11-29T23:27:12+00:00
+- Evidence: Owner, 2026-11-29: 'whatever we make using this it should be pixelated nicely not just detailed'. Full-size crops of studio-output/pixel-demo against reference-ig-07 at 13 s; pixel_detail.py: 17 colours, edge density 0.28 before the fixes.
+- Cause / rationale: The shot page drew the stick engine's paper grain over pixel shots; sprites used flat fills; texture used rectangles and long ruled lines; pxBlitZoom scaled by a fractional factor.
+- Correction / recipe: Skip the grain when pixelStage is used; whole-number zoom scale; pxRamp hue-shifted ramps, pxBall/pxBox lit sprites with coloured outlines, pxBlob organic texture, pxSkinSlab broad tones with dithered seams, pxSpecks; check with pixel_detail.py (purity at least 0.95, at least 24 colours, edges within 70% of the reference).
+- Verification: Demo re-rendered: purity 0.997, 26 colours, edges 0.316 vs reference-ig-06 0.316, DETAIL OK; owner review pending.
