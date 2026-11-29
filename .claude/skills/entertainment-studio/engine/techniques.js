@@ -56,7 +56,7 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
 //                         time in the clip's own seconds, at = scene time it starts). Each new segment is root-aligned to where
 //                         the previous one is at that moment and cross-faded over o.blend s (default .17 = 5 frames), so a
 //                         jab can flow into a recorded fall. o = {x0, floor, ppm, blend}. Clips may carry t0 (trim start).
-//                         seg.push = [px, s] adds an eased drift after the segment starts (a knock-back travels away from
+//                         seg.push = [px, s, 'back'?] adds an eased drift after the segment starts (a knock-back travels away from
 //                         the hitter even when the captured fall slides its feet the other way). seg.rate retimes the segment.
 //                         o.ground: every frame the lowest joint is put on the floor (no floating feet or hovering hips after
 //                         a splice; do not use it for jumps).
@@ -65,7 +65,9 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
 function mocapRaw(clip,ct,mirror,ppm,floor){ const fr=Math.max(0,Math.min(clip.frames.length-1.001,(ct-(clip.t0||0))*clip.fps)), i=Math.floor(fr), k=fr-i;
   const A=clip.frames[i], B=clip.frames[i+1]||A, s=mirror?-1:1, J={};
   clip.names.forEach((n,q)=>{ J[n]=[s*(A[q*3]+(B[q*3]-A[q*3])*k)*ppm, floor-(A[q*3+1]+(B[q*3+1]-A[q*3+1])*k)*ppm, s*(A[q*3+2]+(B[q*3+2]-A[q*3+2])*k)] }); return J }
-function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push) return 0; const k=Math.max(0,Math.min(1,(tt-g.at)/g.push[1])); return g.push[0]*(1-Math.pow(1-k,2)) };
+function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push) return 0; const k=Math.max(0,Math.min(1,(tt-g.at)/g.push[1]));
+    // push[2]==='back' overshoots about 12% and settles (a knock-back that lands and rocks back), else eases out
+    if(g.push[2]==='back'){ const c=1.7, u=k-1; return g.push[0]*(1+(c+1)*u*u*u+c*u*u) } return g.push[0]*(1-Math.pow(1-k,2)) };
   const raw=(g,tt)=>{ const J=mocapRaw(g.clip,g.from+(tt-g.at)*(g.rate||1),g.mirror,o.ppm,o.floor), d=pushAt(g,tt); if(d) for(const n in J) J[n][0]+=d; return J };
   const off=[o.x0-raw(segs[0],segs[0].at).hip[0]];
   for(let i=1;i<segs.length;i++){ const p=raw(segs[i-1],segs[i].at).hip[0]+off[i-1]; off.push(p-raw(segs[i],segs[i].at).hip[0]) }
@@ -146,3 +148,14 @@ function cartoonFilter(poseAt,t,o={}){ const sg=o.sigma||3, A=o.amount??.8, dt=1
   // the raw weights scaled every coordinate 1.3% about the world origin and sank the feet 11 px below the floor)
   for(const [k,g] of ws){ const w=(g/gs)*(k*k/(sg*sg*sg*sg)-1/(sg*sg)); if(!w||!k) continue; const J=poseAt(t+k*dt); for(const n in J){ acc[n][0]+=w*(J[n][0]-base[n][0]); acc[n][1]+=w*(J[n][1]-base[n][1]) } }
   const out={}; for(const n in base) out[n]=[base[n][0]-A*sg*sg*acc[n][0], base[n][1]-A*sg*sg*acc[n][1], base[n][2]]; return out }
+//   coilLayer(J, k, o)    an authored wind-up on top of a capture (critic, anticipation-follow-01: captured punches have
+//                         almost no visible coil). k 0-1 is how far into the coil: the upper body rotates about the hips away
+//                         from the target (o.lean rad), the hips drop o.drop px, the striking hand o.hand ('R'|'L') pulls back
+//                         o.back px. o.dir = +1 when the figure faces -x (back is +x). Drive k with coilK(t, t0, tWind, tStrike).
+//   coilK(t, t0, t1, t2)  0 before t0, eases in to 1 at t1, holds to t2, then releases to 0 over the next 2 frames.
+function coilK(t,t0,t1,t2){ if(t<t0) return 0; if(t<t1){ const u=(t-t0)/(t1-t0); return u*u*(3-2*u) } if(t<t2) return 1; const r=(t-t2)*15; return Math.max(0,1-r) }
+function coilLayer(J,k,o={}){ if(k<=0) return J; const d=o.dir??1, a=(o.lean??.22)*k*d, drop=(o.drop??16)*k, back=(o.back??34)*k*d, [px,py]=J.hip;
+  const R=p=>{ const dx=p[0]-px, dy=p[1]-py, c=Math.cos(a), s=Math.sin(a); return [px+dx*c-dy*s, py+dx*s+dy*c, p[2]] }, out={};
+  for(const n in J) out[n]=['chest','neck','head','shR','elR','haR','shL','elL','haL'].includes(n)?R(J[n]):[J[n][0],J[n][1],J[n][2]];
+  for(const n in out) if(!/^(an|to)/.test(n)) out[n][1]+=drop*(/^kn/.test(n)?.5:1);   // knees bend, feet stay planted
+  const h=o.hand||'R'; out['ha'+h][0]+=back; out['el'+h][0]+=back*.6; out['ha'+h][1]-=back*.15*Math.abs(d); return out }
