@@ -285,3 +285,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Take 1 swapped layers mid-zoom with shapes that did not line up, so the tracker (and the eye) read cuts. The reference never cuts: it turns the face into the cut-away before the dive and swaps scenes on a matching colour field.
 - Correction / recipe: Order: (1) change the look (face -> cut-away) while still, (2) brackets lock on the target, (3) accelerating zoom (log-zoom ~ size^(k^2.6..3), half done at ~75-80% of the move) into a glow around the target, (4) the glow fills the whole frame, (5) next scene starts in the same colour with a 2-frame scan glitch, (6) land with a decelerating pan and a ~2 degree roll. Measurement note: a flat colour field breaks camera tracking, so check the frames by eye.
 - Verification: Take 3: continuous dive confirmed on frames; zoom measured half at 78% (ref 71%); still open: tissue motion 9.1% vs 22.5% (escalated).
+
+### mosquito-bite-reel-v2 — Inside-the-body explainer: a motivated travelling camera, a macro shot of the mechanism, a mid-story outside bridge, hard pixels from one low-res canvas
+
+- Recorded (UTC): 2026-11-29T00:40:31+00:00
+- Evidence: competitor teardown studio-output/mosquito-bite-reel/review/competitor-teardown.md; ref_motion: v1 1.43% motion, 15 moves, 1 cut; v2 before camera 2.09%, 15 moves; v2 with motivated camera 4.43%, 55 moves, 0 cuts; competitor 6.53%, 36 moves, 0 cuts
+- Cause / rationale: v1 held one wide static view of the skin, drew the mechanism as a thin line, and only went outside at the end; the camera did not move between events, so the frame was mostly still pink.
+- Correction / recipe: Give the camera a keyframe per story beat (push into the mast cells, up to the nerve for the itch, back for the bump, in on the immune cells, down to the lymph vessel) with smoothstep between. Show mechanisms in a macro shot (a fat tube with saliva down one channel and blood up the other). Return outside mid-story (the mosquito leaves full, a red ring forms) to bridge the time jump. Draw everything, labels included, on one low-res canvas and scale it up without smoothing for real pixels. Tie label leader targets to the camera so they stay on their subject.
+- Verification: v2 renders (QC PASS, 29.5 s); measured as above. Not yet reviewed by the owner or the critic agent; sound is placeholder.
