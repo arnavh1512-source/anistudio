@@ -123,12 +123,12 @@ function textPop(str,px,py,t0,t,o={}){ const u=t-t0, dur=o.dur||.9; if(u<0||u>du
   x.restore() }
 //   speedSmear(poseAt, draw, t, o) ghosts only where the motion is fast, measured on reference-ig-03 10.40-10.53 s: when any
 //                         joint moves more than o.thr px since the last frame (default 110 = about a body width at body
-//                         height 500), copies 1, 2 and 3 frames back trail behind: alpha .85/.6/.35, blur 0/14/28 px
+//                         height 500), copies 1, 2 and 3 frames back trail behind: alpha .75/.6/.35, blur 4/14/28 px
 //                         (o.alphas, o.blurs). After the move slows, the trail stays 2 more frames at x.5 then x.2 instead of
-//                         popping off. poseAt(tt) -> joints, draw(J, alpha). Returns this frame's top joint speed (px/frame).
+//                         popping off, still drawn 1-3 frames behind the figure so it overlaps it (critic, smears-ghosts-01). poseAt(tt) -> joints, draw(J, alpha). Returns this frame's top joint speed (px/frame).
 function speedSmear(poseAt,draw,t,o={}){ const dt=1/30, thr=o.thr||110, sp=tt=>{ const a=poseAt(tt), b=poseAt(tt-dt); let v=0;
     for(const n in a) v=Math.max(v,Math.hypot(a[n][0]-b[n][0],a[n][1]-b[n][1])); return v };
   const v0=sp(t); let lag=-1; for(let L=0;L<3;L++) if(sp(t-L*dt)>=thr){ lag=L; break } if(lag<0) return v0;
-  const fade=[1,.5,.2][lag], al=o.alphas||[.85,.6,.35], bl=o.blurs||[0,14,28], t0=t-lag*dt;
-  for(let i=al.length;i>=1;i--){ x.save(); if(bl[i-1]) x.filter=`blur(${bl[i-1]}px)`; draw(poseAt(t0-i*dt),al[i-1]*fade); x.restore() }
+  const fade=[1,.5,.2][lag], al=o.alphas||[.75,.6,.35], bl=o.blurs||[4,14,28];
+  for(let i=al.length;i>=1;i--){ x.save(); if(bl[i-1]) x.filter=`blur(${bl[i-1]}px)`; draw(poseAt(t-i*dt),al[i-1]*fade); x.restore() }
   return v0 }
