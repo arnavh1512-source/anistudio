@@ -132,3 +132,12 @@ function speedSmear(poseAt,draw,t,o={}){ const dt=1/30, thr=o.thr||110, sp=tt=>{
   const fade=[1,.5,.2][lag], al=o.alphas||[.75,.6,.35], bl=o.blurs||[4,14,28];
   for(let i=al.length;i>=1;i--){ x.save(); if(bl[i-1]) x.filter=`blur(${bl[i-1]}px)`; draw(poseAt(t-i*dt),al[i-1]*fade); x.restore() }
   return v0 }
+//   cartoonFilter(poseAt, t, o) anticipation and follow-through on any motion: J~ = J - A.sigma^2.(J conv G''), the
+//                         "cartoon animation filter" (Wang, Drucker, Agrawala, Cohen, SIGGRAPH 2006). Subtracting smoothed
+//                         acceleration pulls each move back before it starts and overshoots it after it stops.
+//                         o = {sigma (frames, default 3), amount A (default .8), fps 30}. Costs 6.sigma+1 pose samples.
+function cartoonFilter(poseAt,t,o={}){ const sg=o.sigma||3, A=o.amount??.8, dt=1/(o.fps||30), R=Math.ceil(3*sg); const base=poseAt(t);
+  let gs=0; const ws=[]; for(let k=-R;k<=R;k++){ const g=Math.exp(-k*k/(2*sg*sg)); ws.push([k,g]); gs+=g }
+  const acc={}; for(const n in base) acc[n]=[0,0];
+  for(const [k,g] of ws){ const w=(g/gs)*(k*k/(sg*sg*sg*sg)-1/(sg*sg)); if(!w) continue; const J=poseAt(t+k*dt); for(const n in J){ acc[n][0]+=w*J[n][0]; acc[n][1]+=w*J[n][1] } }
+  const out={}; for(const n in base) out[n]=[base[n][0]-A*sg*sg*acc[n][0], base[n][1]-A*sg*sg*acc[n][1], base[n][2]]; return out }
