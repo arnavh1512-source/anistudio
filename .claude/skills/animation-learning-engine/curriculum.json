@@ -625,12 +625,14 @@
    "prereqs": [
     "want-need"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "three-act-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "setup, confrontation, resolution are each visible",
     "the turn into act 2 is a choice by the lead",
@@ -726,12 +728,14 @@
    "prereqs": [
     "want-need"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "emotional-arc-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the lead ends in a different emotional state",
     "the change is shown in one concrete action",
@@ -822,12 +826,14 @@
    "prereqs": [
     "escalation"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "endings-button-loop-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the last beat is the strongest or a quiet button after it",
     "a loop ending flows into the first frame",

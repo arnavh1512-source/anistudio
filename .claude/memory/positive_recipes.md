@@ -341,3 +341,27 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1's rescue (hiding under a table from vibration) could not work, so the release was unearned.
 - Correction / recipe: Show the danger above the hero from frame 1 (a bent hook, heavy pans), escalate it on the countdown, drop one as a warning so he understands, then let him use the planted shelter (a steel table) as the pans rain down; keep the object physically safe in the action (slide in holding the ramekin level, not to his chest).
 - Verification: Critic passed all three checks on draft 2 (independent); draft 1 scored 2/3.
+
+### learn/three-act-01 — Three-act: act 1 shows the danger working, act 2 is setbacks not a montage, act 3 pays off act 1's rule
+
+- Recorded (UTC): 2026-11-29T03:00:13+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/three-act-01
+- Cause / rationale: Draft 1's act 2 succeeded at every step (a montage) and act 1 never showed that sound wrecks eggs; Rae's rule never paid off.
+- Correction / recipe: Act 1: show the threat succeed once (a thump splats Rae's egg) and the rule it creates; the lead chooses to break it; act 2: each attempt costs something (a burned wrist, salt dumped) and he adapts (rides the thumps with bent knees); act 3 answers act 1's question and pays off the rule (Rae accepts half the egg).
+- Verification: Critic passed all three checks on draft 2 (independent).
+
+### learn/emotional-arc-01 — Heartfelt arc: draw the end feeling in one action that mirrors the opening
+
+- Recorded (UTC): 2026-11-29T03:00:13+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/emotional-arc-01
+- Cause / rationale: Draft 1's final state was audio only (humming), unreadable with the sound off.
+- Correction / recipe: Mirror the opening action with its feeling reversed: he glared at the band's beat at the start; at the end he taps the same beat on the pot with a small smile, prompted by the roadie tapping it. No score tells us how to feel.
+- Verification: Critic passed all three checks on draft 2 (independent).
+
+### learn/endings-button-loop-01 — Endings: one quiet button that returns to frame 1; nothing new after the payoff
+
+- Recorded (UTC): 2026-11-29T03:00:13+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/endings-button-loop-01
+- Cause / rationale: Draft 1's button packed four actions into 2 s (new syrup gag, stepping back) and broke the loop (deadpan vs smile).
+- Correction / recipe: After the payoff hold the deadpan about a second, then one small action (a head-tip) that puts everything back exactly as in frame 1, pose and smile included.
+- Verification: Critic passed all three checks on draft 2 (independent).
