@@ -583,12 +583,14 @@
    "prereqs": [
     "want-need"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "irony-deadpan-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "words and action contradict on screen",
     "the deadpan character never signals the joke",
@@ -602,12 +604,14 @@
    "prereqs": [
     "want-need"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "subtext-dialogue-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "no line states the character's feeling directly",
     "each line is something a real person would say",
@@ -701,12 +705,14 @@
    "prereqs": [
     "setup-payoff"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "suspense-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the audience sees the danger the character doesn't",
     "time pressure is visible",

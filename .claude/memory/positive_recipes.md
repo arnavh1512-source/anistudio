@@ -317,3 +317,27 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1 left the critic-looking behaviour (tasting) unexplained and paid off a rhythm never shown; draft 2 fixed the plants but made them so loud (watching the knife, pen tapping in perfect sync, eyes shut nodding) that she read as a musician by 7 s and the twist was gone.
 - Correction / recipe: Build the false reading on screen (she tastes, frowns, writes like a critic) and slip the true clues in quietly: one soft pen tap a beat late, a hard cross-out that later turns out to be his slow rhythm. Make the twist come from the lead's flaw (his panic chopping writes the song). The reveal must show the clue clearly at Reel size.
 - Verification: Critic passed all three checks on draft 3 (independent), after failing drafts 1 (0/3) and 2 (2/3).
+
+### learn/irony-deadpan-01 — Deadpan: the chorus must be in frame for every big contradiction, reacting each time
+
+- Recorded (UTC): 2026-11-29T02:43:43+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/irony-deadpan-01
+- Cause / rationale: Draft 1 kept the porter out of the two biggest jokes, so nobody voiced the reaction there.
+- Correction / recipe: Keep the reacting character in the two-shot for every contradiction beat, with a new physical reaction each time (hop back, flatten against the wall, point straight at the problem); the deadpan character never looks at the problem and ends perfectly flat.
+- Verification: Critic passed all three checks on draft 2 (independent); draft 1 scored 2/3.
+
+### learn/subtext-dialogue-01 — Subtext: make the cause of the feeling visible on screen, then let lines deny it
+
+- Recorded (UTC): 2026-11-29T02:43:43+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/subtext-dialogue-01
+- Cause / rationale: Draft 1's cause ('no thanks') was invisible: an empty bowl reads as praise, and a sticky note was unexplained.
+- Correction / recipe: Put the cause in the set (a corkboard of thank-you napkins with one empty pin marked with a drumstick); let glances carry it; lines deny the feeling ('Fine', 'Onions'); the payoff fills the exact empty spot.
+- Verification: Critic passed all three checks on draft 2 (independent); draft 1 scored 2/3.
+
+### learn/suspense-01 — Suspense: plant the physical danger, warn once, and make the escape use what was planted
+
+- Recorded (UTC): 2026-11-29T02:43:43+00:00
+- Evidence: independent critic verdicts1/verdicts2.json in studio-output/learn/suspense-01
+- Cause / rationale: Draft 1's rescue (hiding under a table from vibration) could not work, so the release was unearned.
+- Correction / recipe: Show the danger above the hero from frame 1 (a bent hook, heavy pans), escalate it on the countdown, drop one as a warning so he understands, then let him use the planted shelter (a steel table) as the pans rain down; keep the object physically safe in the action (slide in holding the ramekin level, not to his chest).
+- Verification: Critic passed all three checks on draft 2 (independent); draft 1 scored 2/3.

@@ -265,6 +265,9 @@ motion 1.43% (v1) -> 4.43% with a motivated camera (competitor 6.53%).
 
 | Date | Benchmark | Still steps (ref) | What improved | Biggest gap now |
 |---|---|---|---|---|
+| 2026-11-29 | learn: suspense (passed, 2 tries, level 3) | - | the audience sees the danger the character doesn't; time pressure is visible; release comes from character action | - |
+| 2026-11-29 | learn: subtext-dialogue (passed, 2 tries, level 3) | - | no line states the character's feeling directly; each line is something a real person would say; the scene works with the sound off (action carries meaning) | - |
+| 2026-11-29 | learn: irony-deadpan (passed, 2 tries, level 3) | - | words and action contradict on screen; the deadpan character never signals the joke; another character or the chorus voices the reaction | - |
 | 2026-11-29 | learn: reversal-twist (passed, 3 tries, level 3) | - | the twist recontextualises earlier beats; rewatching shows it was planted; the twist comes from character, not coincidence | - |
 | 2026-11-29 | learn: running-gag-callback (passed, 2 tries, level 3) | - | the gag appears at least three times, changed each time; the final callback tops the earlier ones; a newcomer still gets the last one | - |
 | 2026-11-29 | learn: comic-misdirection (passed, 2 tries, level 3) | - | the setup leads to an expected meaning; the punch word/image arrives last; the turn is understood in under a second | - |
