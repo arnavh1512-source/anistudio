@@ -68,6 +68,7 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 **`engine/pixel.js`: the pixel engine, built on the owner's pixel references (2026-11-29). Read `references/pixel-style.md` first.**
 - `pixelStage(4)` gives a 270x480 art-pixel stage on 1080x1920, with whole-pixel camera snapping, original palettes (`PIXPAL.flesh` for inside the body), dither, palette snapping, crisp lines and circles, outlines and our own 5x7 pixel font.
 - The reference look: `pxSkinSection` (epidermis cells, dermis fibres, a vessel with flowing red cells, lymph, nerve, fat, dark above the surface), outlined cell sprites (`pxRBC`, `pxPlatelet`, `pxMacrophage`, `pxGranuleCell`, `pxDrop`, `pxDebris`), `pxPour` crowds, `pxMotes`, the playback chip and clock (`pxChip` + `logClock`), white noun / yellow verb labels on leader lines (`pxLabel`), `pxTarget`, and dives where the pixels grow (`pxBlitZoom` + `diveZoom`).
+- Aseprite: `scripts/ase_import.py` (our own reader of the published `.aseprite` spec; nothing from Aseprite is copied) turns hand-drawn `.aseprite` sprites and `.gpl` palettes into `scenes/sprites/*.js`, and `pxAse(P, PXASE.NAME, x, y, t, {tag})` plays them with the file's timing and tags.
 - Generic pixel effects: `P.spark`, `P.dust`, `P.flash`, `P.shake`, `P.ghosts`, `onTwos`. Demo: `studio-output/pixel-demo/ws/scenes/pb01.js`. Tests: `tests/test_pixel.py`.
 
 **`engine/shots.js`: shot sizes and stick rules**

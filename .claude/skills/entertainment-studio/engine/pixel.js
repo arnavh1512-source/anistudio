@@ -371,3 +371,57 @@ function pxBox(P, x, y, w, h, ramp, o = {}) { const n = ramp.length, top = o.top
 function pxSprite(P, rows, key, x, y, o = {}) { const s = o.scale || 1, wd = rows[0].length, R = Math.round; x = R(x); y = R(y);
   const draw = () => rows.forEach((row, j) => [...row].forEach((ch, i) => { const c = key[ch]; if (!c) return; P.rect(x + (o.flip ? wd - 1 - i : i) * s, y + j * s, s, s, c) }));
   if (o.outline) P.layer(draw, P.outlineLayer(o.outline === true ? (key['#'] || PIXPAL.flesh.ink) : o.outline)); else draw() }
+
+// --- general scene kit (any topic): sky, stars, glow, wood, buildings, planets ------------------------------------------
+// stepped sky: a few broad bands joined with short dithered seams (never a smooth gradient)
+function pxSky(P, y0, y1, cols, seam = 3) { const n = cols.length, H = y1 - y0;
+  for (let y = y0; y < y1; y++) { const u = (y - y0) / H * n, i = Math.min(n - 1, Math.floor(u)), f = u - i; for (let x = 0; x < P.w; x++) {
+      let c = cols[i]; if (i < n - 1 && f * H / n > H / n - seam && BAYER4[(y & 3) * 4 + (x & 3)] < (f * H / n - (H / n - seam)) / seam * 16) c = cols[i + 1]; P.ctx.fillStyle = c; P.ctx.fillRect(x, y, 1, 1) } } }
+// twinkling stars: 1-px points, a few with a 4-ray glint that comes and goes
+function pxStars(P, t, n = 60, y1 = P.h, col = '#f4f1ea', seed = 1) { for (let i = 0; i < n; i++) { const x = pxHash(seed + i * 3) * P.w | 0, y = pxHash(seed + i * 7) * y1 | 0, b = Math.sin(t * (1 + pxHash(i) * 3) + i);
+    if (b > -.6) P.px(x, y, col); if (i % 9 === 0 && b > .55) { P.px(x - 1, y, col); P.px(x + 1, y, col); P.px(x, y - 1, col); P.px(x, y + 1, col) } } }
+// light glow: concentric dithered rings of one colour (lamps, windows, screens, the sun): coverage falls off with distance
+function pxGlow(P, cx, cy, r, col, strength = .6) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y) / r; if (d > 1) continue;
+    const k = Math.round((1 - d) * strength * 4) / 4; if (k > 0 && k * 16 > BAYER4[((cy + y) & 3) * 4 + ((cx + x) & 3)]) P.px(cx + x, cy + y, col) } }
+// wooden planks: boards with grain lines, knots and dark seams (floors, tables, crates)
+function pxPlanks(P, x0, y0, w, h, base = '#a8743f', board = 9, seed = 2, vertical = false) { const r = pxR(base, 5, { shift: 12 });
+  P.rect(x0, y0, w, h, r[2]); const L = vertical ? w : h;
+  for (let b = 0; b * board < L; b++) { const o = b * board, tone = r[2 + (pxHash(seed + b) > .6 ? 1 : 0)];
+    if (vertical) P.rect(x0 + o, y0, board - 1, h, tone); else P.rect(x0, y0 + o, w, board - 1, tone);
+    if (vertical) P.rect(x0 + o + board - 1, y0, 1, h, r[0]); else P.rect(x0, y0 + o + board - 1, w, 1, r[0]);
+    for (let g = 0; g < 3; g++) { const gp = 2 + (pxHash(seed + b * 5 + g) * (board - 4) | 0), ph = pxHash(b * 9 + g) * 6;
+      for (let k = 0; k < (vertical ? h : w); k += 1) { if (pxHash(b * 31 + g * 7 + (k >> 3)) < .25) continue; const wob = Math.round(Math.sin(k * .05 + ph) * .7);
+        if (vertical) P.px(x0 + o + gp + wob, y0 + k, r[1]); else P.px(x0 + k, y0 + o + gp + wob, r[1]) } }
+    if (pxHash(seed + b * 13) > .55) { const kx = (vertical ? y0 + pxHash(b) * h : x0 + pxHash(b) * w) | 0; if (vertical) pxBall(P, x0 + o + board / 2, kx, 1.4, [r[0], r[1], r[1], r[2]], { shine: false }); else pxBall(P, kx, y0 + o + board / 2, 1.4, [r[0], r[1], r[1], r[2]], { shine: false }) } } }
+// a building at night: lit block with a window grid, some windows lit (warm) and flickering on and off over time
+function pxBuilding(P, x, y, w, h, base = '#3a4466', t = 0, seed = 1, o = {}) { const r = pxR(base, 5, { shift: 16 }); pxBox(P, x, y, w, h, r, { side: o.side ?? Math.max(2, w * .12 | 0), top: o.top ?? 3 });
+  const ww = o.win || 2, gx = ww + 2, gy = ww + 3, warm = pxR('#ffcf6b', 4);
+  for (let j = 6; j + ww < h - 4; j += gy) for (let i = 3; i + ww < w - 2; i += gx) { const id = seed * 97 + i * 13 + j * 7, on = pxHash(id) > .45 && !(pxHash(id + Math.floor(t / 2.3 + pxHash(id))) > .93);
+      P.rect(x + i, y + j, ww, ww, on ? warm[2] : r[0]); if (on) P.px(x + i, y + j, warm[3]) }
+  if (o.antenna) { P.line(x + w / 2, y, x + w / 2, y - 8, r[1]); if (Math.sin(t * 4 + seed) > 0) P.px(x + w / 2, y - 9, '#ff5a5a') } }
+// a banded planet with a night side: lit ball, latitude bands, then a dithered terminator on the far side
+function pxPlanet(P, cx, cy, r, base = '#c98a5a', t = 0, o = {}) { const ramp = pxR(base, 6, { shift: 18 }); pxBall(P, cx, cy, r, ramp, { shine: false });
+  const bands = o.bands ?? 6; for (let i = 0; i < bands; i++) { const by = cy - r + (i + .5) * (2 * r / bands) + Math.sin(t * .6 + i) * .8, half = Math.sqrt(Math.max(0, r * r - (by - cy) ** 2));
+    if (i % 2) for (let xx = -half + 1; xx < half - 1; xx++) if (pxHash(i * 31 + ((xx + t * 6) | 0)) > .3) P.px(cx + xx, by, ramp[2]) }
+  const night = pxR('#141428', 3); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d > r * r) continue; const u = (x * .8 + y * .6) / r; // light from top-left
+      if (u > .35 && (u > .62 || (u - .35) / .27 * 16 > BAYER4[((cy + y) & 3) * 4 + ((cx + x) & 3)])) P.px(cx + x, cy + y, u > .8 ? night[0] : night[1]) }
+  if (o.ring) { const rc = pxR(o.ring, 4); for (let a = 0; a < Math.PI * 2; a += .004) { const rx = r * 1.7, ry = r * .38, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry; const front = Math.sin(a) > 0;
+      if (front || Math.hypot(x - cx, y - cy) > r) { P.px(x, y, rc[front ? 2 : 1]); P.px(x, y + 1, rc[1]) } } } }
+
+// --- Aseprite sprites (imported with scripts/ase_import.py; our own reader of the published .aseprite spec) -------------
+// pxAse(P, spr, x, y, t, o): draw the frame of sprite spr (PXASE.NAME) that plays at time t (seconds), with its top-left at
+// art pixel (x, y). o = {tag, flip, scale, outline, t0}: tag picks an animation tag (forward, reverse, ping-pong as set in
+// Aseprite, looping); frame durations come from the file. The sheet decodes asynchronously: the shot page waits on
+// window.PIX_WAIT before drawing, so the first frame is never empty.
+function pxAseImg(spr) { if (spr._img) return spr._img; const im = new Image(); im.src = spr.sheet; spr._img = im;
+  (window.PIX_WAIT = window.PIX_WAIT || []).push(im.decode().catch(() => {})); return im }
+function pxAseFrame(spr, t, tag) { const tg = tag ? spr.tags.find(g => g.name === tag) : null, from = tg ? tg.from : 0, to = tg ? tg.to : spr.frames.length - 1;
+  let seq = []; for (let i = from; i <= to; i++) seq.push(i);
+  const dir = tg ? tg.dir : 'forward'; if (dir === 'reverse') seq.reverse();
+  if (dir === 'pingpong' && seq.length > 2) seq = seq.concat(seq.slice(1, -1).reverse()); if (dir === 'pingpong_reverse' && seq.length > 2) { seq.reverse(); seq = seq.concat(seq.slice(1, -1).reverse()) }
+  const total = seq.reduce((a, i) => a + spr.frames[i].ms, 0) / 1000; let u = ((t % total) + total) % total;
+  for (const i of seq) { const d = spr.frames[i].ms / 1000; if (u < d) return i; u -= d } return seq[seq.length - 1] }
+function pxAse(P, spr, x, y, t = 0, o = {}) { const im = pxAseImg(spr); if (!im.complete) return; const f = pxAseFrame(spr, t - (o.t0 || 0), o.tag), s = o.scale || 1;
+  const draw = () => { const q = P.ctx; q.save(); q.imageSmoothingEnabled = false; if (o.flip) { q.translate(Math.round(x) + spr.w * s, Math.round(y)); q.scale(-1, 1); q.drawImage(im, f * spr.w, 0, spr.w, spr.h, 0, 0, spr.w * s, spr.h * s) }
+    else q.drawImage(im, f * spr.w, 0, spr.w, spr.h, Math.round(x), Math.round(y), spr.w * s, spr.h * s); q.restore() };
+  if (o.outline) P.layer(draw, P.outlineLayer(o.outline === true ? PIXPAL.flesh.ink : o.outline)); else draw() }

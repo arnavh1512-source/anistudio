@@ -63,6 +63,28 @@ The checker cannot see craft, so check these by eye on a full-size crop next to 
 - `pxSprite(P, rows, key, x, y, {scale, flip, outline})` draws any detailed object from a character map. This is how a new
   topic gets crafted sprites: design them at art resolution, a few colours from one ramp each, and give them a coloured outline.
 
+## Aseprite: draw sprites by hand, play them in the engine (owner request, 2026-11-29)
+
+Aseprite (github.com/aseprite/aseprite) is the pixel-art editor. Its source is public under its own EULA: you may compile
+it for personal use, but it may not be redistributed. So nothing from Aseprite lives in this public repo, and no built copy
+either; a build here would also need Skia and more disk than a session has. What we use is its **file format**, read by
+our own importer written from the published specification:
+
+1. Draw the sprite or animation in Aseprite on your computer. Use layers, frame durations and tags (e.g. `idle`, `walk`,
+   `hit`; forward, reverse or ping-pong). Keep it at art resolution, with a coloured 1-px outline and a limited palette.
+2. Save the `.aseprite` file in the episode workspace, e.g. `WS/assets/hero.aseprite`.
+3. Import it: `python3 .claude/skills/entertainment-studio/scripts/ase_import.py WS/assets/hero.aseprite WS/scenes/sprites/hero.js --name HERO`.
+   This composites every frame (visible layers, layer and cel opacity, hidden groups, linked cels, z-index) into a PNG strip
+   inside `hero.js`, with frame durations and tags. Palettes work the same way: `ase_import.py night.gpl WS/scenes/sprites/pal_night.js --name NIGHT`
+   gives `PIXPAL.NIGHT`.
+4. Draw it in a scene with `pxAse(P, PXASE.HERO, x, y, t, {tag: 'walk', flip, scale, outline})`. The frame is chosen from the
+   file's timing and tag. `ep_build.py` loads every `scenes/sprites/*.js`, includes them in the render key (editing the sprite
+   re-renders the shots) and waits for the sheet to decode before drawing.
+
+Supported: RGBA, grayscale and indexed sprites, and normal blending. Other blend modes are composited as normal, with a
+warning. Tilemap layers are not supported yet: flatten them in Aseprite. Tests: `tests/test_ase_import.py`, which builds a
+real `.aseprite` file from the specification.
+
 ## Rules
 
 1. **Draw at art resolution, then scale.** Never draw smooth art and filter it. Positions are whole art pixels. The camera offset

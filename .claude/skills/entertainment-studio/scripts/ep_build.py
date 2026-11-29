@@ -84,6 +84,11 @@ def uses_techniques(ws, shot):
     return uses_file(ws, shot, TECH_JS) or "frameShot(" in (Path(ws) / f"scenes/{shot['scene']}.js").read_text()
 
 
+def sprite_files(ws):
+    """Sprites and palettes imported with ase_import.py (scenes/sprites/*.js), in a stable order."""
+    return sorted((Path(ws) / "scenes/sprites").glob("*.js"))
+
+
 def uses_pixel(ws, shot):
     return uses_file(ws, shot, PIXEL_JS)
 
@@ -99,6 +104,8 @@ def render_key(ws, m, shot):
         h.update(TECH_JS.read_bytes())
     if uses_pixel(ws, shot):
         h.update(PIXEL_JS.read_bytes())
+    for sp in sprite_files(ws):  # imported Aseprite sprites and palettes are loaded on every page
+        h.update(sp.name.encode()); h.update(sp.read_bytes())
     extra = {k: shot[k] for k in OVERLAY_KEYS if k in shot}
     if extra:  # only shots that use time remaps or overlays depend on overlay.js, so older episodes keep their cached clips
         h.update(OVERLAY.read_bytes()); h.update(json.dumps(extra, sort_keys=True).encode())
@@ -140,9 +147,9 @@ def shot_page(ws, m, shot, key):
         html = html.replace(dims, "const W=1080,H=1080").replace(canvas, 'width="1080" height="1080"')
     html = html.replace(head, f'<script src="shot_{key}.js"></script>').replace(t01, "const T0=0, T1=window.SHOT.dur;").replace(logo, "")
     html = re.sub(r'<script src="scenes\.js"></script>.*?<script src="env\.js"></script>',
-                  f'<script src="faces.js"></script><script src="overlay.js"></script><script src="techniques.js"></script><script src="pixel.js"></script><script src="shots.js"></script><script src="../scenes/_common.js"></script><script src="../scenes/{shot["scene"]}.js"></script>', html, flags=re.S)
+                  f'<script src="faces.js"></script><script src="overlay.js"></script><script src="techniques.js"></script><script src="pixel.js"></script><script src="shots.js"></script>{"".join(f'<script src="../scenes/sprites/{sp.name}"></script>' for sp in sprite_files(ws))}<script src="../scenes/_common.js"></script><script src="../scenes/{shot["scene"]}.js"></script>', html, flags=re.S)
     i = html.index("const SEGS=window.SEG")
-    html = html[:i] + """window.seek=async(tt)=>{ const SH=window.SHOT, d=SH.dur, tm=SH.time;
+    html = html[:i] + """window.seek=async(tt)=>{ const SH=window.SHOT, d=SH.dur, tm=SH.time; if(window.PIX_WAIT) await Promise.all(window.PIX_WAIT);
   // ON TWOS: hold each drawing for two frames (the overlays still move on ones)
   const t=Math.min(d-1e-3,SH.twos?Math.floor(+tt*15+1e-6)/15:+tt), tOv=Math.min(d-1e-3,+tt);
   // time remap: "time": {"from": a, "to": b, "scene_dur": D} plays the scene from a to b over the shot (b < a rewinds, a stretch is slow motion)
