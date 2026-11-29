@@ -405,3 +405,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Captured motion carries weight, balance and overlap that hand blends lack.
 - Correction / recipe: mocap_to_json.py SUBJ.asf TRIAL.amc out.json (side view = mean facing direction); trim and embed as {fps,names,frames}; mocapAt(clip,t,{x0,floor:G,ppm:300,mirror,warp}); hitLayer for unblocked hits; drawMocap(J,col,{lw:9,headR:24}); cam zoom about 1.5 keeps two 1.8 m figures in a 1080 frame. Check: dof names are rx/ry/rz (a bug there leaves arms in T-pose; test_mocap.py).
 - Verification: Rendered and frame-checked by me; owner review pending, so not yet owner-approved.
+
+### learn/smears-ghosts-01 — Reference ghosts: copies 1, 2 and 3 frames back at alpha .75/.6/.35, blur 4/14/28 px, triggered only above about a body width per frame, with a 2-frame tail at x.5 then x.2 drawn behind the moving figure.
+
+- Recorded (UTC): 2026-11-29T08:14:38+00:00
+- Evidence: Critic verdicts1-3 (studio-output/learn/smears-ghosts-01/review): both craft criteria passed on attempts 2 and 3 (take3 f8-f12, ref 10.40-10.53 s). Escalated only because ref_motion counted 4 false camera moves on a locked camera and local motion is not scale-normalised (our figures fill 72% of frame height against the reference's 17%).
+- Cause / rationale: Attempt 1 used a low threshold (0.3 body width) and soft, short, faint copies, so slow moves got a halo and no move qualified.
+- Correction / recipe: speedSmear(poseAt, draw, t, {thr:110}) in techniques.js; give the shot a move that really exceeds a body width per frame (a push on the knock-back). ref_motion now ignores 'camera' moves when the edge strips are unchanged (static_background). Still open: normalise local motion by subject size before comparing to small-figure references.
+- Verification: Critic attempts 2 and 3: both criteria PASS. ref_motion on take3: 0 camera moves after the fix (was 4); reference-ig-06 still shows its moves.

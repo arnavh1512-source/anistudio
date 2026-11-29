@@ -32,6 +32,14 @@ def camera(prev, cur, orb, bf):
     s = math.hypot(M[0, 0], M[1, 0]); return s, math.degrees(math.atan2(M[1, 0], M[0, 0])), M[0, 2], M[1, 2], M
 
 
+def static_background(prev, cur, frac=.1, thr=.002):
+    """True when the left and right edge strips did not change: then any 'camera' ORB found was locked onto the subject.
+    (smears-ghosts-01: a locked camera over plain lined paper read as 4 moves because the only features were the figures.)"""
+    w = prev.shape[1]; k = max(2, int(w * frac))
+    strips = lambda g: np.hstack([g[:, :k], g[:, -k:]])
+    return float((cv2.absdiff(strips(prev), strips(cur)) > 10).mean()) < thr
+
+
 def segments(vals, thr, minlen):
     out, start = [], None
     for i, v in enumerate(list(vals) + [0]):
@@ -60,7 +68,7 @@ def main(video, out):
         g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY); h, w = g.shape; sc = 360 / max(h, w); g = cv2.resize(g, (int(w * sc), int(h * sc)))
         if prev is not None:
             raw = float((cv2.absdiff(prev, g) > 10).mean() * 100)
-            cam = camera(prev, g, orb, bf) if raw > .05 else (1.0, 0.0, 0.0, 0.0, None)
+            cam = camera(prev, g, orb, bf) if raw > .05 and not static_background(prev, g) else (1.0, 0.0, 0.0, 0.0, None)
             if cam and cam[4] is not None:
                 warped = cv2.warpAffine(prev, cam[4], (g.shape[1], g.shape[0]), borderMode=cv2.BORDER_REPLICATE)
                 local = float((cv2.absdiff(warped, g) > 18).mean() * 100)

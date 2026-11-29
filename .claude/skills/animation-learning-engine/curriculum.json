@@ -122,9 +122,10 @@
     "reference-ig-03"
    ],
    "evidence": [
-    "afterimages() in overlay.js"
+    "afterimages() in overlay.js",
+    "smears-ghosts-01: escalated after 3 tries"
    ],
-   "next_review": "2026-11-29",
+   "next_review": "2026-12-02",
    "criteria": [
     "fast moves (more than a body width per frame) get a smear or ghosts",
     "ghosts fade within 3 frames"
