@@ -309,3 +309,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1 ended quietly after a bigger crash, and the drummer had a spoon Dev was still holding (a continuity cheat); a newcomer could not tell the spoon was his.
 - Correction / recipe: Give the gag object a mark (red handle) and show its owner loving it; keep the trigger identical (the thump); vary each result; the last return must be the biggest and caused on screen (the strongest thump rips it from his grip through the hatch to the band); end on the owner's reaction.
 - Verification: Critic passed all three checks on draft 2 (independent).
+
+### learn/reversal-twist-01 — Twist: keep the false reading alive until the reveal, and hide fair clues inside it
+
+- Recorded (UTC): 2026-11-29T01:46:11+00:00
+- Evidence: independent critic verdicts1-3.json in studio-output/learn/reversal-twist-01
+- Cause / rationale: Draft 1 left the critic-looking behaviour (tasting) unexplained and paid off a rhythm never shown; draft 2 fixed the plants but made them so loud (watching the knife, pen tapping in perfect sync, eyes shut nodding) that she read as a musician by 7 s and the twist was gone.
+- Correction / recipe: Build the false reading on screen (she tastes, frowns, writes like a critic) and slip the true clues in quietly: one soft pen tap a beat late, a hard cross-out that later turns out to be his slow rhythm. Make the twist come from the lead's flaw (his panic chopping writes the song). The reveal must show the clue clearly at Reel size.
+- Verification: Critic passed all three checks on draft 3 (independent), after failing drafts 1 (0/3) and 2 (2/3).

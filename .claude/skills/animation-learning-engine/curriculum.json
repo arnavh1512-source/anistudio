@@ -520,12 +520,14 @@
    "prereqs": [
     "setup-payoff"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "reversal-twist-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the twist recontextualises earlier beats",
     "rewatching shows it was planted",
