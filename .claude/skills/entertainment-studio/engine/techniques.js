@@ -52,3 +52,21 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
   pass(far,true); x.strokeStyle=col; line(J.hip,J.chest,J.neck);
   const hx=J.neck[0]+(J.head[0]-J.neck[0])*.78, hy=J.neck[1]+(J.head[1]-J.neck[1])*.78, r=o.headR||lw*2.1;
   x.fillStyle=col; x.beginPath(); x.arc(hx,hy,r,0,7); x.fill(); pass(near,false); x.restore() }
+//   mocapSeq(segs, t, o)  splice several captured clips into one performance: segs = [{clip, from, at, mirror}] (from = clip
+//                         time in the clip's own seconds, at = scene time it starts). Each new segment is root-aligned to where
+//                         the previous one is at that moment and cross-faded over o.blend s (default .17 = 5 frames), so a
+//                         jab can flow into a recorded fall. o = {x0, floor, ppm, blend}. Clips may carry t0 (trim start).
+//                         seg.push = [px, s] adds an eased drift after the segment starts (a knock-back travels away from
+//                         the hitter even when the captured fall slides its feet the other way). seg.rate retimes the segment.
+function mocapRaw(clip,ct,mirror,ppm,floor){ const fr=Math.max(0,Math.min(clip.frames.length-1.001,(ct-(clip.t0||0))*clip.fps)), i=Math.floor(fr), k=fr-i;
+  const A=clip.frames[i], B=clip.frames[i+1]||A, s=mirror?-1:1, J={};
+  clip.names.forEach((n,q)=>{ J[n]=[s*(A[q*3]+(B[q*3]-A[q*3])*k)*ppm, floor-(A[q*3+1]+(B[q*3+1]-A[q*3+1])*k)*ppm, s*(A[q*3+2]+(B[q*3+2]-A[q*3+2])*k)] }); return J }
+function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push) return 0; const k=Math.max(0,Math.min(1,(tt-g.at)/g.push[1])); return g.push[0]*(1-Math.pow(1-k,2)) };
+  const raw=(g,tt)=>{ const J=mocapRaw(g.clip,g.from+(tt-g.at)*(g.rate||1),g.mirror,o.ppm,o.floor), d=pushAt(g,tt); if(d) for(const n in J) J[n][0]+=d; return J };
+  const off=[o.x0-raw(segs[0],segs[0].at).hip[0]];
+  for(let i=1;i<segs.length;i++){ const p=raw(segs[i-1],segs[i].at).hip[0]+off[i-1]; off.push(p-raw(segs[i],segs[i].at).hip[0]) }
+  let i=0; while(i<segs.length-1&&t>=segs[i+1].at) i++;
+  const sh=(J,d)=>{ const o2={}; for(const n in J) o2[n]=[J[n][0]+d,J[n][1],J[n][2]]; return o2 };
+  const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return cur;
+  const prev=sh(raw(segs[i-1],t),off[i-1]), k=(t-segs[i].at)/bl, e=k*k*(3-2*k), out={};
+  for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return out }

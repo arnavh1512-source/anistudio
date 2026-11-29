@@ -58,6 +58,8 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 **Motion capture: the default for body motion (owner, 2026-11-29: hand-typed pose blends looked "totally AI generated")**
 - `scripts/mocap_to_json.py SUBJ.asf TRIAL.amc out.json` converts CMU Graphics Lab Motion Capture Database clips (mocap.cs.cmu.edu, free including commercial use; credit it in the description) to side-view stick joints. Downloads stay in `studio-output/mocap/` and are never committed.
 - `techniques.js`: `mocapAt(clip, t, {x0, floor:G, ppm:300, mirror, warp})` samples the clip, retimed by `warp` (keep slopes 0.8-1.25). `hitLayer(J, hits, t, {dir, amp})` adds a damped hit reaction with the head lagging. `drawMocap(J, col, {lw, headR})` draws in our stick look, with far limbs darker.
+- `mocapSeq(segs, t, o)` splices clips into one performance: root-aligned and cross-faded, with optional `push` (knock-back drift) and `rate` per segment. Example: `studio-output/learn/timing-spacing-01/ws/scenes/m02.js` (stance, lunging jab, duck, body shot, 90_18 backward fall). Useful CMU clips: 144_20 punches/crouch, 14_01 shadow-boxing stance and lunges, 144_26 blocks, 90_18 backward fall, 90_16 forward fall, 23_12 being bumped.
+- Sparse foley: the take is normalised to -14 LUFS, so with only a few cues the room tone gets lifted and can mask a hit. Layer the hit (snap + crunch at gain 1.0) and confirm sync with `ep_review.py`.
 - Example: `studio-output/learn/timing-spacing-01/ws/scenes/m01.js`. Hand-pose only what capture cannot supply (cartoon gags, impossible moves), and keep capture underneath where you can.
 
 **`engine/shots.js`: shot sizes and stick rules**
