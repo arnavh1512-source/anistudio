@@ -365,3 +365,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1's button packed four actions into 2 s (new syrup gag, stepping back) and broke the loop (deadpan vs smile).
 - Correction / recipe: After the payoff hold the deadpan about a second, then one small action (a head-tip) that puts everything back exactly as in frame 1, pose and smile included.
 - Verification: Critic passed all three checks on draft 2 (independent).
+
+### learn/curiosity-mystery-01 — Mystery: fair clues must point two ways; build a false suspect who fits, clear him on screen, then one planted detail decides
+
+- Recorded (UTC): 2026-11-29T03:00:46+00:00
+- Evidence: independent critic verdicts1-3.json in studio-output/learn/curiosity-mystery-01
+- Cause / rationale: Draft 1's clues contradicted the answer and a salted drum pad gave it away; draft 2's clues were fair but pointed only at the drummer (only he wore a ring, the drumming stopped at every theft), so the thief was obvious by 12 s and the rest was a dead wait.
+- Correction / recipe: Give a second character the same surface clues (break at the same moment via a shared break bell, a two-pronged fork that leaves two dots, a ring); build suspicion on him; clear him on screen (the fries vanish while the hero watches him); let one small detail planted in frame 1 decide (a square-cornered dent matches only the drummer's square-stoned ring). Show that deciding detail in a held close-up long enough to read on a phone.
+- Verification: Critic passed all three checks on draft 3 (independent), after 1/3 and 2/3.

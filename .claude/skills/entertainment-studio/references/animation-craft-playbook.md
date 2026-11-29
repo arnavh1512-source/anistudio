@@ -265,6 +265,7 @@ motion 1.43% (v1) -> 4.43% with a motivated camera (competitor 6.53%).
 
 | Date | Benchmark | Still steps (ref) | What improved | Biggest gap now |
 |---|---|---|---|---|
+| 2026-11-29 | learn: curiosity-mystery (passed, 3 tries, level 3) | - | an open question is planted early; clues are fair and visible; the answer is surprising yet inevitable | - |
 | 2026-11-29 | learn: endings-button-loop (passed, 2 tries, level 3) | - | the last beat is the strongest or a quiet button after it; a loop ending flows into the first frame; nothing happens after the payoff | - |
 | 2026-11-29 | learn: emotional-arc (passed, 2 tries, level 3) | - | the lead ends in a different emotional state; the change is shown in one concrete action; no music or narration tells us how to feel | - |
 | 2026-11-29 | learn: three-act (passed, 2 tries, level 3) | - | setup, confrontation, resolution are each visible; the turn into act 2 is a choice by the lead; the resolution answers the opening question | - |

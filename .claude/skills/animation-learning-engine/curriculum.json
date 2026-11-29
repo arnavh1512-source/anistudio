@@ -688,12 +688,14 @@
    "prereqs": [
     "setup-payoff"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "curiosity-mystery-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "an open question is planted early",
     "clues are fair and visible",
