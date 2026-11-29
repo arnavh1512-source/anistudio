@@ -239,11 +239,21 @@ def build_audio(ws, m, shots, clips, out):
     return starts, total
 
 
+def is_finite_loudness(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return False
+    return x == x and x > -70.0
+
+
 def normalize(src, dst, lufs=-14.0, tp=-1.5):
     """Measured two-pass loudnorm. assemble.py's single pass undershoots on short clips with sparse cues."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(src), "-af", f"loudnorm=I={lufs}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True, check=True)
     j = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    if not is_finite_loudness(j.get("input_i")):  # a silent track (no cues yet) cannot be normalised: pass it through
+        shutil.copy(src, dst); return
     af = (f"loudnorm=I={lufs}:TP={tp}:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}"
           f":measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", af, "-ar", "48000", str(dst)], check=True)

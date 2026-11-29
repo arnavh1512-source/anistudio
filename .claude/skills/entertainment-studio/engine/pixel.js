@@ -380,9 +380,14 @@ function pxSky(P, y0, y1, cols, seam = 3) { const n = cols.length, H = y1 - y0;
 // twinkling stars: 1-px points, a few with a 4-ray glint that comes and goes
 function pxStars(P, t, n = 60, y1 = P.h, col = '#f4f1ea', seed = 1) { for (let i = 0; i < n; i++) { const x = pxHash(seed + i * 3) * P.w | 0, y = pxHash(seed + i * 7) * y1 | 0, b = Math.sin(t * (1 + pxHash(i) * 3) + i);
     if (b > -.6) P.px(x, y, col); if (i % 9 === 0 && b > .55) { P.px(x - 1, y, col); P.px(x + 1, y, col); P.px(x, y - 1, col); P.px(x, y + 1, col) } } }
-// light glow: concentric dithered rings of one colour (lamps, windows, screens, the sun): coverage falls off with distance
-function pxGlow(P, cx, cy, r, col, strength = .6) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y) / r; if (d > 1) continue;
-    const k = Math.round((1 - d) * strength * 4) / 4; if (k > 0 && k * 16 > BAYER4[((cy + y) & 3) * 4 + ((cx + x) & 3)]) P.px(cx + x, cy + y, col) } }
+// light glow: 3 stepped rings that lighten whatever is underneath toward col (15/30/45%), so the glow stays in clean
+// clusters (a checkerboard dither halo reads as noise). strength scales the steps. Works on the current layer's pixels.
+function pxGlow(P, cx, cy, r, col, strength = .6) { cx = Math.round(cx); cy = Math.round(cy); const q = P.ctx, x0 = Math.max(0, cx - r), y0 = Math.max(0, cy - r), w = Math.min(P.w, cx + r + 1) - x0, h = Math.min(P.h, cy + r + 1) - y0; if (w <= 0 || h <= 0) return;
+  const im = q.getImageData(x0, y0, w, h), d = im.data, c = pixRGB(col);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dd = Math.hypot(x0 + x - cx, y0 + y - cy) / r; if (dd > 1) continue; const k = (dd < .34 ? .45 : dd < .67 ? .3 : .15) * strength / .6, i = (y * w + x) * 4;
+    if (d[i + 3] === 0) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = Math.round(255 * k); continue }
+    for (let ch = 0; ch < 3; ch++) d[i + ch] = Math.round(d[i + ch] + (c[ch] - d[i + ch]) * k) }
+  q.putImageData(im, x0, y0) }
 // wooden planks: boards with grain lines, knots and dark seams (floors, tables, crates)
 function pxPlanks(P, x0, y0, w, h, base = '#a8743f', board = 9, seed = 2, vertical = false) { const r = pxR(base, 5, { shift: 12 });
   P.rect(x0, y0, w, h, r[2]); const L = vertical ? w : h;

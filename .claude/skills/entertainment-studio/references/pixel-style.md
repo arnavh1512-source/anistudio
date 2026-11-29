@@ -85,6 +85,26 @@ Supported: RGBA, grayscale and indexed sprites, and normal blending. Other blend
 warning. Tilemap layers are not supported yet: flatten them in Aseprite. Tests: `tests/test_ase_import.py`, which builds a
 real `.aseprite` file from the specification.
 
+## Script to pixel storyboard (Pixelle-Video structure, our engine)
+
+Pixelle-Video (github.com/ATH-MaaS/Pixelle-Video, Apache-2.0) automates short videos with hosted AI: an LLM writes the
+script, AI models make images and video, synthetic voices narrate. We do not use those parts: the studio writes scripts,
+the narrator is the owner's voice, and paid services need owner approval. We adopted its storyboard structure, in our own
+code: split the script into frames (sentence, line or paragraph), time each frame to its narration, and render each frame
+from a template. Here the template is our pixel engine.
+
+```
+python3 .claude/skills/entertainment-studio/scripts/pixel_storyboard.py script.txt WS --split sentence --kit night [--timings narration/timings.json]
+python3 .claude/skills/entertainment-studio/scripts/ep_build.py WS
+```
+With `--timings` the narration segments become the shots, with their measured start and end. Without it, durations are
+estimated at 179 words per minute. Kits: `body` (skin cross-section), `night` (city at night with a moon, a far skyline,
+lit windows and a lamp-lit street), `plain`. Each starter shot has the line typed on in the pixel font and a playback chip
+with the shot number; `storyboard.md` lists each line with a VISUAL slot.
+
+**Starters are placeholders.** They do not pass the detail check (the night starter measures 15 colours and 56% flat) and
+must be replaced with each beat's real visual before review.
+
 ## Rules
 
 1. **Draw at art resolution, then scale.** Never draw smooth art and filter it. Positions are whole art pixels. The camera offset
