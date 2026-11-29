@@ -58,6 +58,11 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
 //                         jab can flow into a recorded fall. o = {x0, floor, ppm, blend}. Clips may carry t0 (trim start).
 //                         seg.push = [px, s, 'back'?] adds an eased drift after the segment starts (a knock-back travels away from
 //                         the hitter even when the captured fall slides its feet the other way). seg.rate retimes the segment.
+//                         Motion style from reference-ig-03 (stick_motion.py: 3-frame action bursts, short holds, bodies that
+//                         travel and tip far): seg.accent = {fast: 1.5, slow: .6, hold: 2} retimes the clip so its fast parts
+//                         play faster and its slow parts slower, with a hold of `hold` frames on each settled pose; seg.travel
+//                         multiplies how far the hips travel; seg.lean multiplies the body's lean from vertical.
+//                         seg.air = [t0, dur, height] adds a jump arc (scene times) after the ground lock.
 //                         o.ground: every frame the lowest joint is put on the floor (no floating feet or hovering hips after
 //                         a splice; do not use it for jumps).
 //   foldLayer(J, t0, t, o) a body-shot fold that stays: the upper body bends toward the hitter (o.dir), snaps in fast, settles to
@@ -68,15 +73,20 @@ function mocapRaw(clip,ct,mirror,ppm,floor){ const fr=Math.max(0,Math.min(clip.f
 function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push) return 0; const k=Math.max(0,Math.min(1,(tt-g.at)/g.push[1]));
     // push[2]==='back' overshoots about 12% and settles (a knock-back that lands and rocks back), else eases out
     if(g.push[2]==='back'){ const c=1.7, u=k-1; return g.push[0]*(1+(c+1)*u*u*u+c*u*u) } return g.push[0]*(1-Math.pow(1-k,2)) };
-  const raw=(g,tt)=>{ const J=mocapRaw(g.clip,g.from+(tt-g.at)*(g.rate||1),g.mirror,o.ppm,o.floor), d=pushAt(g,tt); if(d) for(const n in J) J[n][0]+=d; return J };
+  const raw=(g,tt)=>{ const ct=g.accent?accentClipT(g,tt-g.at,o):g.from+(tt-g.at)*(g.rate||1); let J=mocapRaw(g.clip,ct,g.mirror,o.ppm,o.floor);
+    if(g.travel&&g.travel!==1){ const h0=mocapRaw(g.clip,g.from,g.mirror,o.ppm,o.floor).hip[0], dx=(J.hip[0]-h0)*(g.travel-1); for(const n in J) J[n][0]+=dx }
+    if(g.lean&&g.lean!==1) J=leanMore(J,g.lean);
+    const d=pushAt(g,tt); if(d) for(const n in J) J[n][0]+=d; return J };
   const off=[o.x0-raw(segs[0],segs[0].at).hip[0]];
   for(let i=1;i<segs.length;i++){ const p=raw(segs[i-1],segs[i].at).hip[0]+off[i-1]; off.push(p-raw(segs[i],segs[i].at).hip[0]) }
   let i=0; while(i<segs.length-1&&t>=segs[i+1].at) i++;
   const sh=(J,d)=>{ const o2={}; for(const n in J) o2[n]=[J[n][0]+d,J[n][1],J[n][2]]; return o2 };
   const gr=J=>{ if(!o.ground) return J; let lo=-1e9; for(const n in J) lo=Math.max(lo,J[n][1]); const dy=o.floor-lo; if(Math.abs(dy)<.5) return J; const g={}; for(const n in J) g[n]=[J[n][0],J[n][1]+dy,J[n][2]]; return g };
-  const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return gr(cur);
+  // seg.air = [t0, dur, height]: an authored jump arc added after the ground lock (the lock alone would flatten any leap)
+  const air=J=>{ const a=segs[i].air; if(!a) return J; const u=(t-a[0])/a[1]; if(u<=0||u>=1) return J; const dy=4*a[2]*u*(1-u), q={}; for(const n in J) q[n]=[J[n][0],J[n][1]-dy,J[n][2]]; return q };
+  const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return air(gr(cur));
   const prev=sh(raw(segs[i-1],t),off[i-1]), k=(t-segs[i].at)/bl, e=k*k*(3-2*k), out={};
-  for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return gr(out) }
+  for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return air(gr(out)) }
 function foldLayer(J,t0,t,o){ const u=t-t0; if(u<0) return J; const amp=o.amp||.6, hold=o.hold??.35, tau=o.tau||1.2;
   const th=(hold*Math.exp(-u/tau)+(amp-hold)*Math.exp(-u*6))*(1-Math.exp(-u*30)); const [px,py]=J.hip, d=o.dir||1;
   const R=(p,c,a)=>{ const dx=p[0]-c[0], dy=p[1]-c[1], cs=Math.cos(a), sn=Math.sin(a); return [c[0]+dx*cs-dy*sn, c[1]+dx*sn+dy*cs, p[2]] };
@@ -159,3 +169,19 @@ function coilLayer(J,k,o={}){ if(k<=0) return J; const d=o.dir??1, a=(o.lean??.2
   for(const n in J) out[n]=['chest','neck','head','shR','elR','haR','shL','elL','haL'].includes(n)?R(J[n]):[J[n][0],J[n][1],J[n][2]];
   for(const n in out) if(!/^(an|to)/.test(n)) out[n][1]+=drop*(/^kn/.test(n)?.5:1);   // knees bend, feet stay planted
   const h=o.hand||'R'; out['ha'+h][0]+=back; out['el'+h][0]+=back*.6; out['ha'+h][1]-=back*.15*Math.abs(d); return out }
+// accent timing for a mocapSeq segment: a table of clip times per output frame, built once from the clip's own speed
+function accentClipT(g,u,o){ if(!g._acc){ const a=g.accent, fps=g.clip.fps, n0=(g.clip.t0||0), frames=g.clip.frames, sp=[];
+    for(let i=1;i<frames.length;i++){ let v=0; for(let q=0;q<frames[i].length;q+=3){ const dx=frames[i][q]-frames[i-1][q], dy=frames[i][q+1]-frames[i-1][q+1]; v=Math.max(v,Math.hypot(dx,dy)) } sp.push(v) }
+    const sorted=[...sp].sort((x,y)=>x-y), lo=sorted[Math.floor(sorted.length*.3)], hi=sorted[Math.floor(sorted.length*.85)]||lo+1e-6, tab=[];
+    let ct=g.from, hold=0, wasFast=false; const end=n0+(frames.length-2)/fps;
+    for(let k=0;k<4000&&ct<end;k++){ tab.push(ct); if(hold>0){ hold--; continue }
+      const i=Math.max(0,Math.min(sp.length-1,Math.round((ct-n0)*fps))), e=Math.max(0,Math.min(1,(sp[i]-lo)/(hi-lo))), fast=e>.5;
+      if(wasFast&&!fast&&(a.hold||0)>0) hold=a.hold;   // a burst just ended: hold the pose so it reads
+      wasFast=fast; ct+=((a.slow??.6)+((a.fast??1.5)-(a.slow??.6))*e*e*(3-2*e))/fps }
+    g._acc=tab }
+  const f=u*g.clip.fps, i=Math.max(0,Math.min(g._acc.length-1,Math.floor(f))); return g._acc[i] }
+// lean the whole figure further from vertical about the hips: the torso's angle from upright times k
+function leanMore(J,k){ const ax=J.neck[0]-J.hip[0], ay=J.neck[1]-J.hip[1], ang=Math.atan2(ax,-ay), a=ang*(k-1), [px,py]=J.hip, c=Math.cos(a), s=Math.sin(a), out={};
+  for(const n in J){ const p=J[n]; if(/^(an|to|kn)/.test(n)){ out[n]=[p[0],p[1],p[2]]; continue } const dx=p[0]-px, dy=p[1]-py; out[n]=[px+dx*c-dy*s, py+dx*s+dy*c, p[2]] } return out }
+// on twos when slow, on ones when fast (reference-ig-03: about 24% of its drawing changes come on twos)
+function mixedTwos(poseAt,t,thr=40){ const a=poseAt(t), b=poseAt(t-1/30); let v=0; for(const n in a) v=Math.max(v,Math.hypot(a[n][0]-b[n][0],a[n][1]-b[n][1])); return v<thr?poseAt(Math.floor(t*15+1e-6)/15):a }

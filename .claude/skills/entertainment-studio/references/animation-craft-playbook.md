@@ -233,7 +233,39 @@ colours across many bins.
 
 **Ours vs reference (same tool):** v3 local motion 2.3% vs 7.6%; v3 froze for up to 16 frames at the end vs a 9-frame max.
 
+## Motion language of the stick reference (reference-ig-03, measured 2026-11-29 with scripts/stick_motion.py)
+
+Owner request: learn the flow, motion and natural movement of the stick reference. Measured over 5.5-76 s (the craft, not
+the choreography). Units are body heights (bh):
+
+| Measure | Reference (red / green) | Our mocap boxing (before) | Flow test F01 (orange / navy) |
+|---|---|---|---|
+| body travel, mean bh/s | 1.85 / 1.60 | 0.30-0.37 | 1.03 / 0.69 |
+| share of frames the body travels | 46% / 40% | 5-13% | 57% / 39% |
+| lean range from vertical (p10-p90) | 131° / 144° | 4-17° | 84° / 16° |
+| action bursts per second | 3.3 / 2.5 | 0-0.8 | 1.8 / 1.1 |
+| burst length | 2.8 frames | 2-5 | 2.6 / 5.8 |
+| drawing changes | 78%, 24% of them on twos, holds up to 10-16 frames | 100%, no holds | 92% / 89% |
+| path arc (bulge vs chord) | 0.13-0.15 | 0.03-0.09 | 0.10 / 0.09 |
+
+What the flow is made of:
+1. **The whole body travels.** Dashes, leaps, dives and rolls; nobody boxes in place.
+2. **Bodies tip far.** They go horizontal in kicks, dives and falls; the lean range is over 130°.
+3. **Pose to pose.** Each action is a burst of about 3 frames, then a short hold on a readable pose.
+4. **Curved paths, partly on twos.** This gives the hand-drawn feel.
+
+How to get it with captured motion (techniques.js):
+- Choose clips that travel and tip (88_04 run, cartwheel, spin kick, fall; 86_01 jumps), not in-place boxing.
+- Use `mocapSeq` segment style: `accent: {fast: 1.5, slow: .8, hold: 3}`, `travel: 1.5`, `lean: 1.5`, and `air: [t0, dur, height]` for real leaps
+  (the ground lock alone flattens them).
+- Use `mixedTwos(poseAt, t, 70)`: twos when slow, ones when fast. Use `speedSmear` on the bursts.
+- Time the exchange in code (when the kick passes, place the jump's peak above the kicking foot).
+
+Still to close: lean and actions per second for the second figure, more twos (24%), held poses, a tuck in the air.
+Re-measure every take with `stick_motion.py`.
+
 ## Pre-render checklist (built from verified mistakes, 2026-11-29)
+- **Measure motion against the reference with `stick_motion.py`** (travel, lean range, bursts, twos, holds). Upright in-place motion reads as stiff even when it is captured.
 - **Body motion comes from motion capture, not typed poses** (owner, 2026-11-29). Start from a CMU clip with `mocap_to_json.py` and `mocapAt`. Typed pose blends read as AI-made: no weight shift, sliding feet, every limb moving at once.
 1. **Scale:** the subject fills its shot (CU = head and shoulders). Run `shot_scale.mjs`; a label is not a framing.
 2. **Life:**

@@ -413,3 +413,11 @@ _No tested recipes recorded yet._
 - Cause / rationale: Attempt 1 used a low threshold (0.3 body width) and soft, short, faint copies, so slow moves got a halo and no move qualified.
 - Correction / recipe: speedSmear(poseAt, draw, t, {thr:110}) in techniques.js; give the shot a move that really exceeds a body width per frame (a push on the knock-back). ref_motion now ignores 'camera' moves when the edge strips are unchanged (static_background). Still open: normalise local motion by subject size before comparing to small-figure references.
 - Verification: Critic attempts 2 and 3: both criteria PASS. ref_motion on take3: 0 camera moves after the fix (was 4); reference-ig-06 still shows its moves.
+
+### learn/flow-01 — The stick reference's flow is whole-body travel, big lean, about 3-frame bursts with short holds, curved paths and partial twos; captured in-place boxing lacks all of these.
+
+- Recorded (UTC): 2026-11-29T23:57:30+00:00
+- Evidence: stick_motion.py on reference-ig-03 5.5-76 s: travel 1.6-1.85 bh/s, 40-46% of frames travelling, lean range 131-144 deg, 2.5-3.3 bursts/s of 2.8 frames, 78% drawing changes (24% on twos). Our boxing takes: travel 0.3, 5-13%, lean 4-17 deg. Flow test flow3.mp4: orange travel 1.03, 57% travelling, lean 84 deg, bursts 2.6 frames.
+- Cause / rationale: Clips chosen were upright in-place boxing at smooth 30 fps with no holds.
+- Correction / recipe: Pick travelling clips (runs, cartwheels, kicks, jumps, falls); mocapSeq segment style accent/travel/lean/air; mixedTwos; speedSmear; time exchanges in code; re-measure with stick_motion.py against the reference's numbers.
+- Verification: Measured improvement on flow3.mp4 (orange): travel 0.30 -> 1.03 bh/s, lean range 4 -> 84 deg; navy still stiff (lean 16 deg). Owner review pending.
