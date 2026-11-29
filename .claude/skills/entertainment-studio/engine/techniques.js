@@ -50,14 +50,18 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
   const pass=(side,shade)=>{ for(const ch of limbs[side]){ const p=ch.map(n=>J[n]); const root=ch[0].startsWith('hip')?J.hip:J.neck;
       x.strokeStyle=col; line(root,...p); if(shade){ x.strokeStyle=dark; line(root,...p) } } };
   pass(far,true); x.strokeStyle=col; line(J.hip,J.chest,J.neck);
-  const hx=J.neck[0]+(J.head[0]-J.neck[0])*.78, hy=J.neck[1]+(J.head[1]-J.neck[1])*.78, r=o.headR||lw*2.1;
-  x.fillStyle=col; x.beginPath(); x.arc(hx,hy,r,0,7); x.fill(); pass(near,false); x.restore() }
+  const hx=J.neck[0]+(J.head[0]-J.neck[0])*.62, hy=J.neck[1]+(J.head[1]-J.neck[1])*.62, r=o.headR||lw*2.1;
+  line(J.neck,[hx,hy]); x.fillStyle=col; x.beginPath(); x.arc(hx,hy,r,0,7); x.fill(); pass(near,false); x.restore() }
 //   mocapSeq(segs, t, o)  splice several captured clips into one performance: segs = [{clip, from, at, mirror}] (from = clip
 //                         time in the clip's own seconds, at = scene time it starts). Each new segment is root-aligned to where
 //                         the previous one is at that moment and cross-faded over o.blend s (default .17 = 5 frames), so a
 //                         jab can flow into a recorded fall. o = {x0, floor, ppm, blend}. Clips may carry t0 (trim start).
 //                         seg.push = [px, s] adds an eased drift after the segment starts (a knock-back travels away from
 //                         the hitter even when the captured fall slides its feet the other way). seg.rate retimes the segment.
+//                         o.ground: every frame the lowest joint is put on the floor (no floating feet or hovering hips after
+//                         a splice; do not use it for jumps).
+//   foldLayer(J, t0, t, o) a body-shot fold that stays: the upper body bends toward the hitter (o.dir), snaps in fast, settles to
+//                         o.hold rad and recovers over o.tau s; the head drops further (overlap). o = {dir, amp, hold, tau}.
 function mocapRaw(clip,ct,mirror,ppm,floor){ const fr=Math.max(0,Math.min(clip.frames.length-1.001,(ct-(clip.t0||0))*clip.fps)), i=Math.floor(fr), k=fr-i;
   const A=clip.frames[i], B=clip.frames[i+1]||A, s=mirror?-1:1, J={};
   clip.names.forEach((n,q)=>{ J[n]=[s*(A[q*3]+(B[q*3]-A[q*3])*k)*ppm, floor-(A[q*3+1]+(B[q*3+1]-A[q*3+1])*k)*ppm, s*(A[q*3+2]+(B[q*3+2]-A[q*3+2])*k)] }); return J }
@@ -67,6 +71,12 @@ function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push)
   for(let i=1;i<segs.length;i++){ const p=raw(segs[i-1],segs[i].at).hip[0]+off[i-1]; off.push(p-raw(segs[i],segs[i].at).hip[0]) }
   let i=0; while(i<segs.length-1&&t>=segs[i+1].at) i++;
   const sh=(J,d)=>{ const o2={}; for(const n in J) o2[n]=[J[n][0]+d,J[n][1],J[n][2]]; return o2 };
-  const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return cur;
+  const gr=J=>{ if(!o.ground) return J; let lo=-1e9; for(const n in J) lo=Math.max(lo,J[n][1]); const dy=o.floor-lo; if(Math.abs(dy)<.5) return J; const g={}; for(const n in J) g[n]=[J[n][0],J[n][1]+dy,J[n][2]]; return g };
+  const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return gr(cur);
   const prev=sh(raw(segs[i-1],t),off[i-1]), k=(t-segs[i].at)/bl, e=k*k*(3-2*k), out={};
-  for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return out }
+  for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return gr(out) }
+function foldLayer(J,t0,t,o){ const u=t-t0; if(u<0) return J; const amp=o.amp||.6, hold=o.hold??.35, tau=o.tau||1.2;
+  const th=(hold*Math.exp(-u/tau)+(amp-hold)*Math.exp(-u*6))*(1-Math.exp(-u*30)); const [px,py]=J.hip, d=o.dir||1;
+  const R=(p,c,a)=>{ const dx=p[0]-c[0], dy=p[1]-c[1], cs=Math.cos(a), sn=Math.sin(a); return [c[0]+dx*cs-dy*sn, c[1]+dx*sn+dy*cs, p[2]] };
+  const out={...J}, a=th*d; for(const n of ['chest','neck','head','shR','elR','haR','shL','elL','haL']) out[n]=R(J[n],[px,py],a);
+  out.head=R(out.head,out.neck,a*.5); return out }

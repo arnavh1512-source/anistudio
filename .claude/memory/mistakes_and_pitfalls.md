@@ -335,3 +335,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: About ten joint angles per pose typed by hand, eased between keys: no weight shift over the planted foot, feet sliding, every limb starting and stopping on the same frame, no follow-through.
 - Correction / recipe: Use recorded human motion as the base: CMU mocap -> mocap_to_json.py -> mocapAt/drawMocap in techniques.js; retime with warp (slopes 0.8-1.25) and add hitLayer for contact. Hand posing only for gags mocap cannot supply.
 - Verification: Mocap take studio-output/learn/timing-spacing-01/mocap3.mp4 rendered; before_after.mp4 sent to the owner; owner verdict pending.
+
+### learn/timing-spacing-01 — Spliced mocap still read as fake when the splice ignored contact, ground and meaning: fist 200 px short of the body, feet floating 35-55 px, a rug-pull fall that read as a slip, pops at short blends.
+
+- Recorded (UTC): 2026-11-29T04:51:21+00:00
+- Evidence: Critic on studio-output/learn/timing-spacing-01/mocap6.mp4 (review/mocap6-critique.json): all 6 natural-motion items failed; fist 200 px short at 1.500 s, hips hovering 100-160 px at 1.97-2.03 s, 4.4% frame-change pop at the 1.51 s splice.
+- Cause / rationale: Clips chosen by availability, not meaning; contact positions guessed; no ground constraint after root-aligned splices; 0.1 s blend between unrelated poses.
+- Correction / recipe: Pick clips whose action means the story beat (77_09 duck, 143_39 walk backwards after a body shot); solve the hitter-victim spacing at the hit frame in code (fist x = belly x); mocapSeq ground:true; blends 0.2 s; hold the follow-through 3 frames with a rate .3 segment; foldLayer for a winded fold.
+- Verification: mocap8.mp4: fist overlaps the belly on the hit frame (review/mocap8_hit.jpg), sync 2/2 within 50 ms; owner review pending.
