@@ -772,12 +772,14 @@
    "prereqs": [
     "three-act"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "heros-journey-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "call, refusal or doubt, threshold, ordeal, return each present",
     "the return brings something back",
@@ -792,12 +794,14 @@
     "want-need",
     "curiosity-mystery"
    ],
-   "mastery": 0,
+   "mastery": 1,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "explainer-story-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-11-30",
    "criteria": [
     "opens on the viewer's problem",
     "one mechanism explained through a concrete scene",
@@ -811,12 +815,14 @@
    "prereqs": [
     "running-gag-callback"
    ],
-   "mastery": 0,
+   "mastery": 3,
    "refs": [
     "references/story-craft.md"
    ],
-   "evidence": [],
-   "next_review": "2026-11-28",
+   "evidence": [
+    "series-format-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
    "criteria": [
     "the same beat grammar works for three different premises",
     "what changes per episode is named",

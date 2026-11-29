@@ -265,6 +265,9 @@ motion 1.43% (v1) -> 4.43% with a motivated camera (competitor 6.53%).
 
 | Date | Benchmark | Still steps (ref) | What improved | Biggest gap now |
 |---|---|---|---|---|
+| 2026-11-29 | learn: explainer-story (escalated, 3 tries, level 1) | - | opens on the viewer's problem; the viewer leaves knowing what to do | one mechanism explained through a concrete scene |
+| 2026-11-29 | learn: series-format (passed, 3 tries, level 3) | - | the same beat grammar works for three different premises; what changes per episode is named; the format is recognisable within 2 seconds | - |
+| 2026-11-29 | learn: heros-journey (passed, 3 tries, level 3) | - | call, refusal or doubt, threshold, ordeal, return each present; the return brings something back; fits the target length without rushing a beat | - |
 | 2026-11-29 | learn: horror-tension (passed, 2 tries, level 3) | - | a normal space becomes wrong in small steps; the scare is set up by silence or stillness; comedy release follows the peak (for our tone) | - |
 | 2026-11-29 | learn: curiosity-mystery (passed, 3 tries, level 3) | - | an open question is planted early; clues are fair and visible; the answer is surprising yet inevitable | - |
 | 2026-11-29 | learn: endings-button-loop (passed, 2 tries, level 3) | - | the last beat is the strongest or a quiet button after it; a loop ending flows into the first frame; nothing happens after the payoff | - |

@@ -381,3 +381,19 @@ _No tested recipes recorded yet._
 - Cause / rationale: Draft 1's wrong steps were partly sound-only (a hum stopping) and the reveal did not explain them (a pan swinging by itself, frost on the outside of the door).
 - Correction / recipe: Make each step visible and traceable to the answer (the fridge window light blinks off, the handle twitches, a frost handprint forms on the inside of the window); hold stillness before the scare but keep tiny motion (trembling fingers, creeping frost); plant the release object early (the drummer's sticks by the door become his white flag).
 - Verification: Critic passed all three checks on draft 2 (independent).
+
+### learn/heros-journey-01 — Hero's journey in a Reel: few obstacles, each with a visible solve, and the reward physically carried home
+
+- Recorded (UTC): 2026-11-29T03:41:53+00:00
+- Evidence: independent critic verdicts1-3.json in studio-output/learn/heros-journey-01
+- Cause / rationale: Draft 1 crammed four actions into the threshold, left the bouncer unsolved and the drumstick appeared at home without anyone giving it; draft 2 solved the smoke by 'following the bass' (sound only).
+- Correction / recipe: Give each stage room (threshold ~4 s); keep two ordeal obstacles, each with a solve you can see (catch the tipping pot; win the bouncer with the stew's steam); hand the reward over on screen (the drummer tucks a signed stick into his apron) and take it out at home.
+- Verification: Critic passed all three checks on draft 3 (independent).
+
+### learn/series-format-01 — Series format: a fixed wide shot with the cause in frame and a beat at 1.0 s, plus a fixed close-up for the key beats
+
+- Recorded (UTC): 2026-11-29T03:41:53+00:00
+- Evidence: independent critic verdicts1-3.json in studio-output/learn/series-format-01
+- Cause / rationale: Draft 1's only signature was a text counter and the cause (the venue wall) was off screen; draft 2's held wide made small objects unreadable in vertical.
+- Correction / recipe: Rails: the same wide shot with the cause in frame (the speaker through the hatch), the first beat at 1.0 s with the counter ticking on it, the same close-up framing for the decisive beats, and back to the wide for the loop; name what changes per episode (task, object, surprise) and nothing else.
+- Verification: Critic passed all three checks on draft 3 (independent).

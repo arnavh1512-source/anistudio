@@ -319,3 +319,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: I kept adding hand detail (blob -> palm and fingers -> finger strokes) when the owner wanted the plain stick look; and our seated pose used negative forearm angles (af2 -.75), which bends the elbow backwards.
 - Correction / recipe: useFullHands() now draws no hand at all (the arm ends in its round cap) and wraps fig with stickRules(): for a hanging or forward arm (|upper| <= 1.3 rad) the forearm angle is made positive (elbow folds forward); knees always fold back. Raised arms may fold either way (frontal hands-up). Pose seated hands with af1 ~.35, af2 ~1.0. A prop is held by putting the arm end at its handle.
 - Verification: Rendered dialogue-grammar-04 frames at 1.5, 5.5, 14.3, 16.9 s: plain stick arms, forward-folding elbows, symmetric hands-up. Unit test StickRules passes. Awaiting owner review.
+
+### learn/explainer-story-01 — An explainer's picture must show the true mechanism, not just carry a true caption
+
+- Recorded (UTC): 2026-11-29T03:41:53+00:00
+- Evidence: independent critic verdicts1-3.json in studio-output/learn/explainer-story-01; FACTS.md E11
+- Cause / rationale: The caption 'antihistamines can ease it' was sourced (E11, added after the critic caught it missing), but the animation showed the histamine dots fading away, which teaches that the drug removes histamine; it blocks its effect instead. Draft 2 also packed a split screen into 4 s.
+- Correction / recipe: Check the picture against the source as strictly as the words: every visual action is a claim. Show what the source supports (less swelling, less itch) or source the mechanism (antihistamines block histamine receptors) and draw that (histamine dots bounce off blocked receptors on the nerve and vessel). Add any claim to FACTS.md before drafting.
+- Verification: Escalated after 3 attempts; problem/what-to-do passed with E11 verified word for word; mechanism visual still wrong. The receptor-block visual needs its own source before use.
