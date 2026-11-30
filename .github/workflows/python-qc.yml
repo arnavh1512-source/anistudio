@@ -29,6 +29,23 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install -r requirements-dev.txt
+          python -m pip install opencv-python-headless==4.13.0.92
+
+      - name: Test Entertainment Studio and the learning engine
+        run: |
+          python -m unittest discover -s .claude/skills/entertainment-studio/tests -v
+          python .claude/skills/entertainment-studio/tests/test_cutout.py
+          python -m unittest discover -s .claude/skills/animation-learning-engine/tests -v
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Render, review and export an Entertainment Studio take
+        run: |
+          npm ci --prefix .claude/skills/motion --no-audit --no-fund
+          (cd .claude/skills/motion && npx playwright install --with-deps chromium)
+          python .claude/skills/entertainment-studio/tests/smoke_episode.py
 
       - name: Run QC behavioral tests
         run: |
@@ -37,7 +54,6 @@ jobs:
       - name: Run studio preflight, evaluation, and audio download regression tests
         run: |
           python -m unittest discover -s .claude/skills/think-stick-engine/tests -p "test_engine.py" -v
-          python -m unittest discover -s .claude/skills/entertainment-studio/tests -p "test_ep_check.py" -v
           python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_narrator_cache_key.py" -v
           python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_creative_router.py" -v
           python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_lint_scenes.py" -v

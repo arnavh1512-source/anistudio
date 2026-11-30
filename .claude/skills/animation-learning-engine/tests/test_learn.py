@@ -1,5 +1,7 @@
-import datetime as dt, sys, unittest
+import datetime as dt, json, sys, tempfile, unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import learn
@@ -67,6 +69,24 @@ class Measure(unittest.TestCase):
         self.assertEqual(learn.new_level(1, "passed", []), 3)
         self.assertEqual(learn.new_level(1, "escalated", [{"timing_ok": True}]), 2)
         self.assertEqual(learn.new_level(4, "escalated", []), 4)
+
+    def test_rejected_lesson_does_not_close_drill_or_advance_mastery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            drill_path = folder / "drill.json"
+            drill = {"status": "passed", "skill": "a", "attempts": [{"verdicts": {"x": {"pass": True}}}]}
+            drill_path.write_text(json.dumps(drill), encoding="utf-8")
+            lesson = folder / "lesson.json"
+            lesson.write_text("{}", encoding="utf-8")
+            playbook = folder / "playbook.md"
+            playbook.write_text("|---|---|---|---|---|\n", encoding="utf-8")
+            curriculum = {"skills": [{"id": "a", "mastery": 1, "evidence": []}], "review_days": [0, 1, 2, 3, 4]}
+            with patch.object(learn, "PLAYBOOK", playbook), patch.object(learn, "load", return_value=curriculum), patch.object(learn, "save") as save:
+                with self.assertRaisesRegex(SystemExit, "mastery are unchanged"):
+                    learn.cmd_close(SimpleNamespace(drill=folder, lesson=lesson))
+                save.assert_not_called()
+                self.assertEqual(json.loads(drill_path.read_text(encoding="utf-8")), drill)
+                self.assertEqual(playbook.read_text(encoding="utf-8"), "|---|---|---|---|---|\n")
 
 
 if __name__ == "__main__":

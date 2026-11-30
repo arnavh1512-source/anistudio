@@ -26,7 +26,6 @@ CURRICULUM = SKILL / "curriculum.json"
 DRILLS = REPO / "studio-output" / "learn"
 ES = REPO / ".claude" / "skills" / "entertainment-studio"
 PLAYBOOK = ES / "references" / "animation-craft-playbook.md"
-CV_PY = os.environ.get("LEARN_CV_PYTHON", str(Path.home() / ".cache/venv-rea/bin/python"))
 MAX_ATTEMPTS = 3
 # measured number -> allowed relative gap to the reference (None: report only)
 TOLERANCE = {"local_motion_rel_pct": .25, "local_motion_mean_pct": None, "repeated_frames_pct": None, "camera_moves": .2, "cuts": None, "holds_over_3": None}
@@ -37,11 +36,13 @@ def today():
 
 
 def load(path=CURRICULUM):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def save(data, path=CURRICULUM):
-    tmp = Path(str(path) + ".tmp"); tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n"); os.replace(tmp, path)
+    tmp = Path(str(path) + ".tmp")
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def skill(data, sid):
@@ -163,7 +164,8 @@ def ref_motion(video, out, t0=None, t1=None):
     if t0 is not None:
         src = out / "window.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-to", str(t1), "-i", str(video), "-an", "-c:v", "libx264", "-crf", "18", str(src)], check=True)
-    subprocess.run([CV_PY, str(ES / "scripts" / "ref_motion.py"), str(src), str(out)], check=True, stdout=subprocess.DEVNULL)
+    python = os.environ.get("LEARN_CV_PYTHON") or sys.executable
+    subprocess.run([python, str(ES / "scripts" / "ref_motion.py"), str(src), str(out)], check=True, stdout=subprocess.DEVNULL)
     return json.loads((out / "motion.json").read_text())
 
 
@@ -247,13 +249,19 @@ def cmd_close(a):
     s["mastery"] = level
     s["next_review"] = (today() + dt.timedelta(days=data["review_days"][min(level, 4)])).isoformat()
     s["evidence"].append(f"{d.name}: {drill['status']} after {len(drill['attempts'])} tries")
-    save(data)
-    text = PLAYBOOK.read_text(); h = "|---|---|---|---|---|\n"
-    if h in text:
-        PLAYBOOK.write_text(text.replace(h, h + scoreboard_row(drill, s, level), 1))
-    drill["closed"] = today().isoformat(); drill_file(d).write_text(json.dumps(drill, indent=1))  # before the lesson, so a bad lesson file can't leave the drill open
+    text = PLAYBOOK.read_text(encoding="utf-8")
+    h = "|---|---|---|---|---|\n"
     if a.lesson:
-        subprocess.run([sys.executable, str(REPO / ".claude/skills/podcast-scout-skill/scripts/record_lesson.py"), a.lesson], check=True)
+        recorder = REPO / ".claude/skills/podcast-scout-skill/scripts/record_lesson.py"
+        result = subprocess.run([sys.executable, str(recorder), str(Path(a.lesson).resolve()),
+                                 "--root", str(REPO / ".claude/memory")])
+        if result.returncode:
+            raise SystemExit("Lesson could not be recorded. The drill and mastery are unchanged.")
+    save(data)
+    if h in text:
+        PLAYBOOK.write_text(text.replace(h, h + scoreboard_row(drill, s, level), 1), encoding="utf-8")
+    drill["closed"] = today().isoformat()
+    drill_file(d).write_text(json.dumps(drill, indent=1), encoding="utf-8")
     print(f"{s['id']}: level {level}, review {s['next_review']}; scoreboard updated" + ("; lesson recorded" if a.lesson else "; no lesson given"))
 
 

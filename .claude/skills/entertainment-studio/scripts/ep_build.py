@@ -35,7 +35,7 @@ def sha(p):
 
 
 def load(ws):
-    return json.loads((Path(ws) / "workspace.json").read_text())
+    return json.loads((Path(ws) / "workspace.json").read_text(encoding="utf-8"))
 
 
 def save(ws, m):
@@ -67,24 +67,24 @@ def resolve(m, variant):
 
 
 def uses_shots_js(ws, shot):
-    src = (Path(ws) / "scenes/_common.js").read_text() + (Path(ws) / f"scenes/{shot['scene']}.js").read_text()
+    src = (Path(ws) / "scenes/_common.js").read_text(encoding="utf-8") + (Path(ws) / f"scenes/{shot['scene']}.js").read_text(encoding="utf-8")
     return any(f in src for f in ("frameShot(", "jointsOf(", "ovShoulder(", "useFullHands("))
 
 
 def engine_names(path):
     """Top-level functions and constants an engine file defines (so new helpers count without editing a list)."""
-    return set(re.findall(r"^(?:function|const)\s+([A-Za-z_]\w*)", path.read_text(), flags=re.M))
+    return set(re.findall(r"^(?:function|const)\s+([A-Za-z_]\w*)", path.read_text(encoding="utf-8"), flags=re.M))
 
 
 def uses_file(ws, shot, path):
-    src = (Path(ws) / "scenes/_common.js").read_text() + (Path(ws) / f"scenes/{shot['scene']}.js").read_text()
+    src = (Path(ws) / "scenes/_common.js").read_text(encoding="utf-8") + (Path(ws) / f"scenes/{shot['scene']}.js").read_text(encoding="utf-8")
     return any(re.search(rf"\b{re.escape(n)}\b", src) for n in engine_names(path))
 
 
 def uses_techniques(ws, shot):
     # every function techniques.js defines counts (the old fixed list missed mocapSeq, drawStickRef, speedSmear ...),
     # and frameShot reports through shotReport
-    return uses_file(ws, shot, TECH_JS) or "frameShot(" in (Path(ws) / f"scenes/{shot['scene']}.js").read_text()
+    return uses_file(ws, shot, TECH_JS) or "frameShot(" in (Path(ws) / f"scenes/{shot['scene']}.js").read_text(encoding="utf-8")
 
 
 def sprite_files(ws):
@@ -128,7 +128,7 @@ def render_key(ws, m, shot):
     for sp in sprite_files(ws):  # imported Aseprite sprites and palettes are loaded on every page
         h.update(sp.name.encode()); h.update(sp.read_bytes())
     for im in image_files(ws):  # real-image cutouts (cutout.py) a scene draws with dsCut
-        if im.name in (Path(ws) / f"scenes/{shot['scene']}.js").read_text():
+        if im.name in (Path(ws) / f"scenes/{shot['scene']}.js").read_text(encoding="utf-8"):
             h.update(im.name.encode()); h.update(im.read_bytes())
     extra = {k: shot[k] for k in OVERLAY_KEYS if k in shot}
     if extra:  # only shots that use time remaps or overlays depend on overlay.js, so older episodes keep their cached clips
@@ -155,10 +155,10 @@ def shot_page(ws, m, shot, key):
     shutil.copy(PIXEL_JS, film / "pixel.js")
     shutil.copy(DOSSIER_JS, film / "dossier.js")
     shutil.copy(GLOW_JS, film / "glow.js")
-    assets = {u["asset"]: json.loads(asset_file(ws, m, u["asset"], u["v"]).read_text()) for u in shot.get("uses", [])}
+    assets = {u["asset"]: json.loads(asset_file(ws, m, u["asset"], u["v"]).read_text(encoding="utf-8")) for u in shot.get("uses", [])}
     tag = (f"{m['series'].upper()} · {m['episode']} · {shot['id']} · ANIMATIC" + (" · TEMP AUDIO" if any(c.get("temporary") for c in m["audio_cues"]) else "")) if m.get("overlay_tag", True) else ""
     (film / f"shot_{key}.js").write_text(f"window.SHOT={json.dumps({**shot, 'tag': tag})};window.ASSETS={json.dumps(assets)};")
-    html = (ENGINE / "stick.html").read_text()
+    html = (ENGINE / "stick.html").read_text(encoding="utf-8")
     head = '<script src="timing.js"></script><script src="turns.js"></script><script src="shots.js"></script>'
     t01 = "const T0=+(Q.get('from')||0), T1=+(Q.get('to')||window.DUR);"
     assert head in html and t01 in html and "const SEGS=window.SEG" in html, "engine stick.html changed: update shot_page()"
@@ -174,8 +174,12 @@ def shot_page(ws, m, shot, key):
         assert dims in html and canvas in html, "engine stick.html changed: update shot_page()"
         html = html.replace(dims, "const W=1080,H=1080").replace(canvas, 'width="1080" height="1080"')
     html = html.replace(head, f'<script src="shot_{key}.js"></script>').replace(t01, "const T0=0, T1=window.SHOT.dur;").replace(logo, "")
+    scripts = ["faces.js", "overlay.js", "techniques.js", "pixel.js", "dossier.js", "glow.js", "shots.js"]
+    scripts.extend(f"../scenes/sprites/{sprite.name}" for sprite in sprite_files(ws))
+    scripts.extend(("../scenes/_common.js", f"../scenes/{shot['scene']}.js"))
+    tags = "".join(f'<script src="{src}"></script>' for src in scripts)
     html = re.sub(r'<script src="scenes\.js"></script>.*?<script src="env\.js"></script>',
-                  f'<script src="faces.js"></script><script src="overlay.js"></script><script src="techniques.js"></script><script src="pixel.js"></script><script src="dossier.js"></script><script src="glow.js"></script><script src="shots.js"></script>{"".join(f'<script src="../scenes/sprites/{sp.name}"></script>' for sp in sprite_files(ws))}<script src="../scenes/_common.js"></script><script src="../scenes/{shot["scene"]}.js"></script>', html, flags=re.S)
+                  lambda _: tags, html, flags=re.S)
     i = html.index("const SEGS=window.SEG")
     html = html[:i] + """window.seek=async(tt)=>{ const SH=window.SHOT, d=SH.dur, tm=SH.time; if(window.PIX_WAIT) await Promise.all(window.PIX_WAIT);
   // ON TWOS: hold each drawing for two frames (the overlays still move on ones)
@@ -193,7 +197,7 @@ document.fonts.ready.then(()=>seek(0));
 </script></body></html>
 """
     page = film / f"shot_{key}.html"
-    page.write_text(html)
+    page.write_text(html, encoding="utf-8")
     return page
 
 
@@ -337,12 +341,13 @@ def build(ws):
                         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", str(fixed)], check=True)
         fixed.replace(take)
         qc = ws / f"takes/{var['id']}-qc.json"
+        qc.unlink(missing_ok=True)
         subprocess.run([py, str(SCRIPTS / "qc_video.py"), str(take), "--min-duration", "5", "--format", "vertical" if vertical(m) else "square" if square(m) else "horizontal", "--json", str(qc), "--sheet", str(ws / f"takes/{var['id']}-sheet.jpg")],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for r in rows:
             r["start"] = round(starts[r["id"]], 3)
         m["takes"].append({"id": f"T-{var['id']}", "variant": var["id"], "file": str(take.relative_to(ws)), "sha256": sha(take),
-                           "duration": round(duration(take), 3), "qc": json.loads(qc.read_text())["status"] if qc.exists() else "NOT RUN", "shots": rows})
+                           "duration": round(duration(take), 3), "qc": json.loads(qc.read_text(encoding="utf-8"))["status"] if qc.exists() else "NOT RUN", "shots": rows})
     save(ws, m)
     print("\n".join(log))
     for t in m["takes"]:

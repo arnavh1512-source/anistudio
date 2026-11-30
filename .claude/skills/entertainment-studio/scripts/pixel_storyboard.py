@@ -19,7 +19,7 @@ slot to fill). Build with ep_build.py; then replace each starter with the real v
 import argparse, hashlib, json, re, sys
 from pathlib import Path
 
-ASSET = {"id": "PX-KIT", "kind": "style", "name": "pixel kit settings", "versions": [{"v": 1, "file": "assets/PX-KIT.v1.json", "note": "pixel engine kit and palette"}]}
+ASSET = {"id": "PX-STYLE-KIT", "kind": "style", "name": "pixel kit settings", "versions": [{"v": 1, "file": "assets/PX-STYLE-KIT.v1.json", "note": "pixel engine kit and palette"}]}
 
 
 def split_script(text, mode="sentence"):
@@ -80,18 +80,18 @@ S.story=(u,ts,d,args)=>{ const P=ST; P.begin(FLK.bg);
 
 def write_workspace(ws, shots, kit="plain", fmt="vertical", title="Pixel storyboard", script_text=""):
     ws = Path(ws); (ws / "scenes").mkdir(parents=True, exist_ok=True); (ws / "assets").mkdir(exist_ok=True); (ws / "script").mkdir(exist_ok=True)
-    kitfile = ws / "assets/PX-KIT.v1.json"; kitfile.write_text(json.dumps({"kit": kit, "palette": "PIXPAL.flesh", "engine": "engine/pixel.js"}, indent=1))
-    scr = ws / "script/script.r1.md"; scr.write_text(script_text or "\n".join(s["text"] for s in shots))
+    kitfile = ws / ASSET["versions"][0]["file"]; kitfile.write_text(json.dumps({"kit": kit, "palette": "PIXPAL.flesh", "engine": "engine/pixel.js"}, indent=1))
+    scr = ws / "script/script.r1.md"; scr.write_text(script_text or "\n".join(s["text"] for s in shots), encoding="utf-8")
     sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     asset = json.loads(json.dumps(ASSET)); asset["versions"][0]["sha256"] = sha(kitfile)
     scale = 4 if fmt == "vertical" else 6 if fmt == "wide" else 4
     (ws / "scenes/_common.js").write_text("// shared helpers for this pixel storyboard (pixel_storyboard.py)\n")
-    (ws / "scenes/story.js").write_text(SCENE.replace("__SCALE__", str(scale)).replace("__KIT__", json.dumps(kit)))
+    (ws / "scenes/story.js").write_text(SCENE.replace("__SCALE__", str(scale)).replace("__KIT__", json.dumps(kit)), encoding="utf-8")
     n = len(shots)
     m = {"profile": "entertainment-ip", "series": "Pixel storyboard", "series_slug": "pxsb", "episode": "SB", "title": title, "overlay_tag": False, "loop": False,
          "script": {"path": "script/script.r1.md", "revision": "r1", "sha256": sha(scr)}, "assets": [asset],
          "shots": [{"id": s["id"], "scene": "story", "dur": s["dur"], "framing": "starter (replace with the beat's visual)", "lines": [s["id"]],
-                    "args": {"line": s["text"], "n": i + 1, "of": n}, "uses": [{"asset": "PX-KIT", "v": 1}]} for i, s in enumerate(shots)],
+                    "args": {"line": s["text"], "n": i + 1, "of": n}, "uses": [{"asset": asset["id"], "v": 1}]} for i, s in enumerate(shots)],
          "audio_cues": [], "variants": [{"id": "take", "overrides": {}}], "takes": []}
     if fmt == "vertical": m["format"] = "vertical"
     elif fmt == "square": m["format"] = "square"
@@ -99,7 +99,7 @@ def write_workspace(ws, shots, kit="plain", fmt="vertical", title="Pixel storybo
     md = [f"# {title}: pixel storyboard", "", f"{n} shots, {sum(s['dur'] for s in shots):.1f} s. Kit: {kit}. Fill in VISUAL for each shot, then replace its starter scene.", ""]
     for i, s in enumerate(shots):
         md += [f"## {s['id']} · {s['start']:.2f}-{s['start'] + s['dur']:.2f} s ({s['dur']:.2f} s)", "", f"LINE: {s['text']}", "", "VISUAL: (what the viewer sees: actors, action, label, camera)", ""]
-    (ws / "storyboard.md").write_text("\n".join(md))
+    (ws / "storyboard.md").write_text("\n".join(md), encoding="utf-8")
     return m
 
 
@@ -109,8 +109,8 @@ def main(argv=None):
     ap.add_argument("--timings"); ap.add_argument("--kit", default="plain", choices=["body", "night", "plain"]); ap.add_argument("--format", default="vertical", choices=["vertical", "wide", "square"])
     ap.add_argument("--wpm", type=float, default=179.0); ap.add_argument("--title", default="Pixel storyboard")
     a = ap.parse_args(argv)
-    text = Path(a.script).read_text()
-    shots = plan(text, a.split, json.loads(Path(a.timings).read_text()) if a.timings else None, a.wpm)
+    text = Path(a.script).read_text(encoding="utf-8")
+    shots = plan(text, a.split, json.loads(Path(a.timings).read_text(encoding="utf-8")) if a.timings else None, a.wpm)
     write_workspace(a.ws, shots, a.kit, a.format, a.title, text)
     print(f"{len(shots)} shots, {sum(s['dur'] for s in shots):.1f} s -> {a.ws} (storyboard.md lists each shot's line)")
     return 0

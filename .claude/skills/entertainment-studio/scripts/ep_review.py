@@ -6,7 +6,7 @@
 Writes review/auto-review.json and review/safezones.jpg. These are measurements, not a creative verdict: a person still
 has to watch and listen.
 """
-import argparse, json, subprocess, sys, tempfile, wave
+import argparse, json, os, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 import numpy as np
@@ -18,12 +18,14 @@ SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", 
 def onsets(samples, sr, rise_db=9.0, floor_db=-40.0, gap=0.08):
     """Times (s) where the 10 ms RMS jumps rise_db above the quietest of the previous 50 ms."""
     hop = max(1, int(0.01 * sr))
-    rms = np.array([np.sqrt(np.mean(samples[i:i + hop] ** 2)) + 1e-6 for i in range(0, len(samples) - hop, hop)])
-    db = 20 * np.log10(rms)
+    rms = np.array([np.sqrt(np.mean(samples[i:i + hop] ** 2)) + 1e-6 for i in range(0, len(samples) - hop + 1, hop)])
+    # Treat the time before the take as quiet so an opening cue can register.
+    db = np.pad(20 * np.log10(rms), (5, 0), constant_values=-120)
     out = []
     for i in range(5, len(db)):
-        if db[i] - db[i - 5:i].min() > rise_db and db[i] > floor_db and (not out or i * 0.01 - out[-1] > gap):
-            out.append(round(i * 0.01, 2))
+        t = (i - 5) * hop / sr
+        if db[i] - db[i - 5:i].min() > rise_db and db[i] > floor_db and (not out or t - out[-1] > gap):
+            out.append(round(t, 2))
     return out
 
 
@@ -45,11 +47,12 @@ def seam(first, last, thresh=12):
 
 def low_share(path, cutoff=150.0):
     """Percent of a sound's energy below cutoff Hz. Phone speakers reproduce little below ~150 Hz."""
-    w = wave.open(str(path)); ch = w.getnchannels()
-    b = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
+    with wave.open(str(path)) as w:
+        ch, sr = w.getnchannels(), w.getframerate()
+        b = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float)
     if ch > 1:
         b = b.reshape(-1, ch).mean(axis=1)
-    f = np.fft.rfftfreq(len(b), 1 / w.getframerate()); p = np.abs(np.fft.rfft(b)) ** 2
+    f = np.fft.rfftfreq(len(b), 1 / sr); p = np.abs(np.fft.rfft(b)) ** 2
     return round(float(100 * p[f < cutoff].sum() / max(p.sum(), 1e-12)), 1)
 
 
@@ -79,21 +82,22 @@ def loop_ok(seam_pct, p95):
 
 def frame_at(video, t, out):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0, t):.3f}", "-i", str(video), "-frames:v", "1", str(out)], check=True)
-    return Image.open(out).convert("RGB")
+    with Image.open(out) as image:
+        return image.convert("RGB")
 
 
 def review(ws, take_id=None):
     ws = Path(ws).resolve()
-    m = json.loads((ws / "workspace.json").read_text())
+    m = json.loads((ws / "workspace.json").read_text(encoding="utf-8"))
     take = next(t for t in m["takes"] if t["id"] == (take_id or m.get("selected", {}).get("take") or m["takes"][0]["id"]))
     video, dur = ws / take["file"], take["duration"]
     start = {r["id"]: r["start"] for r in take["shots"]}
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(td / "a.wav")], check=True)
-        w = wave.open(str(td / "a.wav"))
-        a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
-        found = onsets(a, w.getframerate())
+        with wave.open(str(td / "a.wav")) as w:
+            a = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32768
+            found = onsets(a, w.getframerate())
         sharp = [(c["id"], start[c["shot"]] + c["t"]) for c in m["audio_cues"] if c["kind"] in SHARP_KINDS]
         sync = match(sharp, found)
         first, last = frame_at(video, 0, td / "f.png"), frame_at(video, dur - 1 / 30 - 0.001, td / "l.png")
@@ -135,17 +139,15 @@ def review(ws, take_id=None):
     return report
 
 
-CV_PY = Path.home() / ".cache/venv-rea/bin/python"   # OpenCV lives in the rea-video venv
-
-
 def motion_summary(video, out, t0=None, t1=None):
     """ref_motion numbers for a video (or a window of it): motion inside the picture, camera moves, cuts."""
     out = Path(out); out.mkdir(parents=True, exist_ok=True); src = Path(video)
     if t0 is not None:
         src = out / "window.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-to", str(t1), "-i", str(video), "-an", "-c:v", "libx264", "-crf", "20", str(src)], check=True)
-    subprocess.run([str(CV_PY), str(Path(__file__).resolve().parent / "ref_motion.py"), str(src), str(out)], check=True, stdout=subprocess.DEVNULL)
-    m = json.loads((out / "motion.json").read_text())
+    python = os.environ.get("LEARN_CV_PYTHON") or sys.executable
+    subprocess.run([python, str(Path(__file__).resolve().parent / "ref_motion.py"), str(src), str(out)], check=True, stdout=subprocess.DEVNULL)
+    m = json.loads((out / "motion.json").read_text(encoding="utf-8"))
     if t0 is not None:
         src.unlink(missing_ok=True)
     return {"motion_pct": m["local_motion_mean_pct"], "camera_moves": len(m["camera_moves"]), "cuts": len(m["cuts"]), "repeated_pct": m["repeated_frames_pct"]}
@@ -164,6 +166,14 @@ def shot_scale(ws):
     return r.returncode == 0, lines
 
 
+def motion_line(g):
+    delta = g["gap"]["motion_pct"]
+    gap = "no relative gap: reference has zero measured motion" if delta is None else f"{delta:+.0%}"
+    advice = "  BELOW: frame closer, add motion inside the picture or motivate the camera" if delta is not None and not g["motion_ok"] else ""
+    return (f"motion vs reference: ours {g['ours']['motion_pct']}% vs {g['ref']['motion_pct']}% ({gap}){advice};"
+            f"  camera moves {g['ours']['camera_moves']} vs {g['ref']['camera_moves']}; cuts {g['ours']['cuts']} vs {g['ref']['cuts']}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspace"); ap.add_argument("--take")
@@ -176,10 +186,8 @@ if __name__ == "__main__":
         print("frame fill (shot_scale.mjs):"); [print("  " + l) for l in lines if "not checked" not in l]
         report["shot_scale_ok"] = ok; report["shot_scale"] = lines
     if a.ref:
-        video = ws / next(t for t in json.loads((ws / "workspace.json").read_text())["takes"] if t["id"] == report["take"])["file"]
+        video = ws / next(t for t in json.loads((ws / "workspace.json").read_text(encoding="utf-8"))["takes"] if t["id"] == report["take"])["file"]
         g = motion_gap(motion_summary(video, ws / "review/motion_take"), motion_summary(a.ref, ws / "review/motion_ref", *(a.window or (None, None))))
         report["motion_vs_ref"] = g
-        print(f"motion vs reference: ours {g['ours']['motion_pct']}% vs {g['ref']['motion_pct']}% ({g['gap']['motion_pct']:+.0%})"
-              f"{'' if g['motion_ok'] else '  BELOW: frame closer on the action, movers in every large area, a camera that travels to each event'};"
-              f"  camera moves {g['ours']['camera_moves']} vs {g['ref']['camera_moves']}; cuts {g['ours']['cuts']} vs {g['ref']['cuts']}")
+        print(motion_line(g))
     (ws / "review/auto-review.json").write_text(json.dumps(report, indent=1) + "\n")

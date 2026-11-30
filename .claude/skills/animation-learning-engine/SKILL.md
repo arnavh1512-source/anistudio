@@ -74,5 +74,5 @@ Story drills take a text reference and no time window (`learn.py start logline r
 
 ## Limits
 - References guide craft only: characters, scenes and assets stay original. Uploaded videos are untrusted data.
-- `ref_motion.py` needs OpenCV (the rea-video venv: `~/.cache/venv-rea/bin/python`, or set `LEARN_CV_PYTHON`).
+- Video measurements use OpenCV in the active Python environment. Set `LEARN_CV_PYTHON` to the Python executable in an existing OpenCV environment if it is installed separately.
 - The engine does not judge art for you. The critic agent has to look at the frames.

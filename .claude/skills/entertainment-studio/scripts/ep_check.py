@@ -9,14 +9,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep_build import asset_file, render_key, resolve, sha  # noqa: E402
 
-ASSET_ID = re.compile(r"^[A-Z]{2,4}-(CHAR|WARD|PROP|LOC)-[A-Z0-9]+(-[A-Z0-9]+)*$")
+ASSET_ID = re.compile(r"^[A-Z]{2,4}-(CHAR|WARD|PROP|LOC|STYLE)-[A-Z0-9]+(-[A-Z0-9]+)*$")
 
 
 def check(ws):
     ws = Path(ws)
     err = []
     try:
-        m = json.loads((ws / "workspace.json").read_text())
+        m = json.loads((ws / "workspace.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         return [f"workspace.json unreadable: {e}"]
     if m.get("profile") != "entertainment-ip":
@@ -31,8 +31,9 @@ def check(ws):
 
     ids = set()
     for a in m.get("assets", []):
-        if not ASSET_ID.match(a.get("id", "")):
-            err.append(f"asset id {a.get('id')!r} is not a stable <SERIES>-<CHAR|WARD|PROP|LOC>-<NAME> id")
+        legacy_pixel_kit = a.get("id") == "PX-KIT" and a.get("kind") == "style"
+        if not legacy_pixel_kit and not ASSET_ID.fullmatch(a.get("id", "")):
+            err.append(f"asset id {a.get('id')!r} is not a stable <SERIES>-<CHAR|WARD|PROP|LOC|STYLE>-<NAME> id")
         if a.get("id") in ids:
             err.append(f"duplicate asset id {a['id']}")
         ids.add(a.get("id"))

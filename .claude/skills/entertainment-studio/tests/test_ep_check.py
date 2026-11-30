@@ -144,15 +144,15 @@ class VerticalPages(unittest.TestCase):
             ws, m = workspace(td)
             shot = m["shots"][0]
             land = ep_build.render_key(ws, m, shot)
-            html = ep_build.shot_page(ws, m, shot, "k1").read_text()
+            html = ep_build.shot_page(ws, m, shot, "k1").read_text(encoding="utf-8")
             self.assertIn('width="1920" height="1080"', html)
             m.update(format="vertical", overlay_tag=False)
             self.assertNotEqual(ep_build.render_key(ws, m, shot), land)   # a vertical render never reuses a landscape clip
-            html = ep_build.shot_page(ws, m, shot, "k2").read_text()
+            html = ep_build.shot_page(ws, m, shot, "k2").read_text(encoding="utf-8")
             self.assertIn('width="1080" height="1920"', html)
             self.assertIn("const W=1080,H=1920", html)
             self.assertNotIn("logo.png", html)
-            self.assertIn('"tag": ""', (ws / "film/shot_k2.js").read_text())
+            self.assertIn('"tag": ""', (ws / "film/shot_k2.js").read_text(encoding="utf-8"))
 
 
 class ReviewMeasures(unittest.TestCase):
@@ -174,6 +174,21 @@ class ReviewMeasures(unittest.TestCase):
                 w = wave.open(f"{td}/{name}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(a.tobytes()); w.close()
             self.assertGreater(ep_review.low_share(f"{td}/sub.wav"), 95)
             self.assertLess(ep_review.low_share(f"{td}/mid.wav"), 5)
+
+    def test_opening_cue_is_detected_without_a_lead_in(self):
+        import numpy as np, ep_review
+        samples = np.zeros(16000)
+        samples[:160] = .5
+        self.assertEqual(ep_review.onsets(samples, 16000), [0.0])
+        self.assertEqual(ep_review.onsets(np.zeros(16000), 16000), [])
+
+    def test_zero_motion_reference_can_be_reported(self):
+        import ep_review
+        ours = dict(motion_pct=4, camera_moves=0, cuts=1)
+        ref = dict(motion_pct=0, camera_moves=0, cuts=0)
+        report = ep_review.motion_gap(ours, ref)
+        self.assertIsNone(report["gap"]["motion_pct"])
+        self.assertIn("reference has zero measured motion", ep_review.motion_line(report))
 
     def test_loop_seam(self):
         from PIL import Image
@@ -213,7 +228,7 @@ class ClipCache(unittest.TestCase):
 class StickRules(unittest.TestCase):
     def test_elbows_fold_forward_knees_back(self):
         import subprocess, pathlib
-        js = (pathlib.Path(__file__).resolve().parents[1] / "engine/shots.js").read_text()
+        js = (pathlib.Path(__file__).resolve().parents[1] / "engine/shots.js").read_text(encoding="utf-8")
         code = js + ";const r=stickRules({af1:.9,af2:-.7,ab1:-1.6,ab2:-1.3,lf2:.4,lb2:-.2});console.log(JSON.stringify(r))"
         out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout
         r = json.loads(out)
@@ -226,7 +241,7 @@ class StickRules(unittest.TestCase):
 class Techniques(unittest.TestCase):
     def test_dive_and_camera(self):
         import subprocess, pathlib
-        js = (pathlib.Path(__file__).resolve().parents[1] / "engine/techniques.js").read_text()
+        js = (pathlib.Path(__file__).resolve().parents[1] / "engine/techniques.js").read_text(encoding="utf-8")
         code = js + """;const z=t=>diveZoom(t,0,1,8,3), half=Math.log(Math.sqrt(8));
 let kh=0; for(let i=0;i<=1000;i++){ if(Math.log(z(i/1000))>=half){ kh=i/1000; break } }
 const c=camTrack([[0,0,0,1],[1,10,20,2]],.5);

@@ -10,8 +10,8 @@ REPO = HERE.parents[2]
 @unittest.skipIf(shutil.which("node") is None, "node not installed")
 class PixelEngine(unittest.TestCase):
     def node(self, body):
-        js = f"global.W=1080;global.H=1920;{PIXEL.read_text()}\n{body}"
-        return subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+        js = f"global.W=1080;global.H=1920;{PIXEL.read_text(encoding='utf-8')}\n{body}"
+        return subprocess.run(["node", "-"], input=js, capture_output=True, text=True, check=True).stdout
 
     def test_parses_and_font_is_5x7(self):
         out = json.loads(self.node("console.log(JSON.stringify(Object.entries(PFONT).map(([k,v])=>[k,v.length,Math.max(...v)])))"))

@@ -16,7 +16,7 @@ One folder per episode under `studio-output/<series>-<episode>/` (git-ignored, u
 ```
 workspace.json        the manifest: everything below is linked from here
 script/<ep>.r<N>.md   script revisions; the manifest pins one revision and its sha256
-assets/<ID>.v<N>.json reusable references (character, wardrobe, prop, location), one file per version
+assets/<ID>.v<N>.json reusable references (character, wardrobe, prop, location, style), one file per version
 scenes/_common.js     drawing helpers shared by every shot of the episode
 scenes/<scene>.js     one file per shot scene (so a change re-renders only that shot)
 film/                 generated per-shot pages (engine rig + one scene); do not edit
@@ -111,12 +111,26 @@ every shot (example: `studio-output/half-landing-a09-reel/script/a09-directing.m
 Get better with every video: read `references/animation-craft-playbook.md` before planning or reviewing, study every
 reference the owner shares at full size, recreate a short same-brief benchmark when it helps, compare with
 `scripts/ref_compare.py <ref.mp4> <ours.mp4> <out.jpg> <times...>` at full size and measure both with
-`~/.cache/venv-rea/bin/python scripts/ref_motion.py <video> <out_dir>` (camera moves and easing, holds, motion inside the picture), fix the biggest gap, and record every
+`python scripts/ref_motion.py <video> <out_dir>` in a Python environment with OpenCV (camera moves and easing, holds, motion inside the picture), fix the biggest gap, and record every
 verified mistake and recipe with `record_lesson.py`. Update the playbook's scoreboard and push.
 
 ## Checks (`ep_check.py`)
 
 Fails when the links break: missing or changed script, duplicate or malformed asset IDs, a shot using an asset version that does not exist or whose file changed, a cue pointing at a missing shot, temporary sound without a note, a take built from an outdated shot render, a selected take without a recorded reason, or an export that is not the selected take. Temporary sound must also show in the export filename.
+
+Use the [take review template](references/take-review.template.md) to hand off a
+render or explain the selected take. Record the exact take, frame or playback
+evidence, remaining gaps, and approval status in one place.
+
+`ep_review.py --ref` uses the current Python for OpenCV, or the executable
+specified by `LEARN_CV_PYTHON`. A reference with zero measured motion
+shows the absolute readings and leaves the relative comparison unavailable.
+
+For a local pipeline check, install FFmpeg, the Python test dependencies with
+OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
+the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episode.py`.
+It renders an existing pixel storyboard fixture into a temporary directory,
+checks the encoded take, reviews it, and exports the selected take.
 
 ## Rules
 
