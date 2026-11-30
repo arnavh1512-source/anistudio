@@ -41,6 +41,8 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     report = json.loads((evidence / "auto-review.json").read_text(encoding="utf-8"))
     assert report["take"] == take["id"] and report["sync_total"] == len(manifest["audio_cues"]), report
     assert report["take_sha256"] == take["sha256"], report
+    assert report["audio_provenance_status"] == "verified", report
+    assert len(take["audio_provenance"]["sources"]) == len(manifest["audio_cues"]), take
     assert [row["shot"] for row in report["shot_stillness"]] == [s["id"] for s in take["shots"]], report
     assert report["shot_scale_status"] == "not_applicable", report
     assert len(report["shot_scale"]) == len(take["shots"]), report
@@ -61,3 +63,13 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     export = load(ws)["export"]
     assert export["sha256"] == take["sha256"] and "TEMP-AUDIO" in export["file"], export
     assert not (problems := check(ws)), problems
+
+    result = load(ws)
+    result["audio_cues"][0]["gain"] = 0.7
+    save(ws, result)
+    previous = (evidence / "auto-review.json").read_bytes()
+    for script, args in [("ep_review.py", []), ("ep_build.py", ["--export"])]:
+        stale = subprocess.run([sys.executable, str(SCRIPTS / script), str(ws), *args],
+                               capture_output=True, text=True)
+        assert stale.returncode != 0 and "audio cues changed" in stale.stderr, stale
+    assert (evidence / "auto-review.json").read_bytes() == previous

@@ -141,6 +141,11 @@ in the final mix can confirm that event's timing, but playback is needed to
 check whether every layer is audible. Compare old sync counts only after
 rerunning review on the same take.
 
+New takes record a fingerprint of the cue sheet and the exact foley files
+used. If timing, levels, or a source file changes, rebuild before review or
+export. Notes alone do not invalidate the mix. Older takes can still be
+reviewed, but their reports mark the audio inputs as unverified.
+
 For a local pipeline check, install FFmpeg, the Python test dependencies with
 OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
 the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episode.py`.

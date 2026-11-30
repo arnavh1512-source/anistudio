@@ -113,6 +113,36 @@ class EpCheck(unittest.TestCase):
             self.assertTrue(any("reason" in e for e in errs))
             self.assertTrue(any("timestamps" in e for e in errs))
 
+    def test_audio_note_edits_preserve_the_take_but_mix_edits_mark_it_stale(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            cues = m["audio_cues"]
+            for take in m["takes"]:
+                take["audio_provenance"] = ep_build.audio_provenance(ep_build.audio_inputs(ws, cues))
+            cues[0]["note"] = "Updated review note"
+            save(ws, m)
+            self.assertEqual(check(ws), [])
+            cues[0]["gain"] = 0.7
+            save(ws, m)
+            self.assertEqual(sum("audio cues changed" in err for err in check(ws)), 2)
+            with self.assertRaisesRegex(SystemExit, "audio cues changed"):
+                ep_build.export(ws)
+
+    def test_replacing_a_foley_file_invalidates_the_take_even_with_same_filename(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            sound = ws / "sound"
+            sound.mkdir()
+            foley = sound / "thunk-local.wav"
+            foley.write_bytes(b"first source")
+            take = m["takes"][0]
+            take["audio_provenance"] = ep_build.audio_provenance(ep_build.audio_inputs(ws, m["audio_cues"]))
+            foley.write_bytes(b"second source")
+            save(ws, m)
+            self.assertTrue(any("foley source changed" in e for e in check(ws)))
+            foley.unlink()
+            self.assertTrue(any("foley source changed" in e for e in check(ws)))
+
 
 
 class CueFiles(unittest.TestCase):

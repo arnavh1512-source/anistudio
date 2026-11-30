@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from ep_build import FPS, cue_file, load, sha
+from ep_build import FPS, audio_inputs, load, require_current_audio, sha
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash"}
 
@@ -177,6 +177,11 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
     video, dur = ws / take["file"], take["duration"]
     if not video.is_file() or sha(video) != take["sha256"]:
         raise SystemExit(f"{take['id']}: media is missing or has changed. Rebuild the take before reviewing.")
+    try:
+        inputs = audio_inputs(ws, m["audio_cues"])
+        require_current_audio(take, inputs)
+    except (ValueError, OSError) as exc:
+        raise SystemExit(f"{take['id']}: {exc}") from exc
     out = ws / "review" / "takes" / take["id"]
     start = {r["id"]: r["start"] for r in take["shots"]}
     with tempfile.TemporaryDirectory() as td:
@@ -196,8 +201,7 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
             frames.append((r["id"], time, frame_at(video, time, td / "shot.png")))
         sheet = contact_sheet(frames)
     phone = {}
-    for c in m["audio_cues"]:
-        f = cue_file(ws, c)
+    for _, f in inputs:
         if f.name not in phone:
             phone[f.name] = low_share(f)
     phone_flags = sorted(k for k, v in phone.items() if v > 85)
@@ -210,12 +214,15 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
               "sync_events_ok": len({r["t"] for r in sync if r["ok"]}),
               "sync_events_total": len({r["t"] for r in sync}),
               "shot_stillness": shot_stillness(take["shots"], steps, step),
+              "audio_provenance_status": "verified" if take.get("audio_provenance") is not None else "legacy_unverified",
               "note": "Measured from the mix. A shared timestamp confirms timing of the combined event, not audibility of each cue."}
     status, lines = shot_scale(ws, take["id"])
     report["shot_scale_status"], report["shot_scale"] = status, lines
     if status in ("pass", "needs_work"):
         report["shot_scale_ok"] = status == "pass"
     print(f"frame fill: {status}")
+    if report["audio_provenance_status"] == "legacy_unverified":
+        print("audio inputs: this older take has no recorded cue or foley fingerprints")
     for line in lines:
         if "not checked" not in line:
             print(f"  {line}")

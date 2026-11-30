@@ -235,25 +235,56 @@ def cue_file(ws, cue):
     return files[cue.get("pick", 0) % len(files)]
 
 
+def audio_inputs(ws, cues):
+    try:
+        return [(cue, cue_file(ws, cue)) for cue in cues]
+    except SystemExit as exc:
+        raise ValueError(str(exc)) from exc
+
+
+def audio_provenance(inputs):
+    """Record mix inputs without depending on absolute workspace paths or editorial notes."""
+    hashes = {}
+    plan, sources = [], []
+    for cue, path in inputs:
+        plan.append({k: cue.get(k) for k in ("id", "shot", "t", "kind", "pick", "gain", "dur", "temporary")})
+        if path not in hashes:
+            hashes[path] = sha(path)
+        source = "shared" if path.parent == SFX else "sound"
+        sources.append({"cue": cue["id"], "source": f"{source}/{path.name}", "sha256": hashes[path]})
+    encoded = json.dumps(plan, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"cue_sheet_sha256": hashlib.sha256(encoded).hexdigest(), "sources": sources}
+
+
+def require_current_audio(take, inputs):
+    saved = take.get("audio_provenance")
+    if saved is None:
+        return
+    current = audio_provenance(inputs)
+    if saved.get("cue_sheet_sha256") != current["cue_sheet_sha256"]:
+        raise ValueError("audio cues changed since the build; rebuild the take")
+    if saved.get("sources") != current["sources"]:
+        raise ValueError("foley source changed since the build; rebuild the take")
+
+
 def cue_filter(i, cue, ms):
     """One cue's chain: optional cut to cue['dur'] (with a 30 ms fade, so a sound can stop on an action), delay, gain."""
     cut = f"atrim=0:{cue['dur']},afade=t=out:st={max(0, cue['dur'] - 0.03):.3f}:d=0.03," if cue.get("dur") else ""
     return f"[{i}]{cut}adelay={ms}|{ms},volume={cue.get('gain', 1.0)}[a{i}]"
 
 
-def build_audio(ws, m, shots, clips, out):
+def build_audio(inputs, shots, clips, out):
     """Cues at shot start + local time; a quiet room tone keeps holds from being dead air."""
     starts, t = {}, 0.0
     for s, c in zip(shots, clips):
         starts[s["id"]] = t
         t += duration(c)
     total, ins, flt = t, [], []
-    for i, c in enumerate(m["audio_cues"]):
-        f = cue_file(ws, c)
+    for i, (c, f) in enumerate(inputs):
         ins += ["-i", str(f)]
         ms = int(round((starts[c["shot"]] + c["t"]) * 1000))
         flt.append(cue_filter(i, c, ms))
-    n = len(m["audio_cues"])
+    n = len(inputs)
     # the cues are normalised on their own and the room tone is added afterwards at a fixed low level: normalising them
     # together lifted the room tone to about -10 dBFS when cues were sparse and buried the hits (learn/timing-spacing-01).
     flt.append("anullsrc=r=48000:cl=stereo,atrim=0:%.3f[sil]" % total)
@@ -317,6 +348,11 @@ def normalize_once(src, dst, lufs, tp):
 def build(ws):
     ws = Path(ws).resolve()
     m = load(ws)
+    try:
+        inputs = audio_inputs(ws, m["audio_cues"])
+        provenance = audio_provenance(inputs)
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc)) from exc
     m["takes"], log = [], []
     py = sys.executable
     for var in m["variants"]:
@@ -329,7 +365,7 @@ def build(ws):
                          "uses": [{**u, "sha256": sha(asset_file(ws, m, u["asset"], u["v"]))} for u in s.get("uses", [])]})
         clips = [ws / r["clip"] for r in rows]
         audio = ws / f"takes/{var['id']}-audio.wav"
-        starts, total = build_audio(ws, m, shots, clips, audio)
+        starts, total = build_audio(inputs, shots, clips, audio)
         take = ws / f"takes/{var['id']}.mp4"
         subprocess.run([py, str(SCRIPTS / "assemble.py"), "--scenes", *map(str, clips), "--narration", str(audio), "--out", str(take),
                         "--format", "vertical" if vertical(m) else "square" if square(m) else "landscape"],
@@ -347,7 +383,12 @@ def build(ws):
         for r in rows:
             r["start"] = round(starts[r["id"]], 3)
         m["takes"].append({"id": f"T-{var['id']}", "variant": var["id"], "file": str(take.relative_to(ws)), "sha256": sha(take),
-                           "duration": round(duration(take), 3), "qc": json.loads(qc.read_text(encoding="utf-8"))["status"] if qc.exists() else "NOT RUN", "shots": rows})
+                           "duration": round(duration(take), 3), "qc": json.loads(qc.read_text(encoding="utf-8"))["status"] if qc.exists() else "NOT RUN",
+                           "shots": rows, "audio_provenance": provenance})
+    try:
+        require_current_audio({"audio_provenance": provenance}, audio_inputs(ws, m["audio_cues"]))
+    except (ValueError, OSError) as exc:
+        raise SystemExit(f"Audio changed during build: {exc}") from exc
     save(ws, m)
     print("\n".join(log))
     for t in m["takes"]:
@@ -388,11 +429,21 @@ def export(ws):
     ws = Path(ws).resolve()
     m = load(ws)
     sel = m.get("selected") or sys.exit("no selected take: review the takes and record selected.take and selected.reason first")
-    take = next(t for t in m["takes"] if t["id"] == sel["take"])
+    take = next((t for t in m["takes"] if t["id"] == sel.get("take")), None)
+    if take is None:
+        raise SystemExit(f"Selected take {sel.get('take')} does not exist. Select a built take before exporting.")
+    if take.get("audio_provenance") is not None:
+        try:
+            require_current_audio(take, audio_inputs(ws, m["audio_cues"]))
+        except (ValueError, OSError) as exc:
+            raise SystemExit(f"{take['id']}: {exc}") from exc
+    source = ws / take["file"]
+    if not source.is_file() or sha(source) != take["sha256"]:
+        raise SystemExit(f"{take['id']}: media is missing or has changed. Rebuild before exporting.")
     label = "_TEMP-AUDIO" if any(c.get("temporary") for c in m["audio_cues"]) else ""
     out = ws / "export" / f"{m['series_slug']}-{m['episode'].lower()}-animatic{label}.mp4"
     out.parent.mkdir(exist_ok=True)
-    shutil.copy(ws / take["file"], out)
+    shutil.copy(source, out)
     m["export"] = {"file": str(out.relative_to(ws)), "from_take": take["id"], "sha256": sha(out)}
     save(ws, m)
     print("exported", out)

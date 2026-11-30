@@ -7,7 +7,7 @@ import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ep_build import asset_file, render_key, resolve, sha  # noqa: E402
+from ep_build import asset_file, audio_inputs, render_key, require_current_audio, resolve, sha  # noqa: E402
 
 ASSET_ID = re.compile(r"^[A-Z]{2,4}-(CHAR|WARD|PROP|LOC|STYLE)-[A-Z0-9]+(-[A-Z0-9]+)*$")
 
@@ -89,6 +89,11 @@ def check(ws):
         f = ws / t["file"]
         if not f.is_file() or sha(f) != t["sha256"]:
             err.append(f"take {t['id']}: file missing or changed since the build")
+        if t.get("audio_provenance") is not None:
+            try:
+                require_current_audio(t, audio_inputs(ws, m["audio_cues"]))
+            except (ValueError, OSError) as exc:
+                err.append(f"take {t['id']}: {exc}")
         plan = resolve(m, vid)
         if [r["id"] for r in t["shots"]] != [s["id"] for s in plan]:
             err.append(f"take {t['id']}: shot order differs from the plan")
@@ -111,7 +116,7 @@ def check(ws):
     exp = m.get("export")
     if exp:
         f = ws / exp.get("file", "")
-        if not sel or exp.get("from_take") != sel.get("take"):
+        if not sel or sel.get("take") not in takes or exp.get("from_take") != sel.get("take"):
             err.append("export is not the selected take")
         elif not f.is_file() or sha(f) != exp.get("sha256") or sha(f) != takes[sel["take"]]["sha256"]:
             err.append("export file missing or out of date with the selected take: re-run ep_build.py --export")
