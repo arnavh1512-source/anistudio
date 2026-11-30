@@ -888,6 +888,168 @@
     "what lands piles up and stays (world memory)",
     "the plug and the mesh go from messy to clean, readable at a glance"
    ]
+  },
+  {
+   "id": "squash-stretch",
+   "name": "Squash and stretch",
+   "mastery": 0,
+   "criteria": [
+    "impacts and landings show a squash frame, fast moves a stretch",
+    "area of the deformed form stays within 10% of rest",
+    "the deformation recovers within 4-8 frames"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "staging-silhouette",
+   "name": "Staging and silhouette",
+   "mastery": 0,
+   "criteria": [
+    "every key pose reads when the subject is filled solid black",
+    "one idea per moment: only the subject that matters moves at the key",
+    "the eye is led to the subject by contrast, framing or motion"
+   ],
+   "prereqs": [
+    "camera-grammar"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "exaggeration",
+   "name": "Exaggeration",
+   "mastery": 0,
+   "criteria": [
+    "pose extremes reach the reference extremes (lean range, travel, stretch)",
+    "the push serves the idea, not decoration",
+    "no extreme is held so long it reads as a freeze"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "ripple-wave",
+   "name": "Ripple and wave action",
+   "mastery": 0,
+   "criteria": [
+    "a wave travels from base to tip of a chain (antenna, tail, cloth)",
+    "the tip lags the base by a consistent phase",
+    "the motion settles with damping, not a cut"
+   ],
+   "prereqs": [
+    "secondary-overlap"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "walk-weight",
+   "name": "Walks with weight and gait",
+   "mastery": 0,
+   "criteria": [
+    "the contact, down, passing and up positions land on beat",
+    "weight shows in the down position and the hip and head bob",
+    "six-legged subjects move in alternating tripods"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "lip-sync-visemes",
+   "name": "Lip sync with mouth shapes",
+   "mastery": 0,
+   "criteria": [
+    "mouth shapes follow phonemes from word timings, not loudness only",
+    "closed shapes (M, B, P) land on their frames",
+    "shapes lead the sound by 1-2 frames"
+   ],
+   "prereqs": [
+    "face-forms"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "multiplane-depth",
+   "name": "Multiplane depth",
+   "mastery": 0,
+   "criteria": [
+    "at least three layers move at speeds set by their depth during pushes and pans",
+    "near layers blur or darken, far layers haze",
+    "no layer slides against its own contact shadow"
+   ],
+   "prereqs": [
+    "camera-grammar"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "music-accent-sync",
+   "name": "Music and accent sync",
+   "mastery": 0,
+   "criteria": [
+    "hits land on the beat grid or a sound accent within 1 frame",
+    "holds and moves follow the phrase length",
+    "sync points are listed in the cue sheet before animating"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "character-design",
+   "name": "Character design and appeal",
+   "mastery": 0,
+   "criteria": [
+    "a clear shape language that matches the personality",
+    "the design reads at thumbnail size",
+    "a costume or detail that tells the role without words"
+   ],
+   "prereqs": [
+    "face-forms"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
   }
  ]
 }

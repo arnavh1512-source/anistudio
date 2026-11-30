@@ -102,7 +102,9 @@ function dsHalftone(pathFn, base, o = {}) { x.save(); x.beginPath(); pathFn(); x
 //                                o.species (x-ray film-strip micro text), o.ground (burrow ground line y)
 //   dsHead(lines, t, o)          measured headline: lines = [{text, size, red, at}], each line fades in over .2 s
 //   dsStrip(text, x, y, t0, t, o) torn cream paper strip with a dark headline (burrow and macro pages)
-//   dsEnter(t, t0, o)            subject entry: {dx, dy, ghost} sliding in from off-frame over .5 s with motion ghosts
+//   dsEnter(t, t0, o)            subject entry: {dx, dy, ghost, sx, sy, rot} sliding in over .5 s with motion ghosts;
+//                                o.arc, o.overshoot, o.squash, o.antic, o.lean (classical principles, see dsMove)
+//   dsMove / dsSquash / dsLag / dsWave   arcs + anticipation + overshoot + squash; volume-keeping squash; follow-through; ripple
 //   dsGhost(drawAt, e)           draw a subject with its motion ghosts (e from dsEnter)
 //   dsPrint(box, drawFn, o)      draw a subject, then print it with a halftone dot screen (the reference's printed look)
 //   dsRoachTop / dsRoachSide / dsWaspSide / dsXrayRoach     the subjects (original drawings, natural-history detail)
@@ -169,10 +171,31 @@ function dsStrip(text, px, py, t0, t, o = {}) { if (t < t0) return; const size =
   x.globalAlpha = k * .5; x.drawImage(dsNoise(), 0, 0, 300, 500, 0, 0, w, h); x.globalAlpha = k; x.fillStyle = DSX.stripInk; x.fillText(text, 28, h * .83);
   if (o.red) { x.fillStyle = DSX.red; x.fillText(o.red, 28 + tw + size * .2, h * .83) } x.restore(); return { w, h } }
 // subject entry: slide in from off-frame (o.from: [dx, dy]) over o.dur (.5 s), ease out; ghosts while moving fast
-function dsEnter(t, t0, o = {}) { const d = o.dur ?? .5, u = Math.max(0, Math.min(1, (t - t0) / d)), e = 1 - Math.pow(1 - u, 3), [fx, fy] = o.from || [900, 0];
-  const v = 3 * Math.pow(1 - u, 2) / d; return { dx: fx * (1 - e), dy: fy * (1 - e), on: t >= t0, ghost: u < 1 ? Math.min(1, v * .35) : 0, vx: fx, vy: fy, u } }
-function dsGhost(drawAt, e) { if (!e.on) return; if (e.ghost > .05) for (let i = 3; i >= 1; i--) { x.save(); x.globalAlpha = .18 * e.ghost; const s = i * .05 * e.ghost; drawAt(e.dx + e.vx * s, e.dy + e.vy * s); x.restore() }
-  drawAt(e.dx, e.dy) }
+function dsEnter(t, t0, o = {}) { const [fx, fy] = o.from || [900, 0], m = dsMove(t, t0, [fx, fy], [0, 0], { dur: .5, ...o, antic: o.antic ?? 0 });
+  return { dx: m.x, dy: m.y, on: t >= t0 - (o.antic ? (o.anticDur ?? .14) : 0), ghost: m.ghost, vx: fx, vy: fy, u: m.u, sx: m.sx, sy: m.sy, rot: m.rot } }
+// classical-principles move (references/classical-principles.md): anticipation (pull back o.antic px over o.anticDur before
+// t0), an arc (o.arc px bulge across the path; a negative value bulges the other way), slow in/out, overshoot past the target then settle (o.overshoot, 0..1),
+// and a volume-keeping squash on arrival (o.squash, 0..1). Returns {x, y, sx, sy, rot, ghost, u}.
+function dsMove(t, t0, from, to, o = {}) { const d = o.dur ?? .5, ad = o.anticDur ?? .14, [x0, y0] = from, [x1, y1] = to, L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+  let x = x0, y = y0, k = 0, sx = 1, sy = 1, rot = 0;
+  if (o.antic && t < t0 && t > t0 - ad) { const a = Math.sin((t - (t0 - ad)) / ad * Math.PI * .5); x -= ux * o.antic * a; y -= uy * o.antic * a; [sx, sy] = dsSquash(.08 * a) }
+  else if (o.antic && t >= t0 && t < t0 + .06) { x -= ux * o.antic * (1 - (t - t0) / .06); y -= uy * o.antic * (1 - (t - t0) / .06) }
+  const u = Math.max(0, Math.min(1, (t - t0) / d));
+  if (t >= t0) { const ov = o.overshoot ?? 0, c = 1.70158 * ov * 1.6; k = ov ? 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2) : (u < .5 && o.easeIn ? 4 * u * u * u : 1 - Math.pow(1 - u, 3));
+    const arc = (o.arc || 0) * Math.sin(Math.min(1, k) * Math.PI); x = x0 + (x1 - x0) * k - uy * arc; y = y0 + (y1 - y0) * k + ux * arc;
+    if (o.lean) rot = o.lean * Math.sin(u * Math.PI) * Math.sign(x1 - x0 || 1);
+    if (o.stretch && u < 1) [sx, sy] = dsSquash(-o.stretch * Math.sin(u * Math.PI)); }
+  const land = t - (t0 + d); if (o.squash && land >= 0 && land < .3) [sx, sy] = dsSquash(o.squash * Math.exp(-land * 14) * Math.cos(land * 34));
+  const v = t >= t0 && u < 1 ? 3 * Math.pow(1 - u, 2) / d : 0; return { x, y, sx, sy, rot, ghost: Math.min(1, v * .35), u } }
+// squash (k > 0) or stretch (k < 0) along y, keeping the area: sy = 1 - k, sx = 1 / sy
+function dsSquash(k) { const sy = 1 - Math.max(-.6, Math.min(.6, k)); return [1 / sy, sy] }
+// follow-through: a part lags its driver like a damped spring. driver(t) -> number (an angle or offset); deterministic
+function dsLag(driver, t, o = {}) { const f = o.freq ?? 3, z = o.damp ?? .35, span = o.span ?? .9, n = o.samples ?? 36, w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - z * z);
+  let acc = 0, norm = 0; for (let i = 0; i < n; i++) { const tau = i / n * span, h = Math.exp(-z * w * tau) * Math.sin(wd * tau + 1.2); acc += driver(t - tau) * h; norm += h } return norm ? acc / norm : driver(t) }
+// ripple: angles for a chain of n parts (antenna, tail, garland); the wave travels from base to tip and grows toward the tip
+function dsWave(n, t, o = {}) { const amp = o.amp ?? .12, f = o.freq ?? 1.4, ph = o.phase ?? .7; return Array.from({ length: n }, (_, i) => amp * Math.pow((i + 1) / n, o.grow ?? 1.2) * Math.sin(2 * Math.PI * f * t - i * ph)) }
+function dsGhost(drawAt, e) { if (!e.on) return; if (e.ghost > .05) for (let i = 3; i >= 1; i--) { x.save(); x.globalAlpha = .18 * e.ghost; const s = i * .05 * e.ghost; drawAt(e.dx + e.vx * s, e.dy + e.vy * s, e); x.restore() }
+  drawAt(e.dx, e.dy, e) }
 // print pass: draw the subject, then turn what it changed into a halftone screen (dots on a lighter base) mixed with the drawing
 function dsPrint(box, drawFn, o = {}) { const [bx, by, bw, bh] = box.map(Math.round), cell = o.cell || 7, mix = o.mix ?? .55;
   const tr = x.getTransform(); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); const X0 = Math.max(0, bx), Y0 = Math.max(0, by), X1 = Math.min(W, bx + bw), Y1 = Math.min(H, by + bh); x.restore();
@@ -345,7 +368,7 @@ function dsLarva(cx, cy, l, curl, t = 0) { x.save(); x.lineCap = 'round'; const 
 // motion (rigid parts turning on pivots), parallax pushes and whip pans between scenes.
 //
 //   dsLoad([names])                    call at the top of a scene file: images load before the first frame
-//   dsCut(name, x, y, h, o)            draw a cutout: o.ax/o.ay anchor (0..1), o.rot, o.flip, o.alpha, o.shadow,
+//   dsCut(name, x, y, h, o)            draw a cutout: o.ax/o.ay anchor (0..1), o.rot, o.flip, o.sx/o.sy, o.alpha, o.shadow,
 //                                      o.print (halftone print pass, ig-11 look), o.sway (paper-puppet idle sway)
 //   dsPart(name, poly, pivot, x, y, h, rot, o)   one rigid piece of a cutout (polygon in image px) turned on its pivot;
 //                                      draw the body with o.holes (the same polygons) via dsCut to free the piece
@@ -364,7 +387,7 @@ function dsHoled(name, holes) { const key = name + JSON.stringify(holes); if (DS
   for (const poly of holes) { q.beginPath(); poly.forEach(([a, b], i) => i ? q.lineTo(a, b) : q.moveTo(a, b)); q.closePath(); q.fill() } return (DS_HOLES[key] = c) }
 function dsCut(name, px, py, h, o = {}) { const src = o.holes ? dsHoled(name, o.holes) : dsImg(name), iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height; if (!iw) return;
   const s = h / ih, w = iw * s, ax = o.ax ?? .5, ay = o.ay ?? .5, sway = o.sway ? Math.sin((o.t ?? NOW) * (o.swayHz ?? 1.3) * 6.283) * o.sway : 0;
-  const draw = () => { x.save(); x.translate(px, py); x.rotate((o.rot || 0) + sway); if (o.flip) x.scale(-1, 1); x.globalAlpha *= o.alpha ?? 1;
+  const draw = () => { x.save(); x.translate(px, py); x.rotate((o.rot || 0) + sway); if (o.flip) x.scale(-1, 1); if (o.sx || o.sy) x.scale(o.sx ?? 1, o.sy ?? 1); x.globalAlpha *= o.alpha ?? 1;
     if (o.shadow) { x.shadowColor = o.shadowCol || 'rgba(25,14,4,.45)'; x.shadowBlur = o.shadow; x.shadowOffsetY = o.shadow * .45; x.shadowOffsetX = o.shadow * .2 }
     x.drawImage(src, -ax * w, -ay * h, w, h); x.restore() };
   if (o.print) { const r = Math.hypot(w, h); dsPrint([px - r, py - r, r * 2, r * 2], draw, typeof o.print === 'object' ? o.print : { cell: 6, mix: .5 }) } else draw();
