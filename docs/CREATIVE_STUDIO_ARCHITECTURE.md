@@ -82,13 +82,12 @@ node .claude/skills/motion/scripts/render.mjs .claude/skills/motion/examples/bea
 python .claude/skills/entertainment-studio/tests/benchmark_beat_relay.py studio-output/beat-relay/picture.mp4 studio-output/beat-relay/final
 ```
 
-This verifies the onset technique on one original synthetic score. The listening judgment and owner approval are open. The independent review of the stick baseline located a partly hidden grip at 3.90–4.10 s, ambiguous planted feet at 6.40 s, and an ending that shows arrival more clearly than crossing at 12.30–14.40 s. Those are the first performance targets for the 30-second stick benchmark.
+This verifies the onset technique on one original synthetic score. The listening judgment and owner approval are open. The 14.5-second stick render remains a historical renderer baseline. The owner confirmed that Claude already improved stick animation using the supplied references and removed the separate stick benchmark from this upgrade.
 
 ### Requested production benchmarks
 
 | Benchmark | Current evidence | Remaining work |
 |---|---|---|
-| 30-second expressive stick animation | 14.5-second silent original proof rendered and sampled | Build a complete 30-second performance with readable intent and an acted reaction. Compare the same shot before and after. |
 | 30-second cinematic product advertisement | Product-reveal drill criteria and a reusable identity format | Produce an original product, demonstration, audio mix and graded cut. |
 | 60-second 3D character short | Six-second procedural mechanism and deterministic seek check | Establish an original rig and skin, believable movement, lip sync and continuity across scenes. Blender command was absent from PATH in this audit. |
 | 60-second science/education animation | Existing Think! preflight and technical route, native pixel and mechanism outputs | Complete a fact-checked viewer-first plan and render a full narrated benchmark with policy-compliant voice and review. |
