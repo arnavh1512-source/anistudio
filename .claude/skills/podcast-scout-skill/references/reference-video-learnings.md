@@ -186,3 +186,24 @@ Measured: motion inside the picture 6.53% vs ours 1.43%; 36 camera moves vs 15; 
 - **Context props:** grass, a flower, a shadow.
 - **Small labels near their targets.**
 We were ahead on sourced numbers (20-30 min, 24-36 h) and on showing the labrum probing.
+
+## 2026-11-30: owner-supplied clip reference-ig-08 (parasitic barnacle takes over a crab, 3D render, 9:16, 36.9 s)
+
+Measured from a 2 s frame sheet and a faster-whisper transcript (small.en). A detailed, textured 3D nature explainer: macro
+close-ups inside the crab, then wide underwater shots. Its signature device is an **x-ray highlight**: the parasite inside
+the body is a translucent orange shape with a glowing yellow outline, so the inside reads at a glance. Captions are 2-3 bold
+white words at a time in the lower middle, synced to the narration. The story runs in 7 lines: entry, travel to the gut,
+roots absorbing nutrients, the pouch, the hormone change, the crab caring for the pouch, the release that repeats the cycle.
+Owner-requested internal capability test (2026-11-30): the same script in our pixel engine with the owner narrator
+(studio-output/parasite-crab-test): 30.6 s, -14.0 LUFS, technical QC pass, pixel purity 0.996, but detail low (17 colours,
+59% flat: open water dominates) and one main framing. The script is the creator's: internal test only, not for upload.
+Candidates: a pixel x-ray highlight (outline the hidden actor in yellow over a see-through host), macro/wide framing changes.
+
+## 2026-11-30: owner-supplied clip reference-ig-09 (directing promo, stylized 3D city, 9:16, 33.3 s)
+
+Same creator family as reference-ig-02. The same city shot is shown "no direction" against "directed", then four steps are
+built on a 1-2-3-4 progress row: the light (one low warm sun), the camera (low and gliding, 3.7 m above the water), the life
+(everything moves), the one big moment. It ends on an offer (comment a keyword for a link). The look is stylized 3D:
+pastel box buildings with window grids, flat soft shading, golden-hour haze, sparkling water with sailboats, an airship.
+Feasible in browser 3D (three.js) for free with our own city and message; the cards and progress row are 2D overlays we
+already have. Not proof of what drives views; the offer and branding are theirs and are not copied.
