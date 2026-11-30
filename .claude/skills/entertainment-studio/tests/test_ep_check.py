@@ -193,6 +193,24 @@ class ReviewMeasures(unittest.TestCase):
         rows = match([("first", 0.050), ("second", 0.100)], [0.000, 0.060])
         self.assertEqual([r["error_ms"] for r in rows], [-50, -40])
 
+    def test_contact_sheet_does_not_stretch_square_or_landscape_frames(self):
+        from PIL import Image
+        from ep_review import contact_sheet
+        for size, tile in [((1920, 1080), (384, 216)), ((1080, 1080), (384, 384))]:
+            frame = Image.new("RGB", size, "blue")
+            sheet = contact_sheet([("S01", 0.5, frame)] * 5)
+            self.assertEqual(sheet.size, (tile[0] * 4, tile[1] * 2))
+            self.assertEqual(sheet.getpixel((100, tile[1] - 4)), (0, 0, 255))
+
+    def test_shot_stillness_excludes_the_cut_and_handles_short_shots(self):
+        import numpy as np
+        from ep_review import shot_stillness
+        shots = [{"id": "A", "start": 0, "dur": 3/30},
+                 {"id": "B", "start": 3/30, "dur": 3/30},
+                 {"id": "C", "start": 6/30, "dur": 1/30}]
+        result = shot_stillness(shots, np.array([True, True, False, True, False, False]), 1)
+        self.assertEqual([row["still_steps_pct"] for row in result], [100, 50, None])
+
     def test_zero_motion_reference_can_be_reported(self):
         import ep_review
         ours = dict(motion_pct=4, camera_moves=0, cuts=1)

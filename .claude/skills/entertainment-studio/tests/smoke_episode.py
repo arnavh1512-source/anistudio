@@ -33,13 +33,23 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     take, = result["takes"]
     qc = json.loads((ws / "takes/take-qc.json").read_text(encoding="utf-8"))
     assert take["qc"] == qc["status"] == "PASS", qc
-    run("ep_review.py", ws, "--take", take["id"], "--ref", str(ws / take["file"]))
-    report = json.loads((ws / "review/auto-review.json").read_text(encoding="utf-8"))
+    shot = take["shots"][1]
+    window = (shot["start"], shot["start"] + shot["dur"])
+    run("ep_review.py", ws, "--take", take["id"], "--ref", str(ws / take["file"]),
+        "--shot", shot["id"], "--window", *map(str, window))
+    evidence = ws / "review/takes" / take["id"]
+    report = json.loads((evidence / "auto-review.json").read_text(encoding="utf-8"))
     assert report["take"] == take["id"] and report["sync_total"] == len(manifest["audio_cues"]), report
+    assert report["take_sha256"] == take["sha256"], report
+    assert [row["shot"] for row in report["shot_stillness"]] == [s["id"] for s in take["shots"]], report
+    assert report["shot_scale_status"] == "not_applicable", report
+    assert len(report["shot_scale"]) == len(take["shots"]), report
     assert report["sync_events_total"] == len(manifest["audio_cues"]), report
     assert report["sync_events_ok"] == report["sync_events_total"], report
     motion = report["motion_vs_ref"]
     assert motion["ours"] == motion["ref"], motion
+    assert motion["take_shot"] == shot["id"] and motion["take_window"] == motion["reference_window"], motion
+    assert (evidence / "safezones.jpg").is_file()
     assert (ws / "review/safezones.jpg").is_file()
     result["selected"] = {
         "take": take["id"],

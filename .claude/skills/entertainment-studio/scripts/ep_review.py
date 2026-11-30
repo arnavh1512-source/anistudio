@@ -3,14 +3,15 @@
 
     python3 ep_review.py <workspace> [--take T-reel]
 
-Writes review/auto-review.json and review/safezones.jpg. These are measurements, not a creative verdict: a person still
-has to watch and listen.
+Writes a separate report and contact sheet for each take, plus the latest copies under review/.
+These are measurements. A person still has to watch and listen.
 """
-import argparse, json, os, subprocess, sys, tempfile, wave
+import argparse, json, os, shutil, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+from ep_build import FPS, cue_file, load, sha
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash"}
 
@@ -83,14 +84,28 @@ def low_share(path, cutoff=150.0):
     return round(float(100 * p[f < cutoff].sum() / max(p.sum(), 1e-12)), 1)
 
 
-def still_share(video, thresh=10, moved=0.05, step=1):
-    """Percent of frame-to-frame steps where (almost) nothing in the picture changes. The 2026-11-27 reference moved on
-    769 of 779 steps: even its holds keep something alive."""
+def still_steps(video, thresh=10, moved=0.05, step=1):
+    """Flag the frame steps with almost no change, using the studio's existing motion threshold."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "scale=180:320,format=gray", "-f", "rawvideo", "-"],
                          check=True, capture_output=True).stdout
     v = np.frombuffer(raw, np.uint8).reshape(-1, 320, 180).astype(np.int16)
     d = (np.abs(v[step:] - v[:-step]) > thresh).mean(axis=(1, 2)) * 100   # step 2 for work animated on twos
-    return round(float((d < moved).mean() * 100), 1) if len(d) else 0.0
+    return d < moved
+
+
+def still_pct(steps):
+    return round(float(steps.mean() * 100), 1) if len(steps) else None
+
+
+def shot_stillness(shots, steps, step):
+    """Exclude cross-shot steps so a cut cannot make an otherwise still shot look active."""
+    rows = []
+    for shot in shots:
+        first = round(shot["start"] * FPS)
+        end = round((shot["start"] + shot["dur"]) * FPS)
+        within = steps[first:max(first, end - step)]
+        rows.append({"shot": shot["id"], "still_steps_pct": still_pct(within), "sampled_steps": len(within)})
+    return rows
 
 
 def step_p95(video, thresh=12):
@@ -113,11 +128,56 @@ def frame_at(video, t, out):
         return image.convert("RGB")
 
 
-def review(ws, take_id=None):
+def resolve_take(manifest, take_id=None):
+    takes = manifest.get("takes") or []
+    if not takes:
+        raise SystemExit("No takes to review. Run ep_build.py first.")
+    take_id = take_id or (manifest.get("selected") or {}).get("take") or takes[0]["id"]
+    if take_id in (".", "..") or any(c in take_id for c in '/\\:'):
+        raise SystemExit(f"Invalid take ID: {take_id}")
+    for take in takes:
+        if take["id"] == take_id:
+            return take
+    raise SystemExit(f"Unknown take {take_id}. Available: {', '.join(t['id'] for t in takes)}")
+
+
+def contact_sheet(frames):
+    """Keep the rendered aspect ratio; shade the Instagram overlay only on vertical footage."""
+    tiles = []
+    for shot_id, time, image in frames:
+        vertical = image.height > image.width
+        tile = image.copy()
+        tile.thumbnail((384, 384))
+        w, h = tile.size
+        if vertical:
+            draw = ImageDraw.Draw(tile, "RGBA")
+            draw.rectangle((0, int(h * .8), w, h), fill=(255, 0, 90, 70))
+            draw.rectangle((int(w * .86), int(h * .45), w, int(h * .8)), fill=(255, 0, 90, 70))
+        ImageDraw.Draw(tile).text((6, 6), f"{shot_id}  {time:.2f}s", fill="white", stroke_width=1, stroke_fill="black")
+        tiles.append(tile)
+    w, h = tiles[0].size
+    cols = min(4, len(tiles))
+    rows = (len(tiles) + cols - 1) // cols
+    sheet = Image.new("RGB", (w * cols, h * rows), "white")
+    for i, tile in enumerate(tiles):
+        sheet.paste(tile, (i % cols * w, i // cols * h))
+    return sheet
+
+
+def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
     ws = Path(ws).resolve()
-    m = json.loads((ws / "workspace.json").read_text(encoding="utf-8"))
-    take = next(t for t in m["takes"] if t["id"] == (take_id or m.get("selected", {}).get("take") or m["takes"][0]["id"]))
+    m = load(ws)
+    take = resolve_take(m, take_id)
+    take_window = None
+    if shot_id:
+        shot = next((s for s in take["shots"] if s["id"] == shot_id), None)
+        if not shot:
+            raise SystemExit(f"Unknown shot {shot_id} in {take['id']}")
+        take_window = (shot["start"], shot["start"] + shot["dur"])
     video, dur = ws / take["file"], take["duration"]
+    if not video.is_file() or sha(video) != take["sha256"]:
+        raise SystemExit(f"{take['id']}: media is missing or has changed. Rebuild the take before reviewing.")
+    out = ws / "review" / "takes" / take["id"]
     start = {r["id"]: r["start"] for r in take["shots"]}
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
@@ -130,35 +190,51 @@ def review(ws, take_id=None):
         first, last = frame_at(video, 0, td / "f.png"), frame_at(video, dur - 1 / 30 - 0.001, td / "l.png")
         loop = seam(first, last)
         p95 = step_p95(video)
-        # safe-zone sheet: the middle of every shot, with Instagram's caption band and button column shaded
-        tiles = []
+        frames = []
         for r in take["shots"]:
-            im = frame_at(video, r["start"] + r["dur"] / 2, td / f"{r['id']}.png").resize((216, 384))
-            ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-            d.rectangle([0, int(384 * .80), 216, 384], fill=(255, 0, 90, 70)); d.rectangle([int(216 * .86), int(384 * .45), 216, int(384 * .80)], fill=(255, 0, 90, 70))
-            im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB"); ImageDraw.Draw(im).text((6, 6), r["id"], fill=(0, 0, 0))
-            tiles.append(im)
-        sheet = Image.new("RGB", (216 * len(tiles), 384), "white")
-        for i, im in enumerate(tiles):
-            sheet.paste(im, (i * 216, 0))
-        (ws / "review").mkdir(exist_ok=True); sheet.save(ws / "review/safezones.jpg", quality=88)
-    sys.path.insert(0, str(Path(__file__).resolve().parent)); import ep_build
+            time = r["start"] + r["dur"] / 2
+            frames.append((r["id"], time, frame_at(video, time, td / "shot.png")))
+        sheet = contact_sheet(frames)
     phone = {}
     for c in m["audio_cues"]:
-        f = ep_build.cue_file(ws, c)
-        phone.setdefault(f.name, low_share(f))
+        f = cue_file(ws, c)
+        if f.name not in phone:
+            phone[f.name] = low_share(f)
     phone_flags = sorted(k for k, v in phone.items() if v > 85)
-    still = still_share(video, step=2 if m.get("twos") else 1)
-    report = {"take": take["id"], "still_steps_pct": still, "phone_low_share_pct": phone, "phone_flags": phone_flags, "duration": dur, "loop": m.get("loop", False), "loop_seam_pct": loop,
+    step = 2 if m.get("twos") else 1
+    steps = still_steps(video, step=step)
+    still = still_pct(steps) or 0.0
+    report = {"take": take["id"], "take_sha256": take["sha256"], "still_steps_pct": still, "phone_low_share_pct": phone, "phone_flags": phone_flags, "duration": dur, "loop": m.get("loop", False), "loop_seam_pct": loop,
               "loop_ok": loop_ok(loop, p95) if m.get("loop") else None, "frame_step_p95_pct": p95,
               "sync_ok": sum(r["ok"] for r in sync), "sync_total": len(sync), "sync": sync,
               "sync_events_ok": len({r["t"] for r in sync if r["ok"]}),
               "sync_events_total": len({r["t"] for r in sync}),
+              "shot_stillness": shot_stillness(take["shots"], steps, step),
               "note": "Measured from the mix. A shared timestamp confirms timing of the combined event, not audibility of each cue."}
-    (ws / "review/auto-review.json").write_text(json.dumps(report, indent=1) + "\n")
+    status, lines = shot_scale(ws, take["id"])
+    report["shot_scale_status"], report["shot_scale"] = status, lines
+    if status in ("pass", "needs_work"):
+        report["shot_scale_ok"] = status == "pass"
+    print(f"frame fill: {status}")
+    for line in lines:
+        if "not checked" not in line:
+            print(f"  {line}")
+    if ref:
+        ours = motion_summary(video, out / "motion_take", *(take_window or (None, None)))
+        theirs = motion_summary(ref, out / "motion_ref", *(window or (None, None)))
+        g = motion_gap(ours, theirs)
+        g.update(take_shot=shot_id, take_window=take_window, reference=Path(ref).name,
+                 reference_sha256=sha(ref), reference_window=window)
+        report["motion_vs_ref"] = g
+        print(motion_line(g))
+    out.mkdir(parents=True, exist_ok=True)
+    sheet.save(out / "safezones.jpg", quality=88)
+    (out / "auto-review.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    for filename in ("auto-review.json", "safezones.jpg"):
+        shutil.copyfile(out / filename, ws / "review" / filename)
     print(f"{take['id']}: {dur}s  loop seam {loop}%{' (ok)' if report['loop_ok'] else '' if report['loop_ok'] is None else ' (CHECK)'}"
           f"  sync {report['sync_events_ok']}/{report['sync_events_total']} events within 50 ms"
-          f"  still {still}%  -> review/auto-review.json, review/safezones.jpg")
+          f"  still {still}%  -> {out.relative_to(ws)}")
     if still > 15:
         print(f"  frozen: {still}% of frame steps have nothing moving (references 1-8%); give every held pose a breath and every hold some life")
     for k in phone_flags:
@@ -189,11 +265,19 @@ def motion_gap(ours, ref):
     return {"ours": ours, "ref": ref, "gap": gap, "motion_ok": gap["motion_pct"] is not None and gap["motion_pct"] >= -0.25}
 
 
-def shot_scale(ws):
-    """Run the frame-fill check (shot_scale.mjs); returns (ok, lines)."""
-    r = subprocess.run(["node", str(Path(__file__).resolve().parent / "shot_scale.mjs"), str(ws)], capture_output=True, text=True)
+def shot_scale(ws, take_id):
+    """Check frame fill for the chosen take and distinguish unavailable from unchecked."""
+    try:
+        r = subprocess.run(["node", str(Path(__file__).resolve().parent / "shot_scale.mjs"), str(ws), take_id],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return "unavailable", ["Node.js not found"]
     lines = [l for l in r.stdout.splitlines() if l.strip()]
-    return r.returncode == 0, lines
+    if r.returncode not in (0, 1):
+        return "unavailable", lines + (r.stderr.strip() or "frame-fill check failed").splitlines()
+    if r.returncode == 1:
+        return "needs_work", lines
+    return ("pass" if any(" subject " in line for line in lines) else "not_applicable"), lines
 
 
 def motion_line(g):
@@ -209,15 +293,10 @@ if __name__ == "__main__":
     ap.add_argument("workspace"); ap.add_argument("--take")
     ap.add_argument("--ref", help="reference video to compare motion with (lesson: our frames are 2-7x stiller than references)")
     ap.add_argument("--window", nargs=2, type=float, metavar=("T0", "T1"), help="reference window, one shot")
+    ap.add_argument("--shot", help="compare this shot in the take instead of the full take")
     a = ap.parse_args()
-    report = review(a.workspace, a.take); ws = Path(a.workspace)
-    ok, lines = shot_scale(ws)
-    if any("subject" in l for l in lines):
-        print("frame fill (shot_scale.mjs):"); [print("  " + l) for l in lines if "not checked" not in l]
-        report["shot_scale_ok"] = ok; report["shot_scale"] = lines
-    if a.ref:
-        video = ws / next(t for t in json.loads((ws / "workspace.json").read_text(encoding="utf-8"))["takes"] if t["id"] == report["take"])["file"]
-        g = motion_gap(motion_summary(video, ws / "review/motion_take"), motion_summary(a.ref, ws / "review/motion_ref", *(a.window or (None, None))))
-        report["motion_vs_ref"] = g
-        print(motion_line(g))
-    (ws / "review/auto-review.json").write_text(json.dumps(report, indent=1) + "\n")
+    if (a.window or a.shot) and not a.ref:
+        ap.error("--window and --shot require --ref")
+    if a.window and not 0 <= a.window[0] < a.window[1] < float("inf"):
+        ap.error("--window must have a finite start and end with 0 <= start < end")
+    review(a.workspace, a.take, ref=a.ref, window=a.window, shot_id=a.shot)

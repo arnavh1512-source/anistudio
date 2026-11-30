@@ -96,7 +96,7 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - Example of all of them in use: `studio-output/mosquito-bite-reel-v2/` (kept local).
 
 **Checks built from our mistakes (run by `ep_review.py`)**
-- `scripts/shot_scale.mjs <ws>` seeks every `frameShot` scene to mid-shot. It fails a shot whose subject covers less of the frame than its label promises (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip). Measure the render, never the intention.
+- `scripts/shot_scale.mjs <ws> [<take-id>]` seeks each shot of the chosen take to its midpoint. It reports shots without `frameShot` as unchecked and flags subjects below their framing threshold (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip).
 - `ep_review.py --ref <video> [--window T0 T1]` compares motion inside the picture, camera moves and cuts with the reference. It flags motion more than 25% below the reference; our frames have measured 2-7x stiller than every reference.
 
 ## Vertical Reels and Shorts
@@ -125,6 +125,16 @@ evidence, remaining gaps, and approval status in one place.
 `ep_review.py --ref` uses the current Python for OpenCV, or the executable
 specified by `LEARN_CV_PYTHON`. A reference with zero measured motion
 shows the absolute readings and leaves the relative comparison unavailable.
+To continue a single-shot study, use `ep_review.py <ws> --take <take-id> --shot <shot-id> --ref <clip> --window <start> <end>`.
+The report records both measured windows and the media hashes. It also reports
+stillness shot by shot, excluding cuts. Use the numbers to locate frames to
+review, and keep intentional holds in the edit when they serve the beat.
+
+Each take's latest report and contact sheet are stored under
+`review/takes/<take-id>/`. The files under `review/` are copies of the most
+recent review. The sheet preserves the video's shape, marks the Instagram
+overlay only on vertical footage, and labels each frame with its take time.
+
 Sound review counts distinct cue timestamps. Cues authored on the same
 timestamp, as in A10's synchronized kick and chop, share one event. An onset
 in the final mix can confirm that event's timing, but playback is needed to
