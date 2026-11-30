@@ -31,7 +31,15 @@ The common interchange is a time-addressable scene or a rendered picture clip. T
 | Remotion | Separate npm project, Chromium and appropriate license | Existing Linux CI renders the original motion proof | Opt-in. Commercial eligibility depends on actual use. |
 | Anatomy figures and Lemo picture export | Separate approved checkouts and Node; Chromium/FFmpeg where required | Adapter tests with offline fixtures | Anatomy bridge captures PNG; Lemo bridge accepts an independently installed, validated library. |
 | Raea and specialty render imports | Separate renderer installation and license | Adapter/import tests | Capability catalog entries indicate the route. Run its runtime check before relying on it. |
-| Advanced 3D, generative video and asset conversion | Depends on engine, hardware, model rights and asset provenance | Capability study is in progress | Require a working local render and an editable asset before recording a production capability. |
+| Procedural browser 3D | Three.js 0.183.2 for the proof, Chromium WebGL 2, existing renderer | Original six-second mechanism ran locally with repeatable seek screenshots | Editable geometry and key poses. Character rigging and photorealism remain untested. |
+| Advanced 3D, generative video and asset conversion | Depends on engine, hardware, model rights and asset provenance | Source studies and one isolated scan-converter fixture | Require a working local character render or generated asset with rights before recording a production capability. |
+
+## Source studies
+
+- [Design and drawing](creative-studies/design-and-drawing.md) covers tldraw, RoughJS, DESIGN.md, Hallmark and Impeccable. The Think! plan can now reference a shared visual identity and bind before/action/settled observations to encoded media. Creative read and technical QC are separate checks.
+- [3D and generative tools](creative-studies/3d-and-generative.md) covers 3D Model Anything, Blender MCP, Three.js, Vork and ComfyUI. Only the local Three.js mechanism is a FounderNotes-rendered 3D result in this pass.
+- [Rendering and editing](creative-studies/rendering-and-editing.md) covers Anatomy, Lemo Opuscar, Remotion, HyperFrames and Video Use. The native assembly and shot-cache routes remain the integration points.
+- [Previous 16 motion source studies](creative-studies/prior-motion-source-study.md) and their [branch verification](creative-studies/prior-motion-verification.md) document prior timing, effects, and audio decisions.
 
 ## Observed gaps and implementation order
 
@@ -44,3 +52,28 @@ The common interchange is a time-addressable scene or a rendered picture clip. T
 ## First controlled result
 
 The learning drill measured a 3.5–4.5 s window of the original stick proof against its one-second extracted take. Both had 21.6% relative local motion, no cuts and no camera moves. For the provenance test, FFmpeg remuxed the take with different metadata so its bytes changed while the picture remained the same. Given the previous measurement, the baseline script accepted a fixture critique against the replacement. The updated command rejected it before changing the drill. This measures evidence integrity. The fixture made no mastery or creative approval change.
+
+The audio smoke test used the real take, a pinned pre-mux WAV and the final encoded audio. All eight discrete cue events matched within 50 ms, and the maximum matched onset shift was at most 10 ms. A regression fixture verified that a competing cue of equal estimated power is flagged and a cue trimmed before the target is excluded. These measurements identify listening targets. They do not establish subjective audibility.
+
+### Original 3D mechanism proof
+
+The local tool assembled the MIT Three.js release into a self-contained, ignored test page from the [editable source](../.claude/skills/motion/examples/three-mechanism.html). The npm archive was `three-0.183.2.tgz`, SHA-256 `435d785005cec60a2e9dcca23b69c6a4c048278098f2669d3d879881dff9ce4d`. The package uses a release pin separate from the source study's development commit. With the unpacked package locally available, run:
+
+```sh
+node .claude/skills/motion/scripts/build-three-mechanism.mjs <unpacked-three-package> studio-output/upgrade-three/index.html
+node .claude/skills/motion/scripts/render.mjs studio-output/upgrade-three/index.html --out studio-output/upgrade-three/final.mp4 --workers 2
+```
+
+The six-second, 960×540, 30 fps silent cut took 11.5 seconds to encode, with 180 frames and SHA-256 `577bef4cc19eb8c350dfb1348b208d704b1e7838784bcbaf9c577292ab0b05c8`. Four sampled states were distinct, and seeking back to three earlier states produced exact screenshot hashes on this browser. The decoded frame strip shows lift at 1.9 s, the marked tooth moving at 2.8–3.55 s and re-engagement by 4.7 s. The contact has a modest visual gap at phone size and the assembly has no applied force simulation. This is a technical and explanatory staging proof with operator frame review. Independent playback and approval remain pending.
+
+### Requested production benchmarks
+
+| Benchmark | Current evidence | Remaining work |
+|---|---|---|
+| 30-second expressive stick animation | 14.5-second silent original proof rendered and sampled | Build a complete 30-second performance with readable intent and an acted reaction. Compare the same shot before and after. |
+| 30-second cinematic product advertisement | Product-reveal drill criteria and a reusable identity format | Produce an original product, demonstration, audio mix and graded cut. |
+| 60-second 3D character short | Six-second procedural mechanism and deterministic seek check | Establish an original rig and skin, believable movement, lip sync and continuity across scenes. Blender command was absent from PATH in this audit. |
+| 60-second science/education animation | Existing Think! preflight and technical route, native pixel and mechanism outputs | Complete a fact-checked viewer-first plan and render a full narrated benchmark with policy-compliant voice and review. |
+| 60-second original comedy episode | Entertainment take assembly, review, cue diagnostics and selection verified on fixture media | Write and act a complete gag with setup, escalation, reaction and payoff. |
+| 30-second music-synchronized production | Real cue alignment and mux timing diagnostics | Render a complete original visual phrasing experiment against a cleared music track. |
+| Three consistent recurring-character episodes | Stable Entertainment asset IDs and experimental Think! continuity records | Produce a shared character/environment bible, three original cuts and review matching traits at the same beats. |
