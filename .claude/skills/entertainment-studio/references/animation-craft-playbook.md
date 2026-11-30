@@ -262,7 +262,10 @@ How to get it with captured motion (techniques.js):
 - Time the exchange in code (when the kick passes, place the jump's peak above the kicking foot).
 
 Closed in F04: twos (22-26% vs 28-29%), drawing-change rate, path arcs, a tucked and tilted leap (`air: [t0, dur, h, tuck, tilt]`).
-Still to close: travel speed (0.7-0.95 vs 1.6-1.85 bh/s), lean range (37-87° vs 131-144°), bursts per second for the second figure.
+F05 (navy lands off balance into a captured backward roll, 88_04 7.75 s; orange travel 1.9, lean 1.7): travel 1.33 / 1.17 bh/s
+(reference 1.6-1.85), lean range 101° / 57° (131-144°), moving share 65% / 56%. Twos fell to 10-13% because more of the shot is
+fast (ones); keep slow beats between bursts so twos and holds have room.
+Still to close: lean range for the second figure, bursts per second (1.2-1.9 vs 2.5-3.3), and keeping twos near 28% while travelling.
 Note: stick_motion.py compares masks after removing the camera move; before that fix a following camera made every frame look like a new drawing.
 Re-measure every take with `stick_motion.py`.
 
