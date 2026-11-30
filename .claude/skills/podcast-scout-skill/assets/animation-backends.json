@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
   "backends": {
+    "browser-three": {
+      "purpose": "Deterministic original 3D mechanisms through the local Chromium motion renderer",
+      "connection": "render-import",
+      "status": "optional-local-package",
+      "proof": "docs/CREATIVE_STUDIO_ARCHITECTURE.md#original-3d-mechanism-proof"
+    },
     "remotion": {
       "purpose": "Deterministic React/SVG animation, camera layers and reusable character rigs",
       "connection": "direct-local-cli",

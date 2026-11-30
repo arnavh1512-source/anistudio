@@ -31,7 +31,7 @@ The common interchange is a time-addressable scene or a rendered picture clip. T
 | Remotion | Separate npm project, Chromium and appropriate license | Existing Linux CI renders the original motion proof | Opt-in. Commercial eligibility depends on actual use. |
 | Anatomy figures and Lemo picture export | Separate approved checkouts and Node; Chromium/FFmpeg where required | Adapter tests with offline fixtures | Anatomy bridge captures PNG; Lemo bridge accepts an independently installed, validated library. |
 | Raea and specialty render imports | Separate renderer installation and license | Adapter/import tests | Capability catalog entries indicate the route. Run its runtime check before relying on it. |
-| Procedural browser 3D | Three.js 0.183.2 for the proof, Chromium WebGL 2, existing renderer | Original six-second mechanism ran locally with repeatable seek screenshots | Editable geometry and key poses. Character rigging and photorealism remain untested. |
+| Procedural browser 3D | Three.js 0.183.2 for the proof, Chromium WebGL 2, existing renderer | Original six-second mechanism ran locally with repeatable seek screenshots | Editable geometry and key poses. Use `browser-three` with the existing checked picture import. Character rigging and photorealism remain untested. |
 | Advanced 3D, generative video and asset conversion | Depends on engine, hardware, model rights and asset provenance | Source studies and one isolated scan-converter fixture | Require a working local character render or generated asset with rights before recording a production capability. |
 
 ## Source studies
@@ -64,7 +64,25 @@ node .claude/skills/motion/scripts/build-three-mechanism.mjs <unpacked-three-pac
 node .claude/skills/motion/scripts/render.mjs studio-output/upgrade-three/index.html --out studio-output/upgrade-three/final.mp4 --workers 2
 ```
 
-The six-second, 960×540, 30 fps silent cut took 11.5 seconds to encode, with 180 frames and SHA-256 `577bef4cc19eb8c350dfb1348b208d704b1e7838784bcbaf9c577292ab0b05c8`. Four sampled states were distinct, and seeking back to three earlier states produced exact screenshot hashes on this browser. The decoded frame strip shows lift at 1.9 s, the marked tooth moving at 2.8–3.55 s and re-engagement by 4.7 s. The contact has a modest visual gap at phone size and the assembly has no applied force simulation. This is a technical and explanatory staging proof with operator frame review. Independent playback and approval remain pending.
+The six-second, 960×540, 30 fps silent baseline took 11.5 seconds to render, with 180 frames and SHA-256 `577bef4cc19eb8c350dfb1348b208d704b1e7838784bcbaf9c577292ab0b05c8`. The revised cut took 9.8 seconds and has SHA-256 `ac1de8247caaf892dac0e4a84c6af78acf2f9b781d1fd8d6cf9a056534721a91`. Four sampled states were distinct. Seeking back to three earlier states produced exact screenshot hashes in each cut on this browser.
+
+Independent matched-frame review found a visible separation at 1.90 and 3.55 s after the lever lift was increased. The new title matches the action and the mint tip makes the lowering at 4.70 s easier to see. The tooth that catches the lever is still hard to identify because the brighter rotation marker is elsewhere. These are frame-based findings. Full-speed independent review and owner approval are pending.
+
+### Beat Relay audio timing benchmark
+
+The original 30-second picture uses 19 authored contacts and a synthesized 120 BPM pulse. It rendered 900 frames at 960×540 in 25.4 seconds with two workers. The same encoded picture stream is present in both final AAC/H.264 MP4s, confirmed by identical stream SHA-256 `3000e6f0a052428ca8e9929affe702ec2e38e99c8475a362423ae07884ddb1c4`. The original score and source are editable. The change under test places audible transients at the animation contacts.
+
+| Cut | Decoded onset offset from contact | Meets ±50 ms |
+|---|---|---|
+| Clip start aligned, with source lead-in | +60 ms × 7, +100 ms × 6, +140 ms × 6 | 0/19 |
+| Transient aligned | 0 ms at 10 ms analysis resolution × 19 | 19/19 |
+
+```sh
+node .claude/skills/motion/scripts/render.mjs .claude/skills/motion/examples/beat-relay.html --out studio-output/beat-relay/picture.mp4 --workers 2
+python .claude/skills/entertainment-studio/tests/benchmark_beat_relay.py studio-output/beat-relay/picture.mp4 studio-output/beat-relay/final
+```
+
+This verifies the onset technique on one original synthetic score. The listening judgment and owner approval are open. The independent review of the stick baseline located a partly hidden grip at 3.90–4.10 s, ambiguous planted feet at 6.40 s, and an ending that shows arrival more clearly than crossing at 12.30–14.40 s. Those are the first performance targets for the 30-second stick benchmark.
 
 ### Requested production benchmarks
 
@@ -75,5 +93,9 @@ The six-second, 960×540, 30 fps silent cut took 11.5 seconds to encode, with 18
 | 60-second 3D character short | Six-second procedural mechanism and deterministic seek check | Establish an original rig and skin, believable movement, lip sync and continuity across scenes. Blender command was absent from PATH in this audit. |
 | 60-second science/education animation | Existing Think! preflight and technical route, native pixel and mechanism outputs | Complete a fact-checked viewer-first plan and render a full narrated benchmark with policy-compliant voice and review. |
 | 60-second original comedy episode | Entertainment take assembly, review, cue diagnostics and selection verified on fixture media | Write and act a complete gag with setup, escalation, reaction and payoff. |
-| 30-second music-synchronized production | Real cue alignment and mux timing diagnostics | Render a complete original visual phrasing experiment against a cleared music track. |
+| 30-second music-synchronized production | Beat Relay before/after cuts rendered with original sound; 19/19 aligned in the corrected cut | Full-speed independent listening review and owner review. |
 | Three consistent recurring-character episodes | Stable Entertainment asset IDs and experimental Think! continuity records | Produce a shared character/environment bible, three original cuts and review matching traits at the same beats. |
+
+## Regression results
+
+On the Windows candidate, 317 of 319 podcast/scout tests passed with two skips, 66 Entertainment Studio tests passed, 13 learning tests passed, and 19 motion tests passed. The suite used installed Git Bash to test the existing Bash setup script and local loopback access for mocked VoiceStudio. Compilation and the end-to-end Entertainment Studio browser build, review and export also passed. The real benchmark tests use local binaries and a pinned Three.js package. No remote model or paid render was used.
