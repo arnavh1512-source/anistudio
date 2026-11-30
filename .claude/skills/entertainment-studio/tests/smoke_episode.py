@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
             ((shot, t) for shot in manifest["shots"] for t in (0, 0.6, 1.2, 1.8)), 1)
     ]
     save(ws, manifest)
+    run("ep_build.py", ws, "--precheck")
+    assert (ws / "review/precheck/take.jpg").is_file()
     run("ep_build.py", ws)
     result = load(ws)
     take, = result["takes"]
@@ -34,6 +36,8 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     run("ep_review.py", ws, "--take", take["id"], "--ref", str(ws / take["file"]))
     report = json.loads((ws / "review/auto-review.json").read_text(encoding="utf-8"))
     assert report["take"] == take["id"] and report["sync_total"] == len(manifest["audio_cues"]), report
+    assert report["sync_events_total"] == len(manifest["audio_cues"]), report
+    assert report["sync_events_ok"] == report["sync_events_total"], report
     motion = report["motion_vs_ref"]
     assert motion["ours"] == motion["ref"], motion
     assert (ws / "review/safezones.jpg").is_file()

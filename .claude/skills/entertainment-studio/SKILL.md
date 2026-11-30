@@ -125,11 +125,16 @@ evidence, remaining gaps, and approval status in one place.
 `ep_review.py --ref` uses the current Python for OpenCV, or the executable
 specified by `LEARN_CV_PYTHON`. A reference with zero measured motion
 shows the absolute readings and leaves the relative comparison unavailable.
+Sound review counts distinct cue timestamps. Cues authored on the same
+timestamp, as in A10's synchronized kick and chop, share one event. An onset
+in the final mix can confirm that event's timing, but playback is needed to
+check whether every layer is audible. Compare old sync counts only after
+rerunning review on the same take.
 
 For a local pipeline check, install FFmpeg, the Python test dependencies with
 OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
 the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episode.py`.
-It renders an existing pixel storyboard fixture into a temporary directory,
+It runs the browser precheck and renders an existing pixel storyboard fixture into a temporary directory,
 checks the encoded take, reviews it, and exports the selected take.
 
 ## Rules

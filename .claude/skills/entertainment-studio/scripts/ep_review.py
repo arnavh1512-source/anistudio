@@ -30,13 +30,40 @@ def onsets(samples, sr, rise_db=9.0, floor_db=-40.0, gap=0.08):
 
 
 def match(expected, found, tol=0.05):
-    """For each (id, t) the nearest onset and whether it lands within tol seconds."""
-    rows = []
-    for cid, t in expected:
-        n = min(found, key=lambda o: abs(o - t)) if found else None
-        rows.append({"cue": cid, "t": round(t, 3), "onset": n, "error_ms": None if n is None else round((n - t) * 1000),
-                     "ok": n is not None and abs(n - t) <= tol})
-    return rows
+    """Pair distinct event times with distinct onsets, preferring coverage then timing."""
+    cues = [(cid, round(t * 1000)) for cid, t in expected]
+    events = sorted({t for _, t in cues})
+    onsets_ms = sorted({round(t * 1000) for t in found})
+    limit = round(tol * 1000)
+    # Each cell is (events matched, negative total timing error).
+    scores = [[(0, 0)] * (len(onsets_ms) + 1) for _ in range(len(events) + 1)]
+    for i, event in enumerate(events, 1):
+        for j, onset in enumerate(onsets_ms, 1):
+            best = max(scores[i - 1][j], scores[i][j - 1])
+            error = abs(onset - event)
+            if error <= limit:
+                count, cost = scores[i - 1][j - 1]
+                best = max(best, (count + 1, cost - error))
+            scores[i][j] = best
+
+    paired = {}
+    i, j = len(events), len(onsets_ms)
+    while i and j:
+        event, onset = events[i - 1], onsets_ms[j - 1]
+        error = abs(onset - event)
+        count, cost = scores[i - 1][j - 1]
+        if error <= limit and scores[i][j] == (count + 1, cost - error):
+            paired[event] = onset
+            i, j = i - 1, j - 1
+        elif scores[i][j] == scores[i][j - 1]:
+            j -= 1
+        else:
+            i -= 1
+
+    return [{"cue": cid, "t": t / 1000,
+             "onset": paired[t] / 1000 if t in paired else None,
+             "error_ms": paired[t] - t if t in paired else None,
+             "ok": t in paired} for cid, t in cues]
 
 
 def seam(first, last, thresh=12):
@@ -125,17 +152,20 @@ def review(ws, take_id=None):
     report = {"take": take["id"], "still_steps_pct": still, "phone_low_share_pct": phone, "phone_flags": phone_flags, "duration": dur, "loop": m.get("loop", False), "loop_seam_pct": loop,
               "loop_ok": loop_ok(loop, p95) if m.get("loop") else None, "frame_step_p95_pct": p95,
               "sync_ok": sum(r["ok"] for r in sync), "sync_total": len(sync), "sync": sync,
-              "note": "measured, not watched: misses can be soft swells or cues that start inside a louder sound"}
+              "sync_events_ok": len({r["t"] for r in sync if r["ok"]}),
+              "sync_events_total": len({r["t"] for r in sync}),
+              "note": "Measured from the mix. A shared timestamp confirms timing of the combined event, not audibility of each cue."}
     (ws / "review/auto-review.json").write_text(json.dumps(report, indent=1) + "\n")
     print(f"{take['id']}: {dur}s  loop seam {loop}%{' (ok)' if report['loop_ok'] else '' if report['loop_ok'] is None else ' (CHECK)'}"
-          f"  sync {report['sync_ok']}/{report['sync_total']} within 50 ms  still {still}%  -> review/auto-review.json, review/safezones.jpg")
+          f"  sync {report['sync_events_ok']}/{report['sync_events_total']} events within 50 ms"
+          f"  still {still}%  -> review/auto-review.json, review/safezones.jpg")
     if still > 15:
         print(f"  frozen: {still}% of frame steps have nothing moving (references 1-8%); give every held pose a breath and every hold some life")
     for k in phone_flags:
         print(f"  phone: {k} has {phone[k]}% of its energy below 150 Hz: near-silent on phone speakers")
     for r in sync:
         if not r["ok"]:
-            print(f"  check {r['cue']} at {r['t']}s: nearest onset {r['onset']} ({r['error_ms']} ms)")
+            print(f"  check {r['cue']} at {r['t']}s: no separate onset matched within 50 ms")
     return report
 
 

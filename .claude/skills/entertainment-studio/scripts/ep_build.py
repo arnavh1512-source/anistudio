@@ -358,7 +358,6 @@ def precheck(ws, step=0.25):
     """Frames from every shot of every variant, without rendering video: review/precheck/<variant>.jpg."""
     ws = Path(ws).resolve()
     m = load(ws)
-    grab = REPO / ".claude/skills/think-stick-engine/tools/grab.mjs"
     for var in m["variants"]:
         frames = []
         # clear the last run first: after a page error, old frames left on disk look like a fresh precheck
@@ -369,14 +368,16 @@ def precheck(ws, step=0.25):
             out = ws / f"review/precheck/{var['id']}/{s['id']}"
             out.mkdir(parents=True, exist_ok=True)
             ts = [round(min(s["dur"] - 1 / FPS, i * step), 3) for i in range(int(s["dur"] / step) + 1)]
-            r = subprocess.run(["node", str(grab), str(shot_page(ws, m, s, key).resolve()), str(out.resolve()), *map(str, ts)], capture_output=True, text=True)
-            if r.returncode or "ERR" in r.stdout:
-                sys.exit(f"{s['id']}: page error\n{r.stdout}{r.stderr}")
-            frames += [(s["id"], t, out / f"t{t:06.2f}.png") for t in ts]
+            r = subprocess.run(["node", str(RENDER), str(shot_page(ws, m, s, key)), "--out", str(out),
+                                "--stills", ",".join(map(str, ts))], capture_output=True, text=True)
+            if r.returncode:
+                sys.exit(f"{s['id']}: precheck failed\n{r.stdout}{r.stderr}")
+            frames += [(s["id"], t, out / f"still-{i:02d}.png") for i, t in enumerate(ts)]
         sheet = ws / f"review/precheck/{var['id']}.jpg"
         tile = ",".join(f"{sid} {t:.2f}" for sid, t, _ in frames)
         lst = ws / f"review/precheck/{var['id']}.txt"
-        lst.write_text("".join(f"file '{p.resolve()}'\nduration 1\n" for _, _, p in frames))
+        paths = [p.as_posix().replace("'", "'\\''") for _, _, p in frames]
+        lst.write_text("".join(f"file '{p}'\nduration 1\n" for p in paths), encoding="utf-8")
         cols = 6
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                         "-vf", f"scale=400:-2,tile={cols}x{-(-len(frames) // cols)}", "-frames:v", "1", str(sheet)], check=True)

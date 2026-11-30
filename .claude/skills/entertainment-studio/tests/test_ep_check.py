@@ -182,6 +182,17 @@ class ReviewMeasures(unittest.TestCase):
         self.assertEqual(ep_review.onsets(samples, 16000), [0.0])
         self.assertEqual(ep_review.onsets(np.zeros(16000), 16000), [])
 
+    def test_different_events_cannot_share_an_onset(self):
+        from ep_review import match
+        cues = [("kick", 0.500), ("chop", 0.520), ("layer", 0.500)]
+        rows = match(cues, [0.500])
+        self.assertEqual([r["onset"] for r in rows], [0.500, None, 0.500])
+
+    def test_matching_prefers_two_valid_events_over_one_closer_match(self):
+        from ep_review import match
+        rows = match([("first", 0.050), ("second", 0.100)], [0.000, 0.060])
+        self.assertEqual([r["error_ms"] for r in rows], [-50, -40])
+
     def test_zero_motion_reference_can_be_reported(self):
         import ep_review
         ours = dict(motion_pct=4, camera_moves=0, cuts=1)
