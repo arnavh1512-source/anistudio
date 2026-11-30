@@ -62,7 +62,8 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
 //                         travel and tip far): seg.accent = {fast: 1.5, slow: .6, hold: 2} retimes the clip so its fast parts
 //                         play faster and its slow parts slower, with a hold of `hold` frames on each settled pose; seg.travel
 //                         multiplies how far the hips travel; seg.lean multiplies the body's lean from vertical.
-//                         seg.air = [t0, dur, height] adds a jump arc (scene times) after the ground lock.
+//                         seg.air = [t0, dur, height, tuck, tilt] adds a jump arc (scene times) after the ground lock, with an
+//                         optional tuck (0-1) and tilt (rad, toward the leap) that peak at the top.
 //                         o.ground: every frame the lowest joint is put on the floor (no floating feet or hovering hips after
 //                         a splice; do not use it for jumps).
 //   foldLayer(J, t0, t, o) a body-shot fold that stays: the upper body bends toward the hitter (o.dir), snaps in fast, settles to
@@ -83,7 +84,11 @@ function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push)
   const sh=(J,d)=>{ const o2={}; for(const n in J) o2[n]=[J[n][0]+d,J[n][1],J[n][2]]; return o2 };
   const gr=J=>{ if(!o.ground) return J; let lo=-1e9; for(const n in J) lo=Math.max(lo,J[n][1]); const dy=o.floor-lo; if(Math.abs(dy)<.5) return J; const g={}; for(const n in J) g[n]=[J[n][0],J[n][1]+dy,J[n][2]]; return g };
   // seg.air = [t0, dur, height]: an authored jump arc added after the ground lock (the lock alone would flatten any leap)
-  const air=J=>{ const a=segs[i].air; if(!a) return J; const u=(t-a[0])/a[1]; if(u<=0||u>=1) return J; const dy=4*a[2]*u*(1-u), q={}; for(const n in J) q[n]=[J[n][0],J[n][1]-dy,J[n][2]]; return q };
+  // air[3] = tuck 0-1 (knees and feet pull up toward the hips at the top), air[4] = tilt in rad (the body leans into the leap)
+  const air=J=>{ const a=segs[i].air; if(!a) return J; const u=(t-a[0])/a[1]; if(u<=0||u>=1) return J; const arc=4*u*(1-u), dy=a[2]*arc, q={};
+    const leg=Math.hypot(J.hip[0]-J.anR[0],J.hip[1]-J.anR[1])||1, tk=(a[3]||0)*arc*leg, tilt=(a[4]||0)*arc, [hx,hy]=J.hip, c=Math.cos(tilt), sn=Math.sin(tilt);
+    for(const n in J){ let [px,py,pz]=J[n]; if(/^kn/.test(n)) py-=tk*.45; if(/^(an|to)/.test(n)) py-=tk*.75;
+      const dx=px-hx, dy2=py-hy; q[n]=[hx+dx*c-dy2*sn, hy+dx*sn+dy2*c-dy, pz] } return q };
   const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return air(gr(cur));
   const prev=sh(raw(segs[i-1],t),off[i-1]), k=(t-segs[i].at)/bl, e=k*k*(3-2*k), out={};
   for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return air(gr(out)) }

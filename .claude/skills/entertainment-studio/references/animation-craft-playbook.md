@@ -242,10 +242,10 @@ the choreography). Units are body heights (bh):
 |---|---|---|---|
 | body travel, mean bh/s | 1.85 / 1.60 | 0.30-0.37 | 1.03 / 0.69 |
 | share of frames the body travels | 46% / 40% | 5-13% | 57% / 39% |
-| lean range from vertical (p10-p90) | 131° / 144° | 4-17° | 84° / 16° |
-| action bursts per second | 3.3 / 2.5 | 0-0.8 | 1.8 / 1.1 |
+| lean range from vertical (p10-p90) | 131° / 144° | 4-17° | F04: 87° / 37° (navy's leap now tucks and tilts) |
+| action bursts per second | 3.3 / 2.5 | 0-0.8 | F04: 2.3 / 1.6 |
 | burst length | 2.8 frames | 2-5 | 2.6 / 5.8 |
-| drawing changes | 78%, 24% of them on twos, holds up to 10-16 frames | 100%, no holds | 92% / 89% |
+| drawing changes (camera removed) | 73%, 28-29% of them on twos, holds up to 10-16 frames | 100%, no holds | F04: 80% / 65%, twos 22% / 26% |
 | path arc (bulge vs chord) | 0.13-0.15 | 0.03-0.09 | 0.10 / 0.09 |
 
 What the flow is made of:
@@ -261,7 +261,9 @@ How to get it with captured motion (techniques.js):
 - Use `mixedTwos(poseAt, t, 70)`: twos when slow, ones when fast. Use `speedSmear` on the bursts.
 - Time the exchange in code (when the kick passes, place the jump's peak above the kicking foot).
 
-Still to close: lean and actions per second for the second figure, more twos (24%), held poses, a tuck in the air.
+Closed in F04: twos (22-26% vs 28-29%), drawing-change rate, path arcs, a tucked and tilted leap (`air: [t0, dur, h, tuck, tilt]`).
+Still to close: travel speed (0.7-0.95 vs 1.6-1.85 bh/s), lean range (37-87° vs 131-144°), bursts per second for the second figure.
+Note: stick_motion.py compares masks after removing the camera move; before that fix a following camera made every frame look like a new drawing.
 Re-measure every take with `stick_motion.py`.
 
 ## Pre-render checklist (built from verified mistakes, 2026-11-29)

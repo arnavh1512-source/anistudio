@@ -77,7 +77,9 @@ def measure(video, figs, start=0, end=None, scale_w=640):
             reach = float(np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2).max())
             ch = None
             if n in prev_m and prev_m[n] is not None:
-                a, b = prev_m[n], m; ch = float((a ^ b).sum() / max(1, (a | b).sum()))
+                # shift last frame's mask by the camera move first, so a pan alone does not count as a new drawing
+                a = np.roll(np.roll(prev_m[n], int(round(cam[1])), axis=0), int(round(cam[0])), axis=1); b = m
+                ch = float((a ^ b).sum() / max(1, (a | b).sum()))
             row[n] = {"cx": round(cx, 2), "cy": round(cy, 2), "h": int(hgt), "reach": round(reach, 2), "lean": round(ang, 1), "change": None if ch is None else round(ch, 3), "area": int(m.sum())}
         rows.append(row); prev_g, prev_m = gb, masks; i += 1
     return rows, fps
