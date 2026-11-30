@@ -158,12 +158,29 @@ function drawStickRef(J,col,o={}){ const L=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]
   x.strokeStyle=col; limbs(far); if(o.shade!==false){ x.strokeStyle='rgba(0,0,0,.22)'; limbs(far) }
   x.strokeStyle=col; line(hip,sh); limbs(near); x.fillStyle=col; x.beginPath(); x.arc(hc[0],hc[1],r,0,7); x.fill(); x.restore() }
 // ---- screen effects (owner shared VisualizeMy's effect list, 2026-11-29; these are our own implementations) ----
+//   effectLevel(t, cue)  sample an authored effect level from scene time, independent of frame order.
 //   glitchFX(amt, seed)   digital glitch on the finished frame: horizontal slices shoved sideways + a red/blue channel split.
 //                         amt 0-1. Use for 2-4 frames on a hit, never as a constant look.
 //   crtFX(o)              old-TV look: scanlines, a soft vignette and a faint colour fringe. o = {lines, dark}.
 //   dragTrail(draw, t, o) datamosh-style drag: redraws the subject at earlier times, fading and pulled along its motion, so
 //                         fast moves melt across 2-4 frames. draw(tt, alpha) must draw the subject at time tt.
 //   textPop(str, px, py, t0, t, o) animated text: letters pop in one by one with overshoot, then a small settle and fade.
+function effectLevel(t, cue) {
+  if (cue === undefined) return 0;
+  if (!cue || typeof cue !== 'object' || Array.isArray(cue)) throw new TypeError('effect cue must be an object');
+  const {at, attack = 0, hold = 0, release = .1, intensity = 1} = cue;
+  if (!Number.isFinite(at) || at < 0 || ![attack, hold, release].every(v => Number.isFinite(v) && v >= 0)
+      || !Number.isFinite(intensity) || intensity < 0 || intensity > 1) {
+    throw new RangeError('effect cue needs finite non-negative times and intensity between 0 and 1');
+  }
+  const peak = at + attack, fade = peak + hold, end = fade + release;
+  if (!Number.isFinite(end) || end <= at) throw new RangeError('effect cue needs a finite positive duration');
+  if (t < at || t >= end) return 0;
+  const smooth = k => k * k * (3 - 2 * k);
+  if (t < peak) return intensity * smooth((t - at) / attack);
+  if (t < fade) return intensity;
+  return intensity * (1 - smooth((t - fade) / release));
+}
 function fxRand(n){ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s) }
 function glitchFX(amt,seed=1){ if(amt<=0) return; const c=x.canvas, w=c.width, h=c.height; x.save(); x.setTransform(1,0,0,1,0,0);
   const n=Math.round(6+10*amt); for(let i=0;i<n;i++){ const y=fxRand(seed*31+i)*h, hh=8+fxRand(seed*17+i)*70*amt, dx=(fxRand(seed*7+i)-.5)*180*amt;
@@ -175,7 +192,12 @@ function crtFX(o={}){ const c=x.canvas, w=c.width, h=c.height; x.save(); x.setTr
   x.fillStyle=`rgba(0,0,0,${o.dark??.16})`; const step=o.lines||4; for(let y=0;y<h;y+=step) x.fillRect(0,y,w,step/2);
   const g=x.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,h*.95); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.55)'); x.fillStyle=g; x.fillRect(0,0,w,h);
   x.globalCompositeOperation='screen'; x.globalAlpha=.06; x.drawImage(c,3,0); x.restore() }
-function dragTrail(draw,t,o={}){ const n=o.n||3, dt=o.dt||1/30; for(let k=n;k>=1;k--) draw(t-k*dt,(o.alpha||.35)*(1-(k-1)/n)) }
+function dragTrail(draw, t, o = {}) {
+  const level = o.level ?? 1;
+  if (level <= 0) return;
+  const n = o.n || 3, dt = o.dt || 1/30, alpha = (o.alpha || .35) * level;
+  for (let k = n; k >= 1; k--) draw(t - k * dt, alpha * (1 - (k - 1) / n));
+}
 function textPop(str,px,py,t0,t,o={}){ const u=t-t0, dur=o.dur||.9; if(u<0||u>dur) return; const sz=o.size||90, gap=o.gap||.04;
   x.save(); x.font=`800 ${sz}px ${o.font||'Inst, sans-serif'}`; x.textAlign='center'; x.textBaseline='middle';
   const ws=[...str].map(ch=>x.measureText(ch).width), tw=ws.reduce((a,b)=>a+b,0); let cx=px-tw/2;

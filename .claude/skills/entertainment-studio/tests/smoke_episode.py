@@ -19,6 +19,20 @@ def run(script, workspace, *args):
 with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     ws = Path(tmp)
     manifest = write_workspace(ws, plan("Hello there. General idea.", min_dur=2.6), kit="night")
+    effect_shot = manifest["shots"][1]
+    effect_shot["args"]["effects"] = {"testFlash": {"at": .5, "hold": .15, "release": .15, "intensity": .25}}
+    scene = ws / "scenes" / f"{effect_shot['scene']}.js"
+    handler = f"S[{json.dumps(effect_shot['scene'])}]"
+    with scene.open("a", encoding="utf-8") as script:
+        script.write(f"""
+(() => {{
+  const draw = {handler};
+  {handler} = (p, t, d, args) => {{
+    draw(p, t, d, args);
+    colourSwap(x, effectLevel(t, args.effects?.testFlash), '#ffffff');
+  }};
+}})();
+""")
     manifest["audio_cues"] = [
         {"id": f"C{i}", "shot": shot["id"], "t": t, "kind": "thunk",
          "temporary": True, "note": "Shared-bank cue for pipeline test"}
@@ -76,7 +90,7 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     assert (evidence / "auto-review.json").read_bytes() == previous
 
     del result["audio_cues"][0]["gain"]
-    result["shots"][1]["args"]["line"] = result["shots"][0]["args"]["line"]
+    result["shots"][1]["args"]["effects"]["testFlash"]["intensity"] = .5
     save(ws, result)
     for script, args in [("ep_review.py", []), ("ep_build.py", ["--export"])]:
         stale = subprocess.run([sys.executable, str(SCRIPTS / script), str(ws), *args],
@@ -88,6 +102,8 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     result = load(ws)
     updated, = result["takes"]
     assert updated["qc"] == "PASS", updated
+    assert updated["shots"][0]["clip_sha256"] == take["shots"][0]["clip_sha256"]
+    assert updated["shots"][1]["clip_sha256"] != take["shots"][1]["clip_sha256"]
     assert updated["sha256"] != take["sha256"]
     assert updated["file"] != take["file"]
     assert sha(original_media) == take["sha256"]
