@@ -10,17 +10,49 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep_build import asset_file, audio_inputs, picture_problems, require_current_audio, resolve, sha  # noqa: E402
 
 ASSET_ID = re.compile(r"^[A-Z]{2,4}-(CHAR|WARD|PROP|LOC|STYLE)-[A-Z0-9]+(-[A-Z0-9]+)*$")
+AD_BEATS = ("need", "reveal", "demonstration", "payoff", "brand")
 
 
-def check(ws):
+def ad_checks(m):
+    ad = m.get("ad")
+    if not isinstance(ad, dict):
+        return ["product-ad requires an ad brief"]
+    errors = []
+    for field in ("audience", "benefit", "call_to_action"):
+        if not isinstance(ad.get(field), str) or not ad[field].strip():
+            errors.append(f"ad.{field} is required")
+    shots = m.get("shots", [])
+    beats = [s.get("ad_beat") for s in shots]
+    if any(b not in AD_BEATS for b in beats) or tuple(dict.fromkeys(beats)) != AD_BEATS or beats != sorted(beats, key=AD_BEATS.index):
+        errors.append("ad shots must progress through need, reveal, demonstration, payoff and brand")
+    for field, kind in (("identity", "style"), ("product", "prop")):
+        pin = ad.get(field)
+        if not isinstance(pin, dict) or not any(
+            a.get("kind") == kind and a.get("id") == pin.get("asset")
+            and any(v.get("v") == pin.get("v") for v in a.get("versions", [])) for a in m.get("assets", [])
+        ):
+            errors.append(f"ad.{field} needs a registered {kind} asset version")
+            continue
+        for shot in shots:
+            versions = [u.get("v") for u in shot.get("uses", []) if u.get("asset") == pin["asset"]]
+            required = field == "identity" or shot.get("ad_beat") != "need"
+            if (required or versions) and versions != [pin["v"]]:
+                errors.append(f"{shot['id']} must use the pinned ad {field} version")
+    return errors
+
+
+def check(ws, *, plan_only=False):
     ws = Path(ws)
     err = []
     try:
         m = json.loads((ws / "workspace.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         return [f"workspace.json unreadable: {e}"]
-    if m.get("profile") != "entertainment-ip":
+    if m.get("profile") not in ("entertainment-ip", "product-ad"):
         return [f"profile is {m.get('profile')!r}: Think! (educational) work uses the Think! tools and gates, not these checks"]
+
+    if m["profile"] == "product-ad":
+        err.extend(ad_checks(m))
 
     sc = m.get("script", {})
     p = ws / sc.get("path", "")
@@ -77,7 +109,7 @@ def check(ws):
             err.append(f"cue {c['id']}: dur must be a positive number of seconds")
         if c.get("temporary") and not c.get("note"):
             err.append(f"cue {c['id']} is temporary but has no note saying why")
-    if err:
+    if err or plan_only:
         return err  # later checks rely on the plan being sound
 
     takes = {t["id"]: t for t in m.get("takes", [])}

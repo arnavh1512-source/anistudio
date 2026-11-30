@@ -134,6 +134,8 @@ def render_key(ws, m, shot, *, version=RENDER_KEY_VERSION):
     for p in (ENGINE / "stick.html", ENGINE / "faces.js", common, scene):
         h.update(p.read_bytes())
     h.update(json.dumps({k: shot.get(k) for k in ("id", "scene", "dur", "args", "uses")}, sort_keys=True).encode())
+    if shot.get("paper_grain") is False:
+        h.update(b"paper-grain:off")
     uses_shots = uses_shots_js(ws, shot) if version == 1 else uses_file(ws, shot, SHOTS_JS)
     if uses_shots:
         h.update(SHOTS_JS.read_bytes())
@@ -201,10 +203,12 @@ def shot_page(ws, m, shot, key):
     """Engine rig with the timeline replaced by one shot (local time), its scene and its asset versions."""
     film = Path(ws) / "film"
     (film / "fonts").mkdir(parents=True, exist_ok=True)
-    for f in FONTS.glob("InstrumentSans-*.ttf"):
-        shutil.copy(f, film / "fonts" / f.name)
-    for f in (ENGINE_ES / "fonts").glob("*.ttf"):  # style-kit fonts (dossier: Anton OFL, Special Elite Apache-2.0)
-        shutil.copy(f, film / "fonts" / f.name)
+    fonts = [*FONTS.glob("InstrumentSans-*.ttf"), *(ENGINE_ES / "fonts").glob("*.ttf")]
+    for font in fonts:
+        dest = film / "fonts" / font.name
+        # Chromium can still have a font open when the next shot page is prepared on Windows.
+        if not dest.is_file() or dest.read_bytes() != font.read_bytes():
+            shutil.copy(font, dest)
     shutil.copy(ENGINE / "faces.js", film / "faces.js")
     shutil.copy(OVERLAY, film / "overlay.js")
     shutil.copy(SHOTS_JS, film / "shots.js")
@@ -247,8 +251,8 @@ def shot_page(ws, m, shot, key):
   const sd=tm&&tm.scene_dur||d, ts=tm?Math.max(0,Math.min(sd-1e-3,tm.keys?ramp(tm.keys):tm.from+(tm.to-tm.from)*t/d)):t; NOW=ts; CAMZ=1; CAMX=0;
   const draw=()=>{ x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.fillStyle=PAPER; x.fillRect(0,0,W,H); S[SH.scene](ts/sd,ts,sd,SH.args||{}) };
   SHAKE=0; draw(); if(SHAKE>0){ const sk=SHAKE; SHAKE=sk; draw() }
-  // pixel-art shots (pixelStage sets PIXEL_ART) skip the paper grain: noise over art pixels breaks the pixel look
-  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; if(!window.PIXEL_ART) x.drawImage(grain(),0,0,W,H); ovDraw(SH,tOv);
+  // Pixel art and explicitly clean shots skip the paper grain.
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; if(!window.PIXEL_ART && SH.paper_grain!==false) x.drawImage(grain(),0,0,W,H); ovDraw(SH,tOv);
   if(!window.SHOT.tag) return; x.font='700 24px Inst'; const tw=x.measureText(window.SHOT.tag).width; x.fillStyle='rgba(20,20,24,.62)'; x.fillRect(28,26,tw+28,40); x.fillStyle='#f6f2e9'; x.textBaseline='middle'; x.fillText(window.SHOT.tag,42,47) };
 document.fonts.ready.then(()=>seek(0));
 </script></body></html>
@@ -441,11 +445,19 @@ def build_take(ws, m, variant, inputs, output):
              "qc": report["status"], "shots": rows, "render_key_version": RENDER_KEY_VERSION}, log)
 
 
+def require_ad_plan(ws, m):
+    if m.get("profile") == "product-ad":
+        from ep_check import check
+        if problems := check(ws, plan_only=True):
+            raise SystemExit("Product ad plan failed:\n- " + "\n- ".join(problems))
+
+
 def build(ws):
     ws = Path(ws).resolve()
     manifest = ws / "workspace.json"
     original = manifest.read_bytes()
     m = json.loads(original)
+    require_ad_plan(ws, m)
     try:
         inputs = audio_inputs(ws, m["audio_cues"])
         provenance = audio_provenance(inputs)
@@ -492,6 +504,7 @@ def precheck(ws, step=0.25):
     """Frames from every shot of every variant, without rendering video: review/precheck/<variant>.jpg."""
     ws = Path(ws).resolve()
     m = load(ws)
+    require_ad_plan(ws, m)
     for var in m["variants"]:
         frames = []
         # clear the last run first: after a page error, old frames left on disk look like a fresh precheck
@@ -521,10 +534,21 @@ def precheck(ws, step=0.25):
 def export(ws):
     ws = Path(ws).resolve()
     m = load(ws)
+    require_ad_plan(ws, m)
     sel = m.get("selected") or sys.exit("no selected take: review the takes and record selected.take and selected.reason first")
     take = next((t for t in m["takes"] if t["id"] == sel.get("take")), None)
     if take is None:
         raise SystemExit(f"Selected take {sel.get('take')} does not exist. Select a built take before exporting.")
+    if m.get("profile") == "product-ad":
+        review = ws / "review" / "takes" / take["id"] / "auto-review.json"
+        try:
+            report = json.loads(review.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = {}
+        if not isinstance(report, dict) or report.get("take_sha256") != take["sha256"] or report.get("take") != take["id"]:
+            raise SystemExit("Review the current product ad take with ep_review.py before exporting.")
+        if take.get("qc") not in ("PASS", "WARN"):
+            raise SystemExit("Resolve the product ad's blocking QC findings before exporting.")
     if take.get("audio_provenance") is not None:
         try:
             require_current_audio(take, audio_inputs(ws, m["audio_cues"]))

@@ -63,6 +63,45 @@ class EpCheck(unittest.TestCase):
             m["profile"] = "think"; save(ws, m)
             self.assertIn("Think!", check(ws)[0])
 
+    def test_product_ad_pins_identity_and_product_before_render(self):
+        import runpy
+        make_workspace = runpy.run_path(str(Path(__file__).resolve().parents[1] / "examples/make_dial_ad.py"))["make_workspace"]
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            make_workspace(ws)
+            m = ep_build.load(ws)
+            self.assertEqual(sum(shot["dur"] for shot in m["shots"]), 30)
+            self.assertEqual(check(ws, plan_only=True), [])
+            m["shots"][2]["uses"].pop()
+            m["shots"][3]["ad_beat"] = "need"
+            save(ws, m)
+            errors = check(ws, plan_only=True)
+            self.assertTrue(any("A03 must use the pinned ad product version" in e for e in errors))
+            self.assertTrue(any("must progress" in e for e in errors))
+            with self.assertRaisesRegex(SystemExit, "Product ad plan failed"):
+                ep_build.build(ws)
+
+    def test_product_ad_export_requires_a_review_of_the_current_take(self):
+        import runpy
+        make_workspace = runpy.run_path(str(Path(__file__).resolve().parents[1] / "examples/make_dial_ad.py"))["make_workspace"]
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            make_workspace(ws)
+            m = ep_build.load(ws)
+            m["takes"] = [{"id": "T-spot", "sha256": "current"}]
+            m["selected"] = {"take": "T-spot"}
+            report = ws / "review/takes/T-spot/auto-review.json"
+            report.parent.mkdir(parents=True)
+            report.write_text('{"take":"T-spot","take_sha256":"previous"}', encoding="utf-8")
+            save(ws, m)
+            with self.assertRaisesRegex(SystemExit, "Review the current product ad take"):
+                ep_build.export(ws)
+            report.write_text('{"take":"T-spot","take_sha256":"current"}', encoding="utf-8")
+            m["takes"][0]["qc"] = "FAIL"
+            save(ws, m)
+            with self.assertRaisesRegex(SystemExit, "blocking QC findings"):
+                ep_build.export(ws)
+
     def test_edited_script_or_asset_breaks_the_pin(self):
         with tempfile.TemporaryDirectory() as td:
             ws, _ = workspace(td)
@@ -122,6 +161,14 @@ class EpCheck(unittest.TestCase):
             no_tag = ep_build.render_key(ws, m, shot)
             m["audio_cues"][0]["temporary"] = True
             self.assertEqual(ep_build.render_key(ws, m, shot), no_tag)
+
+    def test_paper_grain_override_changes_only_the_opted_out_shot(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            shot = m["shots"][0]
+            base = ep_build.render_key(ws, m, shot)
+            self.assertEqual(ep_build.render_key(ws, m, {**shot, "paper_grain": True}), base)
+            self.assertNotEqual(ep_build.render_key(ws, m, {**shot, "paper_grain": False}), base)
 
     def test_replacing_a_shared_scene_image_changes_the_picture_key(self):
         with tempfile.TemporaryDirectory() as td:
@@ -235,6 +282,16 @@ class CueFiles(unittest.TestCase):
 
 
 class VerticalPages(unittest.TestCase):
+    def test_repeated_shot_pages_reuse_unchanged_fonts(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            shot = m["shots"][0]
+            ep_build.shot_page(ws, m, shot, "k1")
+            with patch.object(ep_build.shutil, "copy", wraps=ep_build.shutil.copy) as copy:
+                ep_build.shot_page(ws, m, shot, "k2")
+                self.assertTrue(copy.called)
+                self.assertFalse(any(Path(c.args[0]).suffix == ".ttf" for c in copy.call_args_list))
+
     def test_vertical_reel_page_and_key(self):
         with tempfile.TemporaryDirectory() as td:
             ws, m = workspace(td)

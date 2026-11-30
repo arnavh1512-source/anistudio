@@ -18,6 +18,7 @@ An additional 82 local tests passed across Think! production rules, studio loop,
 |---|---|---|
 | Think! educational production | `CLAUDE.md`, viewer-first plan, source evidence, fixed channel identity and approved voice, measured narration, pilot review | `studio_loop.py` coordinates native HTML motion and approved imports. `assemble.py`, `qc_video.py`, `review_frames.py` and delivery tools verify and package a cut. |
 | Entertainment IP | `workspace.json` links script revision, stable asset version IDs, scenes, `args`, cues and timing variants. Editorial identity is per series. | `ep_build.py` renders keyed shots and publishes completed takes. `ep_review.py` derives measurements from the exact file. `ep_check.py` validates the linked inputs, selection and export. |
+| Standalone product ads | `product-ad` reuses the Entertainment Studio workspace. The ad brief pins its brand identity and product versions and names the audience, benefit, and call to action. | The same precheck, shot cache and take workflow applies. The export verifies the current take review and blocks unresolved technical failures. |
 | Craft practice | `learn.py` uses the curriculum, reference, exact time window and criterion list. The coach, builder and critic have distinct roles. | A measured attempt links reference and take hashes to the critic's verdict. Verified mistakes or recipes go through `record_lesson.py`. The scoreboard records outcomes. Level 4 requires owner review of production use. |
 
 The common interchange is a time-addressable scene or a rendered picture clip. The existing HTML contract exposes `window.MOTION` and `seek(t)`. Both main routes already use shared assembly and QC. Preserve their separate approval logic. Optional adapters can produce input media without owning selection, exports or the publishing decision.
@@ -88,12 +89,18 @@ This verifies the onset technique on one original synthetic score. The listening
 
 | Benchmark | Current evidence | Remaining work |
 |---|---|---|
-| 30-second cinematic product advertisement | Product-reveal drill criteria and a reusable identity format | Produce an original product, demonstration, audio mix and graded cut. |
+| 30-second cinematic product advertisement | Mica Field Arc Dial Lamp, a 900-frame 1080×1920 illustrated ad with a five-beat plan, original assets and original synthesized sound | Shorten or motivate the long reveal and payoff holds before release. Independent full-speed review and owner approval are open. |
 | 60-second 3D character short | Six-second procedural mechanism and deterministic seek check | Establish an original rig and skin, believable movement, lip sync and continuity across scenes. Blender command was absent from PATH in this audit. |
 | 60-second science/education animation | Existing Think! preflight and technical route, native pixel and mechanism outputs | Complete a fact-checked viewer-first plan and render a full narrated benchmark with policy-compliant voice and review. |
 | 60-second original comedy episode | Entertainment take assembly, review, cue diagnostics and selection verified on fixture media | Write and act a complete gag with setup, escalation, reaction and payoff. |
 | 30-second music-synchronized production | Beat Relay before/after cuts rendered with original sound; 19/19 aligned in the corrected cut | Full-speed independent listening review and owner review. |
 | Three consistent recurring-character episodes | Stable Entertainment asset IDs and experimental Think! continuity records | Produce a shared character/environment bible, three original cuts and review matching traits at the same beats. |
+
+### Mica Field product-ad verification
+
+The original fictional spot uses the [product-ad workspace generator](../.claude/skills/entertainment-studio/examples/make_dial_ad.py). Its first full build took 311.2 seconds on Windows. The foley-only cut failed for dead air. Adding a music bed removed the silence, but the constant bed hid all three onset detections. Ducking the bed around the cuts and dial turn recovered all three events at +10 ms against the authored timeline. The final encoded mix reported 0 ms maximum matched transient shift from the WAV at 10 ms analysis resolution. All five picture clips were reused during the audio revisions.
+
+Phone-size frames at 0.8, 5.3, 13.5, 19.9 and 26.0 seconds show the dim page, the product reveal, the dial grip, the page turn and the brand. The hand silhouette is simple, and the reveal and payoff contain long holds. The final take remains `WARN` for motion cadence. The workspace and export checks passed, with no blocking QC errors. Export SHA-256 `ef57b1c8105a2640fbef8dea668e49dc8b485d5a552e2c0d3ec5bb4434708917`.
 
 ## Regression results
 

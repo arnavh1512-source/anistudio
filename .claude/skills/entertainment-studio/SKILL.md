@@ -1,6 +1,6 @@
 ---
 name: entertainment-studio
-description: Entertainment IP profile for FounderNotes (scripted comedy and story series such as Half Landing), separate from Think! educational videos. One episode workspace links the script revision, reusable assets with stable IDs and versions, the shot plan, audio cues, rendered takes, the selected take and the export. Shots render one by one into a cache, so variants reuse identical shots and a revised shot re-renders alone. Use for script-to-animatic work on Entertainment IP episodes. Think! remains the default for educational work.
+description: FounderNotes studio for Entertainment IP and standalone product ads, with an episode workspace linking the script, versioned assets, shot plan, audio cues, takes, review and export. Unchanged shots are reused across takes. Think! keeps its own educational production workflow.
 ---
 
 # Entertainment Studio
@@ -108,6 +108,31 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 **Checks built from our mistakes (run by `ep_review.py`)**
 - `scripts/shot_scale.mjs <ws> [<take-id>]` seeks each shot of the chosen take to its midpoint. It reports shots without `frameShot` as unchecked and flags subjects below their framing threshold (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip).
 - `ep_review.py --ref <video> [--window T0 T1]` compares motion inside the picture, camera moves and cuts with the reference. It flags motion more than 25% below the reference; our frames have measured 2-7x stiller than every reference.
+
+## Product ads
+
+Set `"profile": "product-ad"` for a standalone ad. Use the existing
+studio precheck, take builder, reviewer and export. Fill in `ad.audience`,
+`ad.benefit` and `ad.call_to_action`. Pin `ad.identity` to a `style` asset and
+`ad.product` to a `prop` asset using `{"asset": "…", "v": 1}`. Use the same
+identity in every shot, and the same product from the reveal onward. The
+opening may show the need before the product appears.
+
+Label each shot `ad_beat` with `need`, `reveal`, `demonstration`, `payoff` or
+`brand`, in that order. A beat can have several shots. Read the asset data
+through `window.ASSETS` to keep geometry and identity consistent. A shot may
+set `paper_grain: false` for clean product illustration. Its clip key tracks
+that setting.
+
+Open the current rendered take at phone size and check the first clear view
+of the product, the action that proves the benefit, and the final brand and
+call to action. Export requires the technical review to match the selected
+take's bytes and QC to have no blocking errors. Record any review warnings,
+playback observations and owner approval separately.
+
+Use `python .claude/skills/entertainment-studio/examples/make_dial_ad.py <empty-workspace>`
+from the repo root to reproduce the original 30-second Mica Field example.
+It includes an original synthesized score and cue sounds.
 
 ## Vertical Reels and Shorts
 

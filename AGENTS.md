@@ -5,7 +5,8 @@ These instructions carry the same workflow into Codex sessions.
 
 - Choose the route first. Think! educational work starts with the viewer-first
   plan. Scripted Entertainment IP uses the [Entertainment Studio skill](.claude/skills/entertainment-studio/SKILL.md)
-  only when the workspace declares that profile. Standalone craft practice uses the
+  when the workspace declares `entertainment-ip`. Standalone product ads use the
+  same studio with `product-ad` and its own brand assets and review. Standalone craft practice uses the
   [learning engine](.claude/skills/animation-learning-engine/SKILL.md).
 - Before planning animation, read the [craft playbook](.claude/skills/entertainment-studio/references/animation-craft-playbook.md)
   and the existing [mistakes](.claude/memory/mistakes_and_pitfalls.md) and
