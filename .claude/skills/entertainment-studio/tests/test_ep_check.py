@@ -1,6 +1,7 @@
 """Entertainment checks: every link from script to export must hold, and only Entertainment IP workspaces use them."""
 import hashlib, json, sys, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import ep_build  # noqa: E402
@@ -180,6 +181,33 @@ class EpCheck(unittest.TestCase):
             self.assertTrue(any("foley source changed" in e for e in check(ws)))
             foley.unlink()
             self.assertTrue(any("foley source changed" in e for e in check(ws)))
+
+    def test_failed_second_variant_does_not_replace_a_completed_build(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            manifest = ws / "workspace.json"
+            original = manifest.read_bytes()
+            old_take = ws / m["takes"][0]["file"]
+            old_export = ws / m["export"]["file"]
+            calls = []
+
+            def build_variant(_ws, _manifest, variant, _inputs, output):
+                calls.append(variant)
+                if variant == "long":
+                    raise RuntimeError("second variant failed after first assembled")
+                output.mkdir()
+                (output / "take.mp4").write_bytes(b"unpublished replacement")
+                return {"id": f"T-{variant}"}, []
+
+            with patch.object(ep_build, "build_take", side_effect=build_variant):
+                with self.assertRaisesRegex(RuntimeError, "second variant failed"):
+                    ep_build.build(ws)
+            self.assertEqual(calls, ["short", "long"])
+            self.assertEqual(manifest.read_bytes(), original)
+            self.assertEqual(old_take.read_bytes(), b"short")
+            self.assertEqual(old_export.read_bytes(), b"long")
+            self.assertEqual(list((ws / "takes/builds").iterdir()), [])
+            self.assertEqual(list((ws / "takes").glob(".stage-*")), [])
 
 
 

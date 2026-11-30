@@ -9,7 +9,7 @@ shot re-renders alone.
     python3 ep_build.py <workspace>             render missing shots, assemble takes, run QC
     python3 ep_build.py <workspace> --export    copy the selected take to export/
 """
-import argparse, hashlib, json, re, shutil, subprocess, sys
+import argparse, hashlib, json, re, shutil, subprocess, sys, tempfile, uuid
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
@@ -40,7 +40,15 @@ def load(ws):
 
 
 def save(ws, m):
-    (Path(ws) / "workspace.json").write_text(json.dumps(m, indent=1) + "\n")
+    manifest = Path(ws) / "workspace.json"
+    temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=manifest.parent, delete=False)
+    try:
+        with temp:
+            json.dump(m, temp, indent=1)
+            temp.write("\n")
+        Path(temp.name).replace(manifest)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
 
 
 def vertical(m):
@@ -394,59 +402,87 @@ def normalize_once(src, dst, lufs, tp):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", af, "-ar", "48000", str(dst)], check=True)
 
 
+def build_take(ws, m, variant, inputs, output):
+    rows, log = [], []
+    output.mkdir()
+    shots = resolve(m, variant)
+    for shot in shots:
+        key, clip, fresh = render_shot(ws, m, shot)
+        log.append(f"{variant:>12} {shot['id']}: {'RENDERED' if fresh else 'reused  '} {clip.name}")
+        rows.append({"id": shot["id"], "dur": shot["dur"], "render_key": key,
+                     "clip": str(clip.relative_to(ws)), "clip_sha256": sha(clip),
+                     "uses": [{**u, "sha256": sha(asset_file(ws, m, u["asset"], u["v"]))} for u in shot.get("uses", [])]})
+    clips = [ws / row["clip"] for row in rows]
+    audio = output / "mix.wav"
+    starts, total = build_audio(inputs, shots, clips, audio)
+    take = output / "take.mp4"
+    fmt = "vertical" if vertical(m) else "square" if square(m) else "horizontal"
+    subprocess.run([sys.executable, str(SCRIPTS / "assemble.py"), "--scenes", *map(str, clips), "--narration", str(audio),
+                    "--out", str(take), "--format", "landscape" if fmt == "horizontal" else fmt],
+                   check=True, stdout=subprocess.DEVNULL)
+    # Keep the measured mix (A13 lost 2.2 LU when assembly normalized it again).
+    mux = output / "mux.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(take), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", str(mux)], check=True)
+    mux.replace(take)
+    qc = output / "qc.json"
+    subprocess.run([sys.executable, str(SCRIPTS / "qc_video.py"), str(take), "--min-duration", "5",
+                    "--format", fmt, "--json", str(qc), "--sheet", str(output / "sheet.jpg")],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for row in rows:
+        row["start"] = round(starts[row["id"]], 3)
+    if not qc.is_file():
+        raise SystemExit(f"T-{variant}: QC did not produce a report. The previous build is still available.")
+    report = json.loads(qc.read_text(encoding="utf-8"))
+    digest = sha(take)
+    if report.get("video_sha256") != digest:
+        raise SystemExit(f"T-{variant}: QC report does not match the assembled take.")
+    return ({"id": f"T-{variant}", "variant": variant, "sha256": digest, "duration": round(duration(take), 3),
+             "qc": report["status"], "shots": rows, "render_key_version": RENDER_KEY_VERSION}, log)
+
+
 def build(ws):
     ws = Path(ws).resolve()
-    m = load(ws)
+    manifest = ws / "workspace.json"
+    original = manifest.read_bytes()
+    m = json.loads(original)
     try:
         inputs = audio_inputs(ws, m["audio_cues"])
         provenance = audio_provenance(inputs)
     except (ValueError, OSError) as exc:
         raise SystemExit(str(exc)) from exc
     previous_takes = {take["id"]: take["sha256"] for take in m.get("takes", [])}
+    if not m["variants"]:
+        raise SystemExit("No variants to build. Add a variant to workspace.json.")
     m["takes"], log = [], []
-    py = sys.executable
-    for var in m["variants"]:
-        shots = resolve(m, var["id"])
-        rows = []
-        for s in shots:
-            key, clip, fresh = render_shot(ws, m, s)
-            log.append(f"{var['id']:>12} {s['id']}: {'RENDERED' if fresh else 'reused  '} {clip.name}")
-            rows.append({"id": s["id"], "dur": s["dur"], "render_key": key, "clip": str(clip.relative_to(ws)), "clip_sha256": sha(clip),
-                         "uses": [{**u, "sha256": sha(asset_file(ws, m, u["asset"], u["v"]))} for u in s.get("uses", [])]})
-        clips = [ws / r["clip"] for r in rows]
-        audio = ws / f"takes/{var['id']}-audio.wav"
-        starts, total = build_audio(inputs, shots, clips, audio)
-        take = ws / f"takes/{var['id']}.mp4"
-        subprocess.run([py, str(SCRIPTS / "assemble.py"), "--scenes", *map(str, clips), "--narration", str(audio), "--out", str(take),
-                        "--format", "vertical" if vertical(m) else "square" if square(m) else "landscape"],
-                       check=True, stdout=subprocess.DEVNULL)
-        # assemble.py runs its own single-pass loudnorm, which pulls sparse foley back down (A13: -14.0 -> -16.2 LUFS);
-        # put our measured two-pass audio back into the take (picture copied untouched)
-        fixed = take.with_suffix(".mux.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(take), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", str(fixed)], check=True)
-        fixed.replace(take)
-        qc = ws / f"takes/{var['id']}-qc.json"
-        qc.unlink(missing_ok=True)
-        subprocess.run([py, str(SCRIPTS / "qc_video.py"), str(take), "--min-duration", "5", "--format", "vertical" if vertical(m) else "square" if square(m) else "horizontal", "--json", str(qc), "--sheet", str(ws / f"takes/{var['id']}-sheet.jpg")],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for r in rows:
-            r["start"] = round(starts[r["id"]], 3)
-        m["takes"].append({"id": f"T-{var['id']}", "variant": var["id"], "file": str(take.relative_to(ws)), "sha256": sha(take),
-                           "duration": round(duration(take), 3), "qc": json.loads(qc.read_text(encoding="utf-8"))["status"] if qc.exists() else "NOT RUN",
-                           "shots": rows, "audio_provenance": provenance, "render_key_version": RENDER_KEY_VERSION})
-    try:
-        require_current_audio({"audio_provenance": provenance}, audio_inputs(ws, m["audio_cues"]))
-    except (ValueError, OSError) as exc:
-        raise SystemExit(f"Audio changed during build: {exc}") from exc
-    selected = (m.get("selected") or {}).get("take")
-    if selected:
-        current = next((t["sha256"] for t in m["takes"] if t["id"] == selected), None)
-        if current is None or current != previous_takes.get(selected):
-            m.pop("selected", None)
-            m.pop("export", None)
-            print(f"{selected} changed: review and select the rebuilt take before exporting")
-    save(ws, m)
+    builds = ws / "takes" / "builds"
+    builds.mkdir(parents=True, exist_ok=True)
+    published = builds / uuid.uuid4().hex
+    with tempfile.TemporaryDirectory(prefix=".stage-", dir=builds.parent) as scratch:
+        stage = Path(scratch) / "build"
+        stage.mkdir()
+        for i, var in enumerate(m["variants"], 1):
+            slot = f"{i:02d}"
+            take, messages = build_take(ws, m, var["id"], inputs, stage / slot)
+            take["file"] = (published / slot / "take.mp4").relative_to(ws).as_posix()
+            take["audio_provenance"] = provenance
+            m["takes"].append(take)
+            log.extend(messages)
+        try:
+            require_current_audio({"audio_provenance": provenance}, audio_inputs(ws, m["audio_cues"]))
+        except (ValueError, OSError) as exc:
+            raise SystemExit(f"Audio changed during build: {exc}") from exc
+        selected = (m.get("selected") or {}).get("take")
+        if selected:
+            current = next((t["sha256"] for t in m["takes"] if t["id"] == selected), None)
+            if current is None or current != previous_takes.get(selected):
+                m.pop("selected", None)
+                m.pop("export", None)
+                log.append(f"{selected} changed: review and select the rebuilt take before exporting")
+        if manifest.read_bytes() != original:
+            raise SystemExit("Workspace changed during build. Run the build again with the current manifest.")
+        stage.replace(published)
+        save(ws, m)
     print("\n".join(log))
     for t in m["takes"]:
         print(f"{t['id']}: {t['duration']}s  QC {t['qc']}  {t['file']}")

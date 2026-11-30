@@ -7,7 +7,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from ep_build import load, save
+from ep_build import load, save, sha
 from ep_check import check
 from pixel_storyboard import plan, write_workspace
 
@@ -31,7 +31,8 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     run("ep_build.py", ws)
     result = load(ws)
     take, = result["takes"]
-    qc = json.loads((ws / "takes/take-qc.json").read_text(encoding="utf-8"))
+    original_media = ws / take["file"]
+    qc = json.loads(original_media.with_name("qc.json").read_text(encoding="utf-8"))
     assert take["qc"] == qc["status"] == "PASS", qc
     shot = take["shots"][1]
     window = (shot["start"], shot["start"] + shot["dur"])
@@ -88,6 +89,8 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     updated, = result["takes"]
     assert updated["qc"] == "PASS", updated
     assert updated["sha256"] != take["sha256"]
+    assert updated["file"] != take["file"]
+    assert sha(original_media) == take["sha256"]
     assert "selected" not in result and "export" not in result
     assert (evidence / "auto-review.json").read_bytes() == previous
     assert not (problems := check(ws)), problems

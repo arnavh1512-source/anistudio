@@ -21,7 +21,7 @@ scenes/_common.js     drawing helpers shared by every shot of the episode
 scenes/<scene>.js     one file per shot scene (so a change re-renders only that shot)
 film/                 generated per-shot pages (engine rig + one scene); do not edit
 takes/clips/          rendered shot clips, named <shot>-<render key>.mp4 (the cache)
-takes/<variant>.mp4   assembled takes
+takes/builds/         completed take generations; workspace.json links to each current MP4
 export/               the approved take, copied with its labels (e.g. TEMP-AUDIO)
 review/               review notes, frames and small-screen checks
 ```
@@ -152,6 +152,12 @@ and the dossier image bank. The first rebuild from an older workspace uses
 new cache keys. After that, an edit limited to one shot reuses its neighbors.
 If a rebuilt take differs from the selected file, review and select it again.
 The previous export and review files stay on disk for comparison.
+
+Assembly and QC write into a staging folder. If any variant fails to build or
+QC cannot produce evidence, the previous take files and manifest stay in
+place. After all variants finish, the manifest switches to the new generation.
+Completed generations keep their MP4, mix and QC report together for review.
+Older workspaces can keep referencing their original take paths.
 
 For a local pipeline check, install FFmpeg, the Python test dependencies with
 OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
