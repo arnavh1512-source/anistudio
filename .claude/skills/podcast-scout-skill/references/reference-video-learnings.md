@@ -207,3 +207,14 @@ built on a 1-2-3-4 progress row: the light (one low warm sun), the camera (low a
 pastel box buildings with window grids, flat soft shading, golden-hour haze, sparkling water with sailboats, an airship.
 Feasible in browser 3D (three.js) for free with our own city and message; the cards and progress row are 2D overlays we
 already have. Not proof of what drives views; the offer and branding are theirs and are not copied.
+
+## 2026-11-30: owner-supplied clips reference-ig-10 (code-drawn night village promo) and reference-ig-11 (vintage dossier explainer)
+
+- ig-10 (24 s, same creator family as ig-02/ig-09): a picture in a frame gains "LIGHT", "DEPTH", "LIFE" as panels open,
+  then the camera glides in ("now it's a film"). It states every frame is drawn in code, no AI video model: lantern glow,
+  layered parallax and haze, fireflies, moving water and reflections. Directly in our engine's range.
+- ig-11 (139 s, parasitic wasp and cockroach): vintage scientific field notes on aged paper. About 18 shots (median 5.6 s),
+  local motion 1.8%, slow pushes; graphics animate onto one page in sync with the narration (word-by-word condensed
+  headlines with a red word, typed tags, a terminal progress bar, a slammed red stamp, checklists with hand-drawn red
+  marks, halftone illustrations). Learned into `entertainment-studio/engine/dossier.js` and `references/dossier-style.md`.
+Candidates to test, not proof of what drives views.

@@ -72,6 +72,9 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - Script to pixel animatic: `scripts/pixel_storyboard.py` (Pixelle-Video's storyboard structure, Apache-2.0, our own code, no hosted AI) splits a script or reads narration timings and writes a pixel workspace with one starter shot per segment and a `storyboard.md`.
 - Generic pixel effects: `P.spark`, `P.dust`, `P.flash`, `P.shake`, `P.ghosts`, `onTwos`. Demo: `studio-output/pixel-demo/ws/scenes/pb01.js`. Tests: `tests/test_pixel.py`.
 
+**`engine/dossier.js`: vintage scientific field-notes style (reference-ig-11). Read `references/dossier-style.md`.**
+- `dsPaper`, `dsHeadline` (Anton), `dsStrike`, `dsTag` (Special Elite), `dsTerminal`, `dsStamp`, `dsChecklist`, `dsCircle`, `dsArrow`, `dsHalftone`, `dsShadow`. The fonts in `engine/fonts/` are copied to every shot page and awaited before drawing. Study: `studio-output/dossier-study/`.
+
 **`engine/shots.js`: shot sizes and stick rules**
 - `frameShot('CU'|'MCU'|'MS'|'WS'|'TWO', [jointsOf(X,pose,s,{dir})], bx)` returns `[cx,cy,z]` for `cam(...)`. It frames from the character's real joints, so a close-up is a close-up. Frame from a resting pose, so acting doesn't make the camera jitter.
 - `ovShoulder(side,col)` draws the listener's dark, soft head and shoulder in a lower corner for over-the-shoulder shots. Don't also draw that character in the room.
