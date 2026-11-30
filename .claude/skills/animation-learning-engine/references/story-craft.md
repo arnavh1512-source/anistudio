@@ -112,6 +112,43 @@ This is the reference for the story track of the learning engine. Each type has 
 - **Example:** frame 1 shows a soufflé floating. Why? The answer is the bass drop.
 - **Mistake:** a hook that is answered right away. The tension is gone.
 
+### The story loop: stakes, question, twist, rehook (reference-ig-13, studied 2026-11-30)
+A 63 s vertical lesson on retention. It teaches four beats and is built from them itself, which is why it holds.
+- **1. Stakes: make them care.** Three parts, all needed:
+  1. someone to root for, named and specific
+  2. something at risk
+  3. a reason it matters right now (a deadline or a cost)
+  - Its example: a creator trying to reach 10,000 followers in 11 days, under a self-imposed limit.
+  - The numbers and the limit do the work. A vague goal has no stakes.
+- **2. The big question: make them curious.** The stakes produce one question the viewer now holds ("is that even
+  possible?"). Name it out loud or make it obvious; it is the reason to keep watching.
+- **3. The twist: surprise them.** Say what the viewer expects, then reveal something different that still fits the
+  facts. Its shape is "maybe you think X... but the real answer is Y". X must be the honest common guess, not a straw man.
+- **4. The rehook: make them curious again.** The moment one question is answered, open the next one ("okay, but how
+  did you actually do that?"). The answer never ends the video; it hands over to a new question.
+- **Mantra (its own recap line, paraphrased):** care, curious, surprise, curious again.
+- **How it maps to our tools:** stakes = want, need and a deadline; question = the curiosity gap; twist = reversal and
+  misdirection; rehook = a chain of open loops. It is the explainer-story shape with the joints made explicit.
+- **What the video does that we should copy (measured):**
+  - It promises a count up front ("only four steps"). That is a contract: the viewer knows how long the tension lasts.
+  - Each step is announced with its number. The numbered node on the loop lights up: a visible progress bar.
+  - About 74% of the runtime teaches and 15% is the ask; the hook is 4.4 s and the promise ends at 7 s.
+  - It speaks at 3.4 words per second, with a 0.3-0.7 s pause before each new step. The pauses mark the joints.
+  - One persistent visual metaphor carries everything: a glowing ring with four numbered nodes. The camera travels
+    around and through it continuously, with one hard cut in 63 s. Icons for each idea light up on the spoken word.
+  - Captions are two or three words at a time, with one emphasised word set in italic serif ("addictive", "possible?",
+    "loop").
+  - It recaps the loop in one line before the ask, so the lesson is portable.
+- **Mistakes it warns against, by implication:**
+  - stakes without a clock
+  - a twist the viewer saw coming
+  - answering the last question with nothing after it, so the story stops and the viewer leaves
+- **Our rules from it:**
+  - Every Reel and every chapter of a long video runs at least one full loop.
+  - Long videos chain loops: each chapter's rehook is the next chapter's big question.
+  - The twist must be a verified fact (fact lock). An invented surprise is not allowed.
+  - The ask, when there is one, comes after the recap, never before the twist.
+
 ---
 
 ## Genre tools

@@ -1050,6 +1050,29 @@
     "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
    ],
    "next_review": "2026-12-01"
+  },
+  {
+   "id": "story-loop",
+   "name": "Story loop: stakes, question, twist, rehook",
+   "mastery": 0,
+   "criteria": [
+    "stakes name someone to root for, what is at risk, and why it matters now, within the first 20% of the runtime",
+    "one big question is stated or unmistakable right after the stakes",
+    "the twist contradicts the honest common guess and is a verified fact",
+    "every answer is followed by a new question until the final recap",
+    "joints are marked: numbered beats or a visible progress device, and a short pause before each"
+   ],
+   "prereqs": [
+    "hook-cold-open",
+    "curiosity-mystery"
+   ],
+   "refs": [
+    "reference-ig-13"
+   ],
+   "evidence": [
+    "reference-ig-13 study 2026-11-30: transcript, beat timings, motion (1 cut in 63 s, 3.4 words/s)"
+   ],
+   "next_review": "2026-12-01"
   }
  ]
 }

@@ -231,3 +231,15 @@ Candidates to test, not proof of what drives views.
   two-line headlines (cream, then golden or red). Learned into the same kit (`dsWall`, `dsPaperOver`, `dsHeadGlow`,
   `dsWhip`, `dsSweep`, `dsCut`, `dsPart`).
 Candidates to test, not proof of what drives views. The references' art and wording are theirs and are not copied.
+
+## 2026-11-30: reference-ig-13 (the "story loop" lesson, 63 s vertical)
+
+- Teaches a four-beat retention structure and is built from it: stakes (someone to root for, something at risk, a reason
+  it matters now), the big question, the twist (the honest common guess, then a different answer), the rehook (each
+  answer opens the next question). Recap line before the ask.
+- Measured: 1 hard cut in 63 s (the camera travels around one glowing ring with four numbered nodes), local motion 3.3%,
+  3.4 words per second, 0.3-0.7 s pauses before each step, hook 4.4 s, a promised count ("only four steps") by 7 s,
+  about 74% teaching and 15% call to action; captions of two or three words with one italic serif emphasis word.
+- Learned into `animation-learning-engine/references/story-craft.md` ("The story loop") and the `story-loop` skill;
+  first drill: `studio-output/learn/story-loop-01` (mosquito facts, fact-locked).
+Candidates to test, not proof of what drives views. Its offer and wording are the creator's and are not copied.
