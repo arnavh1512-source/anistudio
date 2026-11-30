@@ -13,7 +13,7 @@ The owner's goal is to learn animation from references and from our own mistakes
 ## Parts
 | Part | What it does |
 |---|---|
-| `curriculum.json` | Skill tree: 20 animation skills and 21 story skills (`kind: story`) with prerequisites, mastery 0–4, evidence, criteria, the references that show each skill, and the next review date |
+| `curriculum.json` | Animation and story skill tree with prerequisites, mastery 0–4, evidence, criteria, reference pointers and the next review date. Cross-shot continuity and product reveal start untested at level 0. |
 | `scripts/learn.py` | `status`, `next`, `start`, `measure`, `critique`, `close` |
 | `.claude/agents/learn-curriculum-coach.md` | Picks the skill and runs the loop (Opus) |
 | `.claude/agents/learn-reference-analyst.md` | Full-size frame study and measured targets (Opus) |

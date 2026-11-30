@@ -259,7 +259,7 @@ class ApprovalAndShortFilmTests(unittest.TestCase):
         self.evidence(film, 'pilot/owner.txt', 'changed after approval')
         gate_calls = []
         gate = SimpleNamespace(validate=lambda plan, **kw: gate_calls.append(kw) or [],
-                               validate_plan=lambda plan: [])
+                               validate_plan=lambda plan, *, plan_path: [])
         with patch.object(loop, 'module', return_value=gate), \
                 patch.object(loop, 'probe_duration', return_value=245), \
                 patch.object(loop.subprocess, 'run') as render:

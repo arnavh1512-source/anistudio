@@ -86,3 +86,35 @@ Write the boring version of the premise, then improve its specificity. **Boring:
 Check the selected concept with muted first frames, audio-only narration, and small-screen thumbnail previews when tools permit. Otherwise label these as planned checks. Test understanding and expectation: can someone identify the subject and expected payoff? Do not invent viewer feedback.
 
 Include a 30-second pilot storyboard and one alternative hook in the production handoff. If real channel analytics later become available, compare title/thumbnail tests and opening retention using observed data and stated context. Change one main variable per test where practical; small or uncontrolled results are directional, not causal proof. No universal benchmark or guaranteed improvement applies.
+
+### Reuse a visual identity across episodes
+
+When episodes share a visual identity, check one JSON file into the project and set `"visual_identity": "../visual-identity.json"` in each creative plan. This path is relative to the plan file. Define named color and type roles, then explain how to apply them during scene authoring and review.
+
+```json
+{
+  "palette": {"ink": "#25343B", "paper": "#F5F0E3", "emphasis": "#007C78"},
+  "typography": {"headline": "Space Grotesk Bold", "labels": "Inter Medium"},
+  "direction": "Use the emphasis color for the object or claim that changes the viewer's understanding."
+}
+```
+
+Use `direction` to pin the original cast's proportions, silhouettes, expression language, materials and wardrobe, plus repeatable environment, lighting and framing rules. Reference the current asset versions in the shot plan. Think! channel branding still follows `CLAUDE.md`.
+
+### Record continuity against the current cut
+
+Watch the cut at playback speed and check the first meaningful beat at phone size. For a cut with a setup, action, and payoff, add an optional `continuity_review` object to the plan. Use the SHA-256 of the actual reviewed render and global timeline seconds. Each observation must fall within the named shot and describe visible evidence. These example times assume shots `s01` and `s02` span seconds 0–5 and 5–10.
+
+```json
+{
+  "render": "cut.mp4",
+  "sha256": "<64 hexadecimal digits from the reviewed MP4>",
+  "observations": [
+    {"phase": "before", "shot_id": "s01", "time_s": 0.5, "note": "The hand and dial establish scale."},
+    {"phase": "action", "shot_id": "s02", "time_s": 5.5, "note": "The dial releases as the thumb lifts."},
+    {"phase": "settled", "shot_id": "s02", "time_s": 9.5, "note": "The dial stops at the highlighted mark."}
+  ]
+}
+```
+
+Replace the sample hash with the digest of your cut. In PowerShell, use `Get-FileHash -Algorithm SHA256 <path-to-cut>`. Run `python scripts/creative_router.py --validate production/creative-plan.json` from the skill directory with the appropriate plan path. The preflight checks the exact render bytes, shot references, timestamp bounds, and observation order. Keep the independent visual review and existing technical QC in the handoff. After a re-render, inspect the same beats on the new cut before refreshing the digest and notes.
