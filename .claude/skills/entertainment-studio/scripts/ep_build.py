@@ -28,6 +28,7 @@ OVERLAY_KEYS = ("time", "ui", "labels", "fx", "hits", "light", "counter", "twos"
 SFX = REPO / ".claude/skills/think-stick-engine/assets/sfx"
 FPS = 30
 PAGE_VERSION = "1"  # bump when shot_page() changes, so cached clips re-render
+RENDER_KEY_VERSION = 2
 
 
 def sha(p):
@@ -109,26 +110,45 @@ def uses_glow(ws, shot):
     return uses_file(ws, shot, GLOW_JS)
 
 
-def render_key(ws, m, shot):
+def animatic_tag(m, shot):
+    if not m.get("overlay_tag", True):
+        return ""
+    temporary = " · TEMP AUDIO" if any(c.get("temporary") for c in m["audio_cues"]) else ""
+    return f"{m['series'].upper()} · {m['episode']} · {shot['id']} · ANIMATIC{temporary}"
+
+
+def render_key(ws, m, shot, *, version=RENDER_KEY_VERSION):
+    if version not in (1, RENDER_KEY_VERSION):
+        raise ValueError(f"unsupported render key version {version}")
     h = hashlib.sha256(PAGE_VERSION.encode())
-    for p in (ENGINE / "stick.html", ENGINE / "faces.js", Path(ws) / "scenes/_common.js", Path(ws) / f"scenes/{shot['scene']}.js"):
+    common = Path(ws) / "scenes/_common.js"
+    scene = Path(ws) / f"scenes/{shot['scene']}.js"
+    for p in (ENGINE / "stick.html", ENGINE / "faces.js", common, scene):
         h.update(p.read_bytes())
     h.update(json.dumps({k: shot.get(k) for k in ("id", "scene", "dur", "args", "uses")}, sort_keys=True).encode())
-    if uses_shots_js(ws, shot):  # only scenes that call the shot helpers depend on shots.js
+    uses_shots = uses_shots_js(ws, shot) if version == 1 else uses_file(ws, shot, SHOTS_JS)
+    if uses_shots:
         h.update(SHOTS_JS.read_bytes())
     if uses_techniques(ws, shot):
         h.update(TECH_JS.read_bytes())
     if uses_pixel(ws, shot):
         h.update(PIXEL_JS.read_bytes())
-    if uses_dossier(ws, shot):
+    dossier = uses_dossier(ws, shot)
+    if dossier:
         h.update(DOSSIER_JS.read_bytes())
         for f in sorted((ENGINE_ES / "fonts").glob("*.ttf")): h.update(f.read_bytes())
     if uses_glow(ws, shot):
         h.update(GLOW_JS.read_bytes())
     for sp in sprite_files(ws):  # imported Aseprite sprites and palettes are loaded on every page
         h.update(sp.name.encode()); h.update(sp.read_bytes())
-    for im in image_files(ws):  # real-image cutouts (cutout.py) a scene draws with dsCut
-        if im.name in (Path(ws) / f"scenes/{shot['scene']}.js").read_text(encoding="utf-8"):
+    images = image_files(ws)
+    src = ""
+    if images:
+        src = scene.read_text(encoding="utf-8")
+        if version >= 2:
+            src += "\n" + common.read_text(encoding="utf-8")
+    for im in images:
+        if im.name in src or (version >= 2 and dossier):
             h.update(im.name.encode()); h.update(im.read_bytes())
     extra = {k: shot[k] for k in OVERLAY_KEYS if k in shot}
     if extra:  # only shots that use time remaps or overlays depend on overlay.js, so older episodes keep their cached clips
@@ -137,7 +157,36 @@ def render_key(ws, m, shot):
         h.update(json.dumps({"format": m.get("format"), "overlay_tag": m.get("overlay_tag", True)}, sort_keys=True).encode())
     for u in shot.get("uses", []):
         h.update(asset_file(ws, m, u["asset"], u["v"]).read_bytes())
+    if version >= 2:
+        tag = animatic_tag(m, shot)
+        h.update(json.dumps({"render_key_version": version, "tag": tag}, sort_keys=True).encode())
+        if tag or extra:
+            for font in sorted(FONTS.glob("InstrumentSans-*.ttf")):
+                h.update(font.name.encode())
+                h.update(font.read_bytes())
     return h.hexdigest()[:12]
+
+
+def picture_problems(ws, m, take, *, verify_clips=False):
+    if not any(v["id"] == take["variant"] for v in m["variants"]):
+        return ["variant no longer exists; rebuild the take"]
+    plan = resolve(m, take["variant"])
+    if [row["id"] for row in take["shots"]] != [shot["id"] for shot in plan]:
+        return ["shot order differs from the plan; rebuild the take"]
+    problems = []
+    for row, shot in zip(take["shots"], plan):
+        try:
+            key = render_key(ws, m, shot, version=take.get("render_key_version", 1))
+        except (OSError, KeyError, ValueError) as exc:
+            problems.append(f"{shot['id']}: cannot verify picture inputs ({exc}); rebuild")
+            continue
+        if row["render_key"] != key:
+            problems.append(f"{shot['id']}: built from an outdated render (scene, assets or timing changed): rebuild")
+        if verify_clips:
+            clip = ws / row["clip"]
+            if not clip.is_file() or sha(clip) != row["clip_sha256"]:
+                problems.append(f"{shot['id']}: clip missing or changed")
+    return problems
 
 
 def shot_page(ws, m, shot, key):
@@ -156,7 +205,7 @@ def shot_page(ws, m, shot, key):
     shutil.copy(DOSSIER_JS, film / "dossier.js")
     shutil.copy(GLOW_JS, film / "glow.js")
     assets = {u["asset"]: json.loads(asset_file(ws, m, u["asset"], u["v"]).read_text(encoding="utf-8")) for u in shot.get("uses", [])}
-    tag = (f"{m['series'].upper()} · {m['episode']} · {shot['id']} · ANIMATIC" + (" · TEMP AUDIO" if any(c.get("temporary") for c in m["audio_cues"]) else "")) if m.get("overlay_tag", True) else ""
+    tag = animatic_tag(m, shot)
     (film / f"shot_{key}.js").write_text(f"window.SHOT={json.dumps({**shot, 'tag': tag})};window.ASSETS={json.dumps(assets)};")
     html = (ENGINE / "stick.html").read_text(encoding="utf-8")
     head = '<script src="timing.js"></script><script src="turns.js"></script><script src="shots.js"></script>'
@@ -353,6 +402,7 @@ def build(ws):
         provenance = audio_provenance(inputs)
     except (ValueError, OSError) as exc:
         raise SystemExit(str(exc)) from exc
+    previous_takes = {take["id"]: take["sha256"] for take in m.get("takes", [])}
     m["takes"], log = [], []
     py = sys.executable
     for var in m["variants"]:
@@ -384,11 +434,18 @@ def build(ws):
             r["start"] = round(starts[r["id"]], 3)
         m["takes"].append({"id": f"T-{var['id']}", "variant": var["id"], "file": str(take.relative_to(ws)), "sha256": sha(take),
                            "duration": round(duration(take), 3), "qc": json.loads(qc.read_text(encoding="utf-8"))["status"] if qc.exists() else "NOT RUN",
-                           "shots": rows, "audio_provenance": provenance})
+                           "shots": rows, "audio_provenance": provenance, "render_key_version": RENDER_KEY_VERSION})
     try:
         require_current_audio({"audio_provenance": provenance}, audio_inputs(ws, m["audio_cues"]))
     except (ValueError, OSError) as exc:
         raise SystemExit(f"Audio changed during build: {exc}") from exc
+    selected = (m.get("selected") or {}).get("take")
+    if selected:
+        current = next((t["sha256"] for t in m["takes"] if t["id"] == selected), None)
+        if current is None or current != previous_takes.get(selected):
+            m.pop("selected", None)
+            m.pop("export", None)
+            print(f"{selected} changed: review and select the rebuilt take before exporting")
     save(ws, m)
     print("\n".join(log))
     for t in m["takes"]:
@@ -437,6 +494,8 @@ def export(ws):
             require_current_audio(take, audio_inputs(ws, m["audio_cues"]))
         except (ValueError, OSError) as exc:
             raise SystemExit(f"{take['id']}: {exc}") from exc
+    if take.get("render_key_version") is not None and (problems := picture_problems(ws, m, take)):
+        raise SystemExit(f"{take['id']}: {problems[0]}")
     source = ws / take["file"]
     if not source.is_file() or sha(source) != take["sha256"]:
         raise SystemExit(f"{take['id']}: media is missing or has changed. Rebuild before exporting.")

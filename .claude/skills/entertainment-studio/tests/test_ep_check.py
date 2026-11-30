@@ -35,7 +35,8 @@ def workspace(td, temporary=True):
             rows.append({"id": s["id"], "render_key": key, "clip": str(clip.relative_to(ws)), "clip_sha256": sha(clip)})
         take = ws / f"takes/{v['id']}.mp4"
         take.write_bytes(v["id"].encode())
-        m["takes"].append({"id": f"T-{v['id']}", "variant": v["id"], "file": str(take.relative_to(ws)), "sha256": sha(take), "shots": rows})
+        m["takes"].append({"id": f"T-{v['id']}", "variant": v["id"], "file": str(take.relative_to(ws)), "sha256": sha(take),
+                           "shots": rows, "render_key_version": ep_build.RENDER_KEY_VERSION})
     m["selected"] = {"take": "T-long", "reason": "the long hold lets the relief land before the reveal reverses it",
                      "notes": [{"take": "T-long", "t": 4.6, "observation": "relief reads"}]}
     out = ws / f"export/half-landing-a03-animatic{'_TEMP-AUDIO' if temporary else ''}.mp4"
@@ -98,6 +99,43 @@ class EpCheck(unittest.TestCase):
             errs = check(ws)
             self.assertTrue(errs)
             self.assertTrue(all(" S01:" in e for e in errs), errs)
+
+    def test_scene_edits_block_export_of_a_current_format_take(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            export = ws / m["export"]["file"]
+            original = export.read_bytes()
+            (ws / "scenes/s02.js").write_text("S.s02=()=>{ /* revised */ };\n")
+            with self.assertRaisesRegex(SystemExit, "S02: built from an outdated render"):
+                ep_build.export(ws)
+            self.assertEqual(export.read_bytes(), original)
+
+    def test_picture_key_tracks_tag_changes_only_when_visible(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            shot = m["shots"][0]
+            base = ep_build.render_key(ws, m, shot)
+            m["audio_cues"][0]["temporary"] = False
+            self.assertNotEqual(ep_build.render_key(ws, m, shot), base)
+            m["overlay_tag"] = False
+            no_tag = ep_build.render_key(ws, m, shot)
+            m["audio_cues"][0]["temporary"] = True
+            self.assertEqual(ep_build.render_key(ws, m, shot), no_tag)
+
+    def test_replacing_a_shared_scene_image_changes_the_picture_key(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws, m = workspace(td)
+            folder = ws / "scenes/img"
+            folder.mkdir()
+            image = folder / "test-image.png"
+            image.write_bytes(b"first")
+            (ws / "scenes/_common.js").write_text("const plate = 'test-image.png';\n")
+            shot = m["shots"][0]
+            old = ep_build.render_key(ws, m, shot)
+            legacy = ep_build.render_key(ws, m, shot, version=1)
+            image.write_bytes(b"second")
+            self.assertNotEqual(ep_build.render_key(ws, m, shot), old)
+            self.assertEqual(ep_build.render_key(ws, m, shot, version=1), legacy)
 
     def test_export_must_be_the_selected_take(self):
         with tempfile.TemporaryDirectory() as td:

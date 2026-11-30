@@ -73,3 +73,22 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
                                capture_output=True, text=True)
         assert stale.returncode != 0 and "audio cues changed" in stale.stderr, stale
     assert (evidence / "auto-review.json").read_bytes() == previous
+
+    del result["audio_cues"][0]["gain"]
+    result["shots"][1]["args"]["line"] = result["shots"][0]["args"]["line"]
+    save(ws, result)
+    for script, args in [("ep_review.py", []), ("ep_build.py", ["--export"])]:
+        stale = subprocess.run([sys.executable, str(SCRIPTS / script), str(ws), *args],
+                               capture_output=True, text=True)
+        assert stale.returncode != 0 and "P02: built from an outdated render" in stale.stderr, stale
+    rebuilt = subprocess.run([sys.executable, str(SCRIPTS / "ep_build.py"), str(ws)],
+                             capture_output=True, text=True, check=True)
+    assert "P01: reused" in rebuilt.stdout and "P02: RENDERED" in rebuilt.stdout, rebuilt.stdout
+    result = load(ws)
+    updated, = result["takes"]
+    assert updated["qc"] == "PASS", updated
+    assert updated["sha256"] != take["sha256"]
+    assert "selected" not in result and "export" not in result
+    assert (evidence / "auto-review.json").read_bytes() == previous
+    assert not (problems := check(ws)), problems
+    print(rebuilt.stdout)

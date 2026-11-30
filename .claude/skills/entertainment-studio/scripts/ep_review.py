@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from ep_build import FPS, audio_inputs, load, require_current_audio, sha
+from ep_build import FPS, audio_inputs, load, picture_problems, require_current_audio, sha
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash"}
 
@@ -177,6 +177,8 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
     video, dur = ws / take["file"], take["duration"]
     if not video.is_file() or sha(video) != take["sha256"]:
         raise SystemExit(f"{take['id']}: media is missing or has changed. Rebuild the take before reviewing.")
+    if take.get("render_key_version") is not None and (problems := picture_problems(ws, m, take)):
+        raise SystemExit(f"{take['id']}: {problems[0]}")
     try:
         inputs = audio_inputs(ws, m["audio_cues"])
         require_current_audio(take, inputs)

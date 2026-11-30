@@ -7,7 +7,7 @@ import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ep_build import asset_file, audio_inputs, render_key, require_current_audio, resolve, sha  # noqa: E402
+from ep_build import asset_file, audio_inputs, picture_problems, require_current_audio, resolve, sha  # noqa: E402
 
 ASSET_ID = re.compile(r"^[A-Z]{2,4}-(CHAR|WARD|PROP|LOC|STYLE)-[A-Z0-9]+(-[A-Z0-9]+)*$")
 
@@ -94,16 +94,7 @@ def check(ws):
                 require_current_audio(t, audio_inputs(ws, m["audio_cues"]))
             except (ValueError, OSError) as exc:
                 err.append(f"take {t['id']}: {exc}")
-        plan = resolve(m, vid)
-        if [r["id"] for r in t["shots"]] != [s["id"] for s in plan]:
-            err.append(f"take {t['id']}: shot order differs from the plan")
-            continue
-        for r, s in zip(t["shots"], plan):
-            if r["render_key"] != render_key(ws, m, s):
-                err.append(f"take {t['id']} {s['id']}: built from an outdated render (scene, assets or timing changed): rebuild")
-            c = ws / r["clip"]
-            if not c.is_file() or sha(c) != r["clip_sha256"]:
-                err.append(f"take {t['id']} {s['id']}: clip missing or changed")
+        err.extend(f"take {t['id']} {problem}" for problem in picture_problems(ws, m, t, verify_clips=True))
 
     sel = m.get("selected")
     if sel:

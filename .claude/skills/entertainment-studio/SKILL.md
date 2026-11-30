@@ -146,6 +146,13 @@ used. If timing, levels, or a source file changes, rebuild before review or
 export. Notes alone do not invalidate the mix. Older takes can still be
 reviewed, but their reports mark the audio inputs as unverified.
 
+New takes also verify the current picture inputs before review or export.
+The revised cache key tracks visible animatic tags, shared image references
+and the dossier image bank. The first rebuild from an older workspace uses
+new cache keys. After that, an edit limited to one shot reuses its neighbors.
+If a rebuilt take differs from the selected file, review and select it again.
+The previous export and review files stay on disk for comparison.
+
 For a local pipeline check, install FFmpeg, the Python test dependencies with
 OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
 the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episode.py`.
