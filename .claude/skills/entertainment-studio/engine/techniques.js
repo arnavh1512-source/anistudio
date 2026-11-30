@@ -66,11 +66,52 @@ function drawMocap(J,col,o={}){ const lw=o.lw||15, dark=o.dark||'rgba(0,0,0,.28)
 //                         optional tuck (0-1) and tilt (rad, toward the leap) that peak at the top.
 //                         o.ground: every frame the lowest joint is put on the floor (no floating feet or hovering hips after
 //                         a splice; do not use it for jumps).
+//                         o.plants: [{ joint: 'toL', from: .2, to: .4, release: .1 }] holds an authored support point in X,
+//                         then eases back to the captured path. Times are scene seconds; one supporting foot at a time.
 //   foldLayer(J, t0, t, o) a body-shot fold that stays: the upper body bends toward the hitter (o.dir), snaps in fast, settles to
 //                         o.hold rad and recovers over o.tau s; the head drops further (overlap). o = {dir, amp, hold, tau}.
 function mocapRaw(clip,ct,mirror,ppm,floor){ const fr=Math.max(0,Math.min(clip.frames.length-1.001,(ct-(clip.t0||0))*clip.fps)), i=Math.floor(fr), k=fr-i;
   const A=clip.frames[i], B=clip.frames[i+1]||A, s=mirror?-1:1, J={};
   clip.names.forEach((n,q)=>{ J[n]=[s*(A[q*3]+(B[q*3]-A[q*3])*k)*ppm, floor-(A[q*3+1]+(B[q*3+1]-A[q*3+1])*k)*ppm, s*(A[q*3+2]+(B[q*3+2]-A[q*3+2])*k)] }); return J }
+function mocapPlantOffset(segs, sample, pose, t, plants) {
+  if (!Array.isArray(plants)) throw new Error("mocapSeq plants must be an array");
+  let end = 0;
+  for (const plant of plants) {
+    const { joint, from, to, release = .1 } = plant || {};
+    if (!["anL", "anR", "toL", "toR"].includes(joint) ||
+        ![from, to, release].every(Number.isFinite) || from < 0 || to <= from || release <= 0) {
+      throw new Error("mocapSeq plant needs a foot joint, 0 <= from < to, and a positive release");
+    }
+    if (from < end) throw new Error("mocapSeq plants must be ordered and cannot overlap");
+    end = to;
+    if (segs.some((seg, i) => {
+      if (!seg.air || !seg.air[2]) return false;
+      const [start, duration] = seg.air;
+      return Math.max(from, start, seg.at) < Math.min(to, start + duration, segs[i + 1]?.at ?? Infinity);
+    })) throw new Error("mocapSeq cannot plant a foot during an authored jump");
+  }
+
+  function footX(joints, joint) {
+    const x = joints[joint]?.[0];
+    if (!Number.isFinite(x)) throw new Error(`mocapSeq plant joint is missing from the capture: ${joint}`);
+    return x;
+  }
+  let releaseAt = 0, releaseDuration = 1, releasedOffset = 0;
+  function carry(time) {
+    const u = Math.min(1, Math.max(0, (time - releaseAt) / releaseDuration));
+    return releasedOffset * (1 - u * u * (3 - 2 * u));
+  }
+  for (const { joint, from, to, release = .1 } of plants) {
+    if (t < from) break;
+    // Inherit an unfinished release so switching support cannot jump sideways.
+    const anchor = footX(sample(from), joint) + carry(from);
+    if (t < to) return anchor - footX(pose, joint);
+    releasedOffset = anchor - footX(sample(to), joint);
+    releaseAt = to;
+    releaseDuration = release;
+  }
+  return carry(t);
+}
 function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push) return 0; const k=Math.max(0,Math.min(1,(tt-g.at)/g.push[1]));
     // push[2]==='back' overshoots about 12% and settles (a knock-back that lands and rocks back), else eases out
     if(g.push[2]==='back'){ const c=1.7, u=k-1; return g.push[0]*(1+(c+1)*u*u*u+c*u*u) } return g.push[0]*(1-Math.pow(1-k,2)) };
@@ -80,18 +121,22 @@ function mocapSeq(segs,t,o){ const bl=o.blend??.17, pushAt=(g,tt)=>{ if(!g.push)
     const d=pushAt(g,tt); if(d) for(const n in J) J[n][0]+=d; return J };
   const off=[o.x0-raw(segs[0],segs[0].at).hip[0]];
   for(let i=1;i<segs.length;i++){ const p=raw(segs[i-1],segs[i].at).hip[0]+off[i-1]; off.push(p-raw(segs[i],segs[i].at).hip[0]) }
-  let i=0; while(i<segs.length-1&&t>=segs[i+1].at) i++;
   const sh=(J,d)=>{ const o2={}; for(const n in J) o2[n]=[J[n][0]+d,J[n][1],J[n][2]]; return o2 };
   const gr=J=>{ if(!o.ground) return J; let lo=-1e9; for(const n in J) lo=Math.max(lo,J[n][1]); const dy=o.floor-lo; if(Math.abs(dy)<.5) return J; const g={}; for(const n in J) g[n]=[J[n][0],J[n][1]+dy,J[n][2]]; return g };
   // seg.air = [t0, dur, height]: an authored jump arc added after the ground lock (the lock alone would flatten any leap)
   // air[3] = tuck 0-1 (knees and feet pull up toward the hips at the top), air[4] = tilt in rad (the body leans into the leap)
-  const air=J=>{ const a=segs[i].air; if(!a) return J; const u=(t-a[0])/a[1]; if(u<=0||u>=1) return J; const arc=4*u*(1-u), dy=a[2]*arc, q={};
+  const air=(J,g,tt)=>{ const a=g.air; if(!a) return J; const u=(tt-a[0])/a[1]; if(u<=0||u>=1) return J; const arc=4*u*(1-u), dy=a[2]*arc, q={};
     const leg=Math.hypot(J.hip[0]-J.anR[0],J.hip[1]-J.anR[1])||1, tk=(a[3]||0)*arc*leg, tilt=(a[4]||0)*arc, [hx,hy]=J.hip, c=Math.cos(tilt), sn=Math.sin(tilt);
     for(const n in J){ let [px,py,pz]=J[n]; if(/^kn/.test(n)) py-=tk*.45; if(/^(an|to)/.test(n)) py-=tk*.75;
       const dx=px-hx, dy2=py-hy; q[n]=[hx+dx*c-dy2*sn, hy+dx*sn+dy2*c-dy, pz] } return q };
-  const cur=sh(raw(segs[i],t),off[i]); if(i===0||t-segs[i].at>=bl) return air(gr(cur));
-  const prev=sh(raw(segs[i-1],t),off[i-1]), k=(t-segs[i].at)/bl, e=k*k*(3-2*k), out={};
-  for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return air(gr(out)) }
+  const sample=tt=>{ let i=0; while(i<segs.length-1&&tt>=segs[i+1].at) i++;
+    const g=segs[i], cur=sh(raw(g,tt),off[i]); if(i===0||tt-g.at>=bl) return air(gr(cur),g,tt);
+    const prev=sh(raw(segs[i-1],tt),off[i-1]), k=(tt-g.at)/bl, e=k*k*(3-2*k), out={};
+    for(const n in cur) out[n]=[prev[n][0]+(cur[n][0]-prev[n][0])*e, prev[n][1]+(cur[n][1]-prev[n][1])*e, prev[n][2]+(cur[n][2]-prev[n][2])*e]; return air(gr(out),g,tt) };
+  const pose=sample(t);
+  if(o.plants===undefined) return pose;
+  const dx=mocapPlantOffset(segs,sample,pose,t,o.plants);
+  return dx ? sh(pose,dx) : pose }
 function foldLayer(J,t0,t,o){ const u=t-t0; if(u<0) return J; const amp=o.amp||.6, hold=o.hold??.35, tau=o.tau||1.2;
   const th=(hold*Math.exp(-u/tau)+(amp-hold)*Math.exp(-u*6))*(1-Math.exp(-u*30)); const [px,py]=J.hip, d=o.dir||1;
   const R=(p,c,a)=>{ const dx=p[0]-c[0], dy=p[1]-c[1], cs=Math.cos(a), sn=Math.sin(a); return [c[0]+dx*cs-dy*sn, c[1]+dx*sn+dy*cs, p[2]] };

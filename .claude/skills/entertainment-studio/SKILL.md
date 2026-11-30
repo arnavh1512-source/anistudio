@@ -59,6 +59,14 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - `scripts/mocap_to_json.py SUBJ.asf TRIAL.amc out.json` converts CMU Graphics Lab Motion Capture Database clips (mocap.cs.cmu.edu, free including commercial use; credit it in the description) to side-view stick joints. Downloads stay in `studio-output/mocap/` and are never committed.
 - `techniques.js`: `mocapAt(clip, t, {x0, floor:G, ppm:300, mirror, warp})` samples the clip, retimed by `warp` (keep slopes 0.8-1.25). `hitLayer(J, hits, t, {dir, amp})` adds a damped hit reaction with the head lagging. `drawMocap(J, col, {lw, headR})` draws in our stick look, with far limbs darker.
 - `mocapSeq(segs, t, o)` splices clips into one performance: root-aligned and cross-faded, with optional `push` (knock-back drift) and `rate` per segment. Example: `studio-output/learn/timing-spacing-01/ws/scenes/m02.js` (stance, lunging jab, duck, body shot, 90_18 backward fall). Useful CMU clips: 144_20 punches/crouch, 14_01 shadow-boxing stance and lunges, 144_26 blocks, 90_18 backward fall, 90_16 forward fall, 23_12 being bumped.
+- For a supporting foot that should not slide, add `plants` to that figure's `mocapSeq` options:
+  `{ x0, floor, ppm, ground: true, plants: [{ joint: "toR", from: 0.40, to: 0.65, release: 0.12 }] }`.
+  Use scene seconds and the toe or ankle that actually bears weight
+  (`toL`, `toR`, `anL`, `anR`). The engine holds its horizontal position from
+  `from` to `to`, then eases back to the captured path over `release`
+  seconds (default 0.10). Author one support at a time and leave the airborne
+  interval clear. This shifts the pose without changing its joint angles,
+  height, or depth. Check its alignment at full size and at playback speed.
 - Make splices read as real (critic, 2026-11-29): choose clips by what the action means (77_09 duck, 143_39 walk backwards when winded), solve the contact distance at the hit frame in code (see `m03.js`), pass `ground:true`, blend 0.2 s, hold the follow-through about 3 frames with a `rate:.3` segment, and use `foldLayer` for a body-shot fold.
 - Draw captured figures with `drawStickRef(J, col, {h})`: the reference stick look (thick limbs, a big head on the shoulders, one hip point and one shoulder point). Use the same `h` for every character in a shot. `drawMocap` is only for checking the data.
 - Screen effects (our own versions of the VisualizeMy effect list the owner shared): `glitchFX` for 2-4 frames on a hit, `dragTrail` for datamosh-style smears on fast moves, `textPop` for letter-by-letter impact text, and `crtFX` for an old-TV look. Example: `m03.js` / `m03c.js`.
