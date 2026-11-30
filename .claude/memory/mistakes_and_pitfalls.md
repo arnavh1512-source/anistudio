@@ -359,3 +359,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: The shot page drew the stick engine's paper grain over pixel shots; sprites used flat fills; texture used rectangles and long ruled lines; pxBlitZoom scaled by a fractional factor.
 - Correction / recipe: Skip the grain when pixelStage is used; whole-number zoom scale; pxRamp hue-shifted ramps, pxBall/pxBox lit sprites with coloured outlines, pxBlob organic texture, pxSkinSlab broad tones with dithered seams, pxSpecks; check with pixel_detail.py (purity at least 0.95, at least 24 colours, edges within 70% of the reference).
 - Verification: Demo re-rendered: purity 0.997, 26 colours, edges 0.316 vs reference-ig-06 0.316, DETAIL OK; owner review pending.
+
+### dossier-match-study — Code-drawn insects were rejected: the owner wants subjects as realistic as the reference's
+
+- Recorded (UTC): 2026-11-30T06:42:50+00:00
+- Evidence: Owner, 2026-11-30: 'See how realistic the insects are I want that level of video in it not our own animated'. Compare studio-output/dossier-match/stills/cmp_a.png (code-drawn) with cmp_real.png (photo cutouts).
+- Cause / rationale: Subjects were drawn procedurally in canvas; even with halftone shading they read as simplified diagrams next to the reference's realistic illustrations.
+- Correction / recipe: Use real public-domain or CC0 images cut out with entertainment-studio/scripts/cutout.py (--js scenes/sprites; --halftone 6 for the dossier print look) and animate them with dsCut and dsPart. Keep code drawing for diagrams such as the x-ray panel. Check every licence and keep the credit.
+- Verification: Remedy rendered on R00-R02 stills and a test clip; owner review pending, so the fix is not yet verified by the owner.

@@ -214,7 +214,20 @@ already have. Not proof of what drives views; the offer and branding are theirs 
   then the camera glides in ("now it's a film"). It states every frame is drawn in code, no AI video model: lantern glow,
   layered parallax and haze, fireflies, moving water and reflections. Directly in our engine's range.
 - ig-11 (139 s, parasitic wasp and cockroach): vintage scientific field notes on aged paper. About 18 shots (median 5.6 s),
-  local motion 1.8%, slow pushes; graphics animate onto one page in sync with the narration (word-by-word condensed
+  local motion 1.8%; the page stays locked (measured: header rule never moves; corrected the earlier "slow pushes"); graphics animate onto one page in sync with the narration (word-by-word condensed
   headlines with a red word, typed tags, a terminal progress bar, a slammed red stamp, checklists with hand-drawn red
   marks, halftone illustrations). Learned into `entertainment-studio/engine/dossier.js` and `references/dossier-style.md`.
 Candidates to test, not proof of what drives views.
+
+## 2026-11-30: reference-ig-11 exact study and reference-ig-12 (snakebite explainer, same studio)
+
+- Owner: the subjects must be as realistic as the reference's ("not our own animated"). Code-drawn insects were rejected.
+  Route chosen by the owner: public-domain / CC0 images (e.g. Insects Unlocked photos), cut out with
+  `entertainment-studio/scripts/cutout.py`, animated by our engine. Measured layout, colours and timing of ig-11 are in
+  `entertainment-studio/references/dossier-style.md` ("Exact match").
+- ig-12 (128 s, 720x1280, Hindi narration): the colour version of the same system. Photoreal cutouts on saturated
+  painted walls with a spotlight vignette, a paper overlay on every frame (same crease at 0.625 W, punch dots), 27 cuts,
+  local motion 4.6%, whip pans (~1500 px) and slow pushes, golden light-sweep transitions, cut-out puppet motion, glowing
+  two-line headlines (cream, then golden or red). Learned into the same kit (`dsWall`, `dsPaperOver`, `dsHeadGlow`,
+  `dsWhip`, `dsSweep`, `dsCut`, `dsPart`).
+Candidates to test, not proof of what drives views. The references' art and wording are theirs and are not copied.

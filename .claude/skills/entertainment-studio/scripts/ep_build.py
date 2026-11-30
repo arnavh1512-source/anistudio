@@ -23,6 +23,7 @@ TECH_JS = Path(__file__).resolve().parents[1] / "engine/techniques.js"   # camTr
 PIXEL_JS = Path(__file__).resolve().parents[1] / "engine/pixel.js"      # pixelStage and the pixel-art engine
 DOSSIER_JS = Path(__file__).resolve().parents[1] / "engine/dossier.js"  # the vintage scientific-dossier style kit
 ENGINE_ES = Path(__file__).resolve().parents[1] / "engine"
+GLOW_JS = Path(__file__).resolve().parents[1] / "engine/glow.js"        # code-drawn night scenes: light, depth, life
 OVERLAY_KEYS = ("time", "ui", "labels", "fx", "hits", "light", "counter", "twos", "special", "subs")
 SFX = REPO / ".claude/skills/think-stick-engine/assets/sfx"
 FPS = 30
@@ -91,12 +92,21 @@ def sprite_files(ws):
     return sorted((Path(ws) / "scenes/sprites").glob("*.js"))
 
 
+def image_files(ws):
+    """Real-image cutouts and plates (scenes/img/), loaded by name with dsLoad / dsCut."""
+    return sorted(p for p in (Path(ws) / "scenes/img").glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
+
+
 def uses_pixel(ws, shot):
     return uses_file(ws, shot, PIXEL_JS)
 
 
 def uses_dossier(ws, shot):
     return uses_file(ws, shot, DOSSIER_JS)
+
+
+def uses_glow(ws, shot):
+    return uses_file(ws, shot, GLOW_JS)
 
 
 def render_key(ws, m, shot):
@@ -113,8 +123,13 @@ def render_key(ws, m, shot):
     if uses_dossier(ws, shot):
         h.update(DOSSIER_JS.read_bytes())
         for f in sorted((ENGINE_ES / "fonts").glob("*.ttf")): h.update(f.read_bytes())
+    if uses_glow(ws, shot):
+        h.update(GLOW_JS.read_bytes())
     for sp in sprite_files(ws):  # imported Aseprite sprites and palettes are loaded on every page
         h.update(sp.name.encode()); h.update(sp.read_bytes())
+    for im in image_files(ws):  # real-image cutouts (cutout.py) a scene draws with dsCut
+        if im.name in (Path(ws) / f"scenes/{shot['scene']}.js").read_text():
+            h.update(im.name.encode()); h.update(im.read_bytes())
     extra = {k: shot[k] for k in OVERLAY_KEYS if k in shot}
     if extra:  # only shots that use time remaps or overlays depend on overlay.js, so older episodes keep their cached clips
         h.update(OVERLAY.read_bytes()); h.update(json.dumps(extra, sort_keys=True).encode())
@@ -139,6 +154,7 @@ def shot_page(ws, m, shot, key):
     shutil.copy(TECH_JS, film / "techniques.js")
     shutil.copy(PIXEL_JS, film / "pixel.js")
     shutil.copy(DOSSIER_JS, film / "dossier.js")
+    shutil.copy(GLOW_JS, film / "glow.js")
     assets = {u["asset"]: json.loads(asset_file(ws, m, u["asset"], u["v"]).read_text()) for u in shot.get("uses", [])}
     tag = (f"{m['series'].upper()} · {m['episode']} · {shot['id']} · ANIMATIC" + (" · TEMP AUDIO" if any(c.get("temporary") for c in m["audio_cues"]) else "")) if m.get("overlay_tag", True) else ""
     (film / f"shot_{key}.js").write_text(f"window.SHOT={json.dumps({**shot, 'tag': tag})};window.ASSETS={json.dumps(assets)};")
@@ -159,7 +175,7 @@ def shot_page(ws, m, shot, key):
         html = html.replace(dims, "const W=1080,H=1080").replace(canvas, 'width="1080" height="1080"')
     html = html.replace(head, f'<script src="shot_{key}.js"></script>').replace(t01, "const T0=0, T1=window.SHOT.dur;").replace(logo, "")
     html = re.sub(r'<script src="scenes\.js"></script>.*?<script src="env\.js"></script>',
-                  f'<script src="faces.js"></script><script src="overlay.js"></script><script src="techniques.js"></script><script src="pixel.js"></script><script src="dossier.js"></script><script src="shots.js"></script>{"".join(f'<script src="../scenes/sprites/{sp.name}"></script>' for sp in sprite_files(ws))}<script src="../scenes/_common.js"></script><script src="../scenes/{shot["scene"]}.js"></script>', html, flags=re.S)
+                  f'<script src="faces.js"></script><script src="overlay.js"></script><script src="techniques.js"></script><script src="pixel.js"></script><script src="dossier.js"></script><script src="glow.js"></script><script src="shots.js"></script>{"".join(f'<script src="../scenes/sprites/{sp.name}"></script>' for sp in sprite_files(ws))}<script src="../scenes/_common.js"></script><script src="../scenes/{shot["scene"]}.js"></script>', html, flags=re.S)
     i = html.index("const SEGS=window.SEG")
     html = html[:i] + """window.seek=async(tt)=>{ const SH=window.SHOT, d=SH.dur, tm=SH.time; if(window.PIX_WAIT) await Promise.all(window.PIX_WAIT);
   // ON TWOS: hold each drawing for two frames (the overlays still move on ones)
