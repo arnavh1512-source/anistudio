@@ -437,7 +437,7 @@ def build_take(ws, m, variant, inputs, output):
     digest = sha(take)
     if report.get("video_sha256") != digest:
         raise SystemExit(f"T-{variant}: QC report does not match the assembled take.")
-    return ({"id": f"T-{variant}", "variant": variant, "sha256": digest, "duration": round(duration(take), 3),
+    return ({"id": f"T-{variant}", "variant": variant, "sha256": digest, "mix_sha256": sha(audio), "duration": round(duration(take), 3),
              "qc": report["status"], "shots": rows, "render_key_version": RENDER_KEY_VERSION}, log)
 
 

@@ -63,6 +63,9 @@ with tempfile.TemporaryDirectory(prefix="foundernotes-episode-") as tmp:
     assert len(report["shot_scale"]) == len(take["shots"]), report
     assert report["sync_events_total"] == len(manifest["audio_cues"]), report
     assert report["sync_events_ok"] == report["sync_events_total"], report
+    assert report["mux_timing"]["status"] == "measured", report
+    assert report["mux_timing"]["mix_sha256"] == take["mix_sha256"], report
+    assert report["mux_timing"]["max_abs_shift_ms"] <= 10, report
     motion = report["motion_vs_ref"]
     assert motion["ours"] == motion["ref"], motion
     assert motion["take_shot"] == shot["id"] and motion["take_window"] == motion["reference_window"], motion

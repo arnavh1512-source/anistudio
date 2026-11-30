@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw
 from ep_build import FPS, audio_inputs, load, picture_problems, require_current_audio, sha
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash"}
+SYNC_TOLERANCE = .05
+NEARBY_TOLERANCE = .15
 
 
 def onsets(samples, sr, rise_db=9.0, floor_db=-40.0, gap=0.08):
@@ -30,7 +32,7 @@ def onsets(samples, sr, rise_db=9.0, floor_db=-40.0, gap=0.08):
     return out
 
 
-def match(expected, found, tol=0.05):
+def match(expected, found, tol=SYNC_TOLERANCE):
     """Pair distinct event times with distinct onsets, preferring coverage then timing."""
     cues = [(cid, round(t * 1000)) for cid, t in expected]
     events = sorted({t for _, t in cues})
@@ -67,6 +69,90 @@ def match(expected, found, tol=0.05):
              "ok": t in paired} for cid, t in cues]
 
 
+def diagnose_sync(expected, found):
+    rows = match(expected, found)
+    used = {row["onset"] for row in rows if row["ok"]}
+    unused = [t for t in found if round(t * 1000) / 1000 not in used]
+    pending = [(row["cue"], row["t"]) for row in rows if not row["ok"]]
+    nearby = {row["cue"]: row for row in match(pending, unused, tol=NEARBY_TOLERANCE) if row["ok"]}
+    for row in rows:
+        candidate = nearby.get(row["cue"])
+        if row["ok"]:
+            row["status"] = "on_time"
+        elif candidate:
+            row["status"] = "early" if candidate["error_ms"] < 0 else "late"
+            row["candidate_onset"] = candidate["onset"]
+            row["candidate_error_ms"] = candidate["error_ms"]
+        else:
+            row["status"] = "unmatched"
+    return rows
+
+
+def decode_mono(path):
+    pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000",
+                                   "-f", "s16le", "-"])
+    return np.frombuffer(pcm, "<i2").astype(float) / 32768, 16000
+
+
+def wav_samples(path):
+    try:
+        with wave.open(str(path)) as source:
+            if source.getsampwidth() == 2:
+                ch, sr = source.getnchannels(), source.getframerate()
+                samples = np.frombuffer(source.readframes(source.getnframes()), "<i2").astype(float) / 32768
+                return samples.reshape(-1, ch).mean(axis=1), sr
+    except wave.Error:
+        pass
+    return decode_mono(path)
+
+
+def cue_overlap(inputs, starts, sources, window=.05):
+    """Estimate potential masking from authored source levels near each cue's start."""
+    clips = []
+    for cue, path in inputs:
+        audio, sr = sources[path]
+        length = min(len(audio), round(cue["dur"] * sr)) if cue.get("dur") else len(audio)
+        begin = round((starts[cue["shot"]] + cue["t"]) * 1000) / 1000
+        clips.append((cue, audio[:length], sr, begin))
+    findings = {}
+    for target, _, _, begin in clips:
+        if target["kind"] not in SHARP_KINDS:
+            continue
+        own, other, neighbors = 0.0, 0.0, []
+        for cue, samples, sr, start in clips:
+            first = max(0, round((begin - start) * sr))
+            last = min(len(samples), round((begin + window - start) * sr))
+            if last <= first:
+                continue
+            portion = samples[first:last]
+            power = float(np.dot(portion, portion)) * cue.get("gain", 1) ** 2 / (window * sr)
+            if cue["id"] == target["id"]:
+                own = power
+            elif power > 1e-10:
+                other += power
+                neighbors.append(cue["id"])
+        ratio = round(float(10 * np.log10(other / own)), 1) if own > 1e-10 and other > 1e-10 else None
+        findings[target["id"]] = {"overlapping_cues": neighbors, "overlap_relative_db": ratio,
+                                   "masking_risk": ratio >= -3 if ratio is not None else None}
+    return findings
+
+
+def mux_timing(take, video, found):
+    reference = video.with_name("mix.wav")
+    digest = take.get("mix_sha256")
+    if not digest or not reference.is_file():
+        return {"status": "unavailable"}
+    if sha(reference) != digest:
+        return {"status": "stale"}
+    onsets_before_mux = onsets(*decode_mono(reference))
+    rows = match(enumerate(onsets_before_mux), found, tol=NEARBY_TOLERANCE)
+    shifts = [r["error_ms"] for r in rows if r["ok"]]
+    return {"status": "measured" if shifts else "no_matched_transients", "mix_sha256": digest,
+            "source_transients": len(rows), "matched_transients": len(shifts),
+            "median_shift_ms": float(np.median(shifts)) if shifts else None,
+            "max_abs_shift_ms": max(map(abs, shifts), default=None)}
+
+
 def seam(first, last, thresh=12):
     """Percent of pixels that differ between two greyscale frames (the loop's cut)."""
     a, b = (np.asarray(im.convert("L").resize((270, 480)), dtype=np.int16) for im in (first, last))
@@ -74,12 +160,13 @@ def seam(first, last, thresh=12):
 
 
 def low_share(path, cutoff=150.0):
+    return low_share_samples(*wav_samples(path), cutoff)
+
+
+def low_share_samples(b, sr, cutoff=150.0):
     """Percent of a sound's energy below cutoff Hz. Phone speakers reproduce little below ~150 Hz."""
-    with wave.open(str(path)) as w:
-        ch, sr = w.getnchannels(), w.getframerate()
-        b = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float)
-    if ch > 1:
-        b = b.reshape(-1, ch).mean(axis=1)
+    if not len(b):
+        return 0.0
     f = np.fft.rfftfreq(len(b), 1 / sr); p = np.abs(np.fft.rfft(b)) ** 2
     return round(float(100 * p[f < cutoff].sum() / max(p.sum(), 1e-12)), 1)
 
@@ -188,12 +275,9 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
     start = {r["id"]: r["start"] for r in take["shots"]}
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(td / "a.wav")], check=True)
-        with wave.open(str(td / "a.wav")) as w:
-            a = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32768
-            found = onsets(a, w.getframerate())
+        found = onsets(*decode_mono(video))
         sharp = [(c["id"], start[c["shot"]] + c["t"]) for c in m["audio_cues"] if c["kind"] in SHARP_KINDS]
-        sync = match(sharp, found)
+        sync = diagnose_sync(sharp, found)
         first, last = frame_at(video, 0, td / "f.png"), frame_at(video, dur - 1 / 30 - 0.001, td / "l.png")
         loop = seam(first, last)
         p95 = step_p95(video)
@@ -202,10 +286,11 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
             time = r["start"] + r["dur"] / 2
             frames.append((r["id"], time, frame_at(video, time, td / "shot.png")))
         sheet = contact_sheet(frames)
-    phone = {}
-    for _, f in inputs:
-        if f.name not in phone:
-            phone[f.name] = low_share(f)
+    sources = {f: wav_samples(f) for f in dict.fromkeys(path for _, path in inputs)}
+    phone = {f.name: low_share_samples(*samples) for f, samples in sources.items()}
+    masking = cue_overlap(inputs, start, sources)
+    for row in sync:
+        row.update(masking.get(row["cue"], {}))
     phone_flags = sorted(k for k, v in phone.items() if v > 85)
     step = 2 if m.get("twos") else 1
     steps = still_steps(video, step=step)
@@ -215,6 +300,7 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
               "sync_ok": sum(r["ok"] for r in sync), "sync_total": len(sync), "sync": sync,
               "sync_events_ok": len({r["t"] for r in sync if r["ok"]}),
               "sync_events_total": len({r["t"] for r in sync}),
+              "mux_timing": mux_timing(take, video, found),
               "shot_stillness": shot_stillness(take["shots"], steps, step),
               "audio_provenance_status": "verified" if take.get("audio_provenance") is not None else "legacy_unverified",
               "note": "Measured from the mix. A shared timestamp confirms timing of the combined event, not audibility of each cue."}
@@ -249,8 +335,12 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
     for k in phone_flags:
         print(f"  phone: {k} has {phone[k]}% of its energy below 150 Hz: near-silent on phone speakers")
     for r in sync:
-        if not r["ok"]:
+        if "candidate_error_ms" in r:
+            print(f"  check {r['cue']} at {r['t']}s: nearby unmatched onset {r['status']} ({r['candidate_error_ms']:+d} ms)")
+        elif not r["ok"]:
             print(f"  check {r['cue']} at {r['t']}s: no separate onset matched within 50 ms")
+        if r.get("masking_risk"):
+            print(f"  listen at {r['t']}s: {r['cue']} overlaps {', '.join(r['overlapping_cues'])} ({r['overlap_relative_db']:+.1f} dB estimate)")
     return report
 
 

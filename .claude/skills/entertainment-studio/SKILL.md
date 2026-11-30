@@ -151,6 +151,13 @@ in the final mix can confirm that event's timing, but playback is needed to
 check whether every layer is audible. Compare old sync counts only after
 rerunning review on the same take.
 
+For a missed event, an unused onset within 150 ms is reported as an early or
+late candidate. It still fails the 50 ms timing check. The overlap report
+estimates competing source power during the first 50 ms of a cue, accounting
+for authored gain and trim. Use it to find a moment to listen to. The estimate
+does not measure masking after compression or use a perceptual hearing model.
+The verified `mix.wav` also measures matched transient shifts through muxing.
+
 New takes record a fingerprint of the cue sheet and the exact foley files
 used. If timing, levels, or a source file changes, rebuild before review or
 export. Notes alone do not invalidate the mix. Older takes can still be

@@ -289,6 +289,36 @@ class ReviewMeasures(unittest.TestCase):
         rows = match([("first", 0.050), ("second", 0.100)], [0.000, 0.060])
         self.assertEqual([r["error_ms"] for r in rows], [-50, -40])
 
+    def test_nearby_timing_does_not_double_count_or_pass_a_late_candidate(self):
+        from ep_review import diagnose_sync
+        cues = [("on", .2), ("early", .5), ("late", .8), ("layer", .8), ("missing", 1.01)]
+        rows = diagnose_sync(cues, [.21, .42, .87])
+        self.assertEqual([r["status"] for r in rows], ["on_time", "early", "late", "late", "unmatched"])
+        self.assertEqual([r.get("candidate_error_ms") for r in rows], [None, -80, 70, 70, None])
+        self.assertEqual([r["ok"] for r in rows], [True, False, False, False, False])
+
+    def test_source_overlap_accounts_for_trim_and_gain(self):
+        import numpy as np
+        from ep_review import cue_overlap
+        inputs = [({"id": "bed", "kind": "room", "shot": "s", "t": 0, "dur": .6, "gain": .5}, "bed"),
+                  ({"id": "cut", "kind": "room", "shot": "s", "t": 0, "dur": .4}, "bed"),
+                  ({"id": "hit", "kind": "thunk", "shot": "s", "t": .5}, "hit"),
+                  ({"id": "later", "kind": "thunk", "shot": "s", "t": .7}, "hit")]
+        src = {"bed": (np.ones(1000), 1000), "hit": (np.full(50, .5), 1000)}
+        rows = cue_overlap(inputs, {"s": 0}, src)
+        self.assertEqual(rows["hit"], {"overlapping_cues": ["bed"], "overlap_relative_db": 0.0, "masking_risk": True})
+        self.assertEqual(rows["later"]["overlapping_cues"], [])
+        self.assertIsNone(rows["later"]["masking_risk"])
+
+    def test_mux_diagnostics_skip_old_or_replaced_mix(self):
+        from ep_review import mux_timing
+        with tempfile.TemporaryDirectory() as td:
+            video = Path(td) / "take.mp4"
+            self.assertEqual(mux_timing({}, video, []), {"status": "unavailable"})
+            mix = video.with_name("mix.wav")
+            mix.write_bytes(b"replacement")
+            self.assertEqual(mux_timing({"mix_sha256": "old"}, video, []), {"status": "stale"})
+
     def test_contact_sheet_does_not_stretch_square_or_landscape_frames(self):
         from PIL import Image
         from ep_review import contact_sheet

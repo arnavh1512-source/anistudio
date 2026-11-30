@@ -22,6 +22,11 @@ manifest's selection notes brief and link to this review for the full evidence.
 - **Playback:** record who watched and listened at normal speed, on what
   device, and what they observed. Mark playback pending if nobody has done it.
 - **Sound status:** temporary or approved. Note any cues to replace.
+  Check nearby early or late onset candidates and flagged cue overlaps in the
+  measured report. Listen to the exact timestamp and record whether the key
+  beat is audible. Compare the pre-mux and encoded timing when the report has a
+  verified mix. Export copies the selected take bytes, so an identical export
+  has the same measured timing.
 - **Next decision:** revise, keep for owner review, or select. Record the reason
   and who made the decision. Record owner approval only after it is given.
 - **Lesson:** link the verified memory entry or leave it pending until the
