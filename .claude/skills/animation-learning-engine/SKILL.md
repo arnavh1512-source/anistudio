@@ -45,7 +45,7 @@ Next, the analyst writes `review/frame-study.md` and the animator builds a take 
 ```bash
 python3 .claude/skills/animation-learning-engine/scripts/learn.py measure studio-output/learn/effect-mass-01 <take.mp4>
 ```
-The critic writes `verdicts.json` after looking at full-size comparisons (`ref_compare.py`):
+The critic writes `verdicts.json` after looking at full-size comparisons (`ref_compare.py`). Copy the measured attempt's `evidence` object into the top-level `_evidence` field of the verdicts file. It ties the findings to the reference bytes, exact comparison window and take bytes. A new edit needs a new measurement and review. Older open drills acquire fingerprints on their next measurement. For an older completed critique without fingerprints, keep the historical record and start an open drill before advancing mastery.
 ```bash
 python3 .claude/skills/animation-learning-engine/scripts/learn.py critique studio-output/learn/effect-mass-01 verdicts.json
 ```

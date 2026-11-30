@@ -16,7 +16,7 @@ Default verdict is NEEDS WORK: an attempt passes only when every criterion passe
 numbers are within tolerance. Three failed attempts escalate: the gaps are recorded and the drill closes as unfinished.
 Measurements are evidence to check by looking at the frames, never a verdict on their own.
 """
-import argparse, datetime as dt, json, math, os, subprocess, sys
+import argparse, datetime as dt, hashlib, json, math, os, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -113,6 +113,34 @@ def drill_file(d):
     return Path(d) / "drill.json"
 
 
+def fingerprint(path, role):
+    digest = hashlib.sha256()
+    try:
+        with Path(path).open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError as error:
+        raise SystemExit(f"Cannot read {role}: {path} ({error.strerror})") from error
+    return digest.hexdigest()
+
+
+def reference_evidence(reference, sha256):
+    return {"reference_sha256": sha256, "reference_window": [reference["start"], reference["end"]]}
+
+
+def verify_attempt(drill, attempt):
+    evidence = attempt.get("evidence")
+    if not evidence:
+        raise SystemExit("Attempt predates evidence fingerprints. Measure and critique it in an open drill first.")
+    reference = drill["reference"]
+    actual = reference_evidence(reference, fingerprint(reference["video"], "reference"))
+    if any(evidence.get(key) != value for key, value in actual.items()):
+        raise SystemExit("Reference or window changed since measurement. Restore it or start a new drill.")
+    if fingerprint(attempt["take"], "take") != evidence.get("take_sha256"):
+        raise SystemExit("Take changed since measurement. Restore it or measure the new take in an open drill.")
+    return evidence
+
+
 def cmd_status(a):
     data = load(); on = today()
     for s in data["skills"]:
@@ -133,16 +161,30 @@ def cmd_next(a):
 
 def cmd_start(a):
     data = load(); s = skill(data, a.skill)
+    reference = Path(a.ref).resolve()
+    kind = s.get("kind", "animation")
+    if kind == "story":
+        if a.t0 is not None or a.t1 is not None:
+            raise SystemExit("Story drills use the reference without a time window.")
+    elif is_text(reference) or a.t0 is None or a.t1 is None or not (0 <= a.t0 < a.t1 < math.inf):
+        raise SystemExit("Animation drills require a video and a finite start/end window in seconds.")
+    sha256 = fingerprint(reference, "reference")
     DRILLS.mkdir(parents=True, exist_ok=True)
     n = 1 + len([p for p in DRILLS.glob(f"{s['id']}-*") if p.is_dir()])
-    d = DRILLS / (a.name or f"{s['id']}-{n:02d}"); (d / "review").mkdir(parents=True, exist_ok=True)
-    drill = {"skill": s["id"], "created": today().isoformat(), "reference": {"video": str(Path(a.ref).resolve()), "start": a.t0, "end": a.t1},
+    d = DRILLS / (a.name or f"{s['id']}-{n:02d}")
+    if drill_file(d).exists():
+        raise SystemExit(f"Drill already exists: {d}")
+    (d / "review").mkdir(parents=True, exist_ok=True)
+    drill = {"skill": s["id"], "created": today().isoformat(), "reference": {"video": str(reference), "start": a.t0, "end": a.t1, "sha256": sha256},
              "criteria": s["criteria"], "attempts": [], "status": "open", "max_attempts": MAX_ATTEMPTS}
-    drill["kind"] = s.get("kind", "animation")
-    drill_file(d).write_text(json.dumps(drill, indent=1))
-    if is_text(a.ref) or a.t0 is None:
+    drill["kind"] = kind
+    if kind == "story":
+        save(drill, drill_file(d))
         print(f"drill {d}\nstory drill: read the reference, write the piece to a .md file, then run: learn.py measure {d} <draft.md>"); return
-    sheet = window_sheet(a.ref, a.t0, a.t1, d / "review" / "window_sheet.jpg")
+    sheet = window_sheet(reference, a.t0, a.t1, d / "review" / "window_sheet.jpg")
+    if fingerprint(reference, "reference") != sha256:
+        raise SystemExit("Reference changed while making the window sheet. Start the drill again.")
+    save(drill, drill_file(d))
     print(f"window sheet {sheet}: check the window is ONE shot (no roll-zoom, wipe or cut); if not, start again with a shorter window")
     print(f"drill {d}\nstudy the reference window at full size first (ref_compare.py), then build a take and run: learn.py measure {d} <take.mp4>")
 
@@ -180,44 +222,68 @@ def drop_uncritiqued(drill):
 
 
 def cmd_measure(a):
-    d = Path(a.drill); drill = json.loads(drill_file(d).read_text())
+    d = Path(a.drill); drill = load(drill_file(d))
     if drill["status"] != "open":
         raise SystemExit(f"drill is {drill['status']}")
     drop_uncritiqued(drill)  # re-measuring before a critique replaces that attempt instead of using up a slot
     if len(drill["attempts"]) >= drill["max_attempts"]:
         raise SystemExit("attempt limit reached: close the drill and record the gaps")
-    if is_text(a.take):  # story drills: a written draft, judged by reading; nothing to measure
-        n = len(drill["attempts"]) + 1
-        drill["attempts"].append({"n": n, "take": str(Path(a.take).resolve()), "measured": {}, "verdicts": None, "verdict": "NEEDS WORK"})
-        drill_file(d).write_text(json.dumps(drill, indent=1))
-        print(f"attempt {n} (draft): now read it as an outsider, then: learn.py critique {d} verdicts.json"); return
-    r = drill["reference"]; rm = d / "review" / "ref_motion"
-    ref = json.loads((rm / "motion.json").read_text()) if (rm / "motion.json").exists() else ref_motion(r["video"], rm, r["start"], r["end"])
+    story = drill.get("kind", "animation") == "story"
+    if is_text(a.take) != story:
+        raise SystemExit("Measure a written draft for a story drill and a rendered video for an animation drill.")
+    r = drill["reference"]
+    ref_sha = fingerprint(r["video"], "reference")
+    if r.get("sha256", ref_sha) != ref_sha:
+        raise SystemExit("Reference changed since the drill started. Restore it or start a new drill.")
+    r["sha256"] = ref_sha
+    take_path = Path(a.take).resolve()
+    evidence = reference_evidence(r, ref_sha)
+    evidence["take_sha256"] = fingerprint(take_path, "take")
     n = len(drill["attempts"]) + 1
-    take = ref_motion(a.take, d / "review" / f"take{n}_motion")
-    m = compare(summary(ref), summary(take))
-    drill["attempts"].append({"n": n, "take": str(Path(a.take).resolve()), "measured": m, "verdicts": None, "verdict": "NEEDS WORK"})
-    drill_file(d).write_text(json.dumps(drill, indent=1))
+    m = {}
+    if not story:
+        rm = d / "review" / "ref_motion"
+        cache = rm / "motion.json"
+        cache_key = reference_evidence(r, ref_sha)
+        if cache.is_file() and r.get("motion_cache") == {**cache_key, "sha256": fingerprint(cache, "reference measurements")}:
+            ref = load(cache)
+        else:
+            ref = ref_motion(r["video"], rm, r["start"], r["end"])
+            r["motion_cache"] = {**cache_key, "sha256": fingerprint(cache, "reference measurements")}
+        take = ref_motion(take_path, d / "review" / f"take{n}_motion")
+        m = compare(summary(ref), summary(take))
+    attempt = {"n": n, "take": str(take_path), "measured": m, "evidence": evidence, "verdicts": None, "verdict": "NEEDS WORK"}
+    verify_attempt(drill, attempt)
+    drill["attempts"].append(attempt)
+    save(drill, drill_file(d))
+    if story:
+        print(f"attempt {n} (draft): now read it as an outsider, then: learn.py critique {d} verdicts.json"); return
     for k, v in m.items():
         print(f"{k:<24} ref {v['ref']:>7}  take {v['take']:>7}  gap {v['gap']:+.0%}  {'' if v['ok'] is None else ('ok' if v['ok'] else 'OUT')}")
     print(f"attempt {n}: now compare frames at full size, then: learn.py critique {d} verdicts.json")
 
 
 def cmd_critique(a):
-    d = Path(a.drill); drill = json.loads(drill_file(d).read_text())
+    d = Path(a.drill); drill = load(drill_file(d))
+    if drill["status"] != "open" or drill.get("closed"):
+        raise SystemExit("Only open drills can receive a critique.")
     if not drill["attempts"]:
         raise SystemExit("measure an attempt first")
-    v = json.loads(Path(a.verdicts).read_text())
-    timing_ok = bool(v.pop("_timing_ok", False))
+    att = drill["attempts"][-1]
+    evidence = verify_attempt(drill, att)
+    v = load(a.verdicts)
+    if not isinstance(v, dict) or v.pop("_evidence", None) != evidence:
+        raise SystemExit("Verdicts must carry _evidence copied from the measured attempt being reviewed.")
+    timing_ok = v.pop("_timing_ok", False) is True
     errs = validate_verdicts(drill["criteria"], v)
     if errs:
         raise SystemExit("verdicts rejected:\n- " + "\n- ".join(errs))
-    att = drill["attempts"][-1]; att["verdicts"] = v; att["timing_ok"] = timing_ok; att["verdict"] = attempt_verdict(att)
+    att["verdicts"] = v; att["timing_ok"] = timing_ok; att["verdict"] = attempt_verdict(att)
     if att["verdict"] == "PASS":
         drill["status"] = "passed"
     elif len(drill["attempts"]) >= drill["max_attempts"]:
         drill["status"] = "escalated"
-    drill_file(d).write_text(json.dumps(drill, indent=1))
+    save(drill, drill_file(d))
     fails = [c for c, x in v.items() if not x["pass"]]
     print(f"attempt {att['n']}: {att['verdict']}" + ("".join(f"\n  fix: {c} -> {v[c]['fix']}" for c in fails)))
     if drill["status"] != "open":
@@ -237,18 +303,20 @@ def scoreboard_row(drill, s, level):
 def cmd_close(a):
     if a.lesson and not Path(a.lesson).is_file():
         sys.exit(f"--lesson must be a record_lesson.py JSON file: {a.lesson}")
-    d = Path(a.drill); drill = json.loads(drill_file(d).read_text())
+    d = Path(a.drill); drill = load(drill_file(d))
     if drill["status"] == "open":
         if not drill["attempts"]:
             raise SystemExit("nothing to close: no attempts")
         drill["status"] = "escalated"
     if drill.get("closed"):
         raise SystemExit("already closed")
+    last = drill["attempts"][-1]
+    verify_attempt(drill, last)
     data = load(); s = skill(data, drill["skill"])
-    level = new_level(s["mastery"], drill["status"], drill["attempts"])
+    level = new_level(s["mastery"], drill["status"], [a for a in drill["attempts"] if a.get("evidence")])
     s["mastery"] = level
     s["next_review"] = (today() + dt.timedelta(days=data["review_days"][min(level, 4)])).isoformat()
-    s["evidence"].append(f"{d.name}: {drill['status']} after {len(drill['attempts'])} tries")
+    s["evidence"].append(f"{d.name}: {drill['status']} after {len(drill['attempts'])} tries (take SHA-256 {last['evidence']['take_sha256']})")
     text = PLAYBOOK.read_text(encoding="utf-8")
     h = "|---|---|---|---|---|\n"
     if a.lesson:
@@ -261,7 +329,7 @@ def cmd_close(a):
     if h in text:
         PLAYBOOK.write_text(text.replace(h, h + scoreboard_row(drill, s, level), 1), encoding="utf-8")
     drill["closed"] = today().isoformat()
-    drill_file(d).write_text(json.dumps(drill, indent=1), encoding="utf-8")
+    save(drill, drill_file(d))
     print(f"{s['id']}: level {level}, review {s['next_review']}; scoreboard updated" + ("; lesson recorded" if a.lesson else "; no lesson given"))
 
 

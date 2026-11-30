@@ -212,7 +212,7 @@ A 63 s vertical lesson on retention. It teaches four beats and is built from the
    ```bash
    learn.py measure <drill> draft.md
    ```
-5. The critic reads it as an outsider and gives a verdict for each check, quoting the beat as evidence:
+5. The critic reads it as an outsider and gives a verdict for each check, quoting the beat as evidence. Copy the attempt's `evidence` object into `_evidence` in the verdicts file:
    ```bash
    learn.py critique <drill> verdicts.json
    ```
