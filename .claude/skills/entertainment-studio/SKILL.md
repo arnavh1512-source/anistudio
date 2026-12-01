@@ -36,6 +36,8 @@ The manifest holds:
 
 ## Build
 
+For the 2D stick-character format, check the [runtime registry](references/runtime-registry.md) before selecting a rendering or speech path.
+
 ```bash
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws> --precheck # frames from every shot first: nothing renders until checked
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws>          # render missing shots, assemble takes
