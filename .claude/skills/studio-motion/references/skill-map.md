@@ -8,8 +8,8 @@ This maps the 20 top-level skills at M0 plus `studio-motion`, added in M1. Neste
 | [motion](../../motion/SKILL.md) | Time-addressable HTML renderer and generic motion workflow | Renderer behind the router. Keep direct `/motion` entry. |
 | [think-stick-engine](../../think-stick-engine/SKILL.md) | Think! character rig and episode generator | Think! implementation behind the router. |
 | [animation-styles](../../animation-styles/SKILL.md) | Native and indexed style catalog, selection and licensing | Reference behind the router. Preserve the catalog API and data. |
-| [motion-design](../../motion-design/SKILL.md) | Brief, beat map and choreography | Craft reference behind the router. |
-| [stickman-video-director](../../stickman-video-director/SKILL.md) | Whole-body acting and film review guidance | Craft reference behind the router. |
+| [motion-design](../../motion-design/GUIDE.md) | Brief, beat map and choreography | Craft reference behind the router. |
+| [stickman-video-director](../../stickman-video-director/GUIDE.md) | Whole-body acting and film review guidance | Craft reference behind the router. |
 | [huashu-art-motion](../../huashu-art-motion/SKILL.md) | Art and explainer recipes plus seeded Canvas helpers | Craft reference and optional helpers behind the router. |
 | [entertainment-studio](../../entertainment-studio/SKILL.md) | Entertainment IP and product-ad profiles | Profile owner and shot/take workflow. |
 | [podcast-scout-skill](../../podcast-scout-skill/SKILL.md) | Think! research, script, narration, assembly and QC | Profile owner for Think! |
@@ -26,6 +26,6 @@ This maps the 20 top-level skills at M0 plus `studio-motion`, added in M1. Neste
 | [i-have-adhd](../../i-have-adhd/SKILL.md) | Opt-in response format | Explicit invocation. |
 | [ponytail](../../ponytail/SKILL.md) | Small, maintainable code changes | Existing engineering guidance. |
 
-## Review list for future consolidation
+## Approved routing changes
 
-Consider promoting `motion-design` and `stickman-video-director` from standalone automatic entry points to references under `studio-motion`. Keep their complete source notes and licenses. Keep `huashu-art-motion` available until all helper and recipe callers are checked. Keep `motion` and `think-stick-engine` as runtime guides, and `animation-styles` as the catalog. M1 retains all files and entry points for owner review. No removal is scheduled.
+The owner approved making Motion Design and Stickman Video Director reference-only. Their complete original documents and metadata live in `GUIDE.md` alongside their source notes, dependencies and licenses. Keep Huashu available for its helpers, Motion and Think! Stick Engine for rendering, and Animation Styles for catalog access.
