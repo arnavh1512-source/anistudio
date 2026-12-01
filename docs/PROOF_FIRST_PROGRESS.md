@@ -2,8 +2,9 @@
 
 | Milestone | State | Resume point |
 |---|---|---|
-| M0 Baseline and merge hygiene | Local verification complete | Check the integration branch CI and report to the owner. |
-| M1 Consolidate | Awaiting owner go | Map all skills and propose the routing changes and removal list. |
+| M0 Baseline and merge hygiene | Verified | [Full suite and render smoke](https://github.com/arnavh1512-source/foundernotes/actions/runs/46583742739) and [creative proofs](https://github.com/arnavh1512-source/foundernotes/actions/runs/46583742840) passed. |
+| M1 Consolidate | Implemented | Review the skill map and the two proposed entry-point changes. |
+| M2 Quality gates | Awaiting owner go | Define evidence and thresholds in the Entertainment IP workflow. |
 
 ## M0 baseline, 2026-12-01
 
@@ -21,4 +22,14 @@ The checked-in source studies contain 16 prior and 15 later repository reviews. 
 
 Local environment used Windows, Python 3.11.9, Node 24.14.0, FFmpeg and installed Chrome. Test dependencies enabled the optional SDK and JSON Schema cases. M0's Python QC workflow now runs the shared full suite and keeps the render smoke as a separate step. Existing proof render workflows stay in place. The local logs are `foundernotes-m0-full-suite.log` and `foundernotes-m0-render-smoke.log` in the task outputs. For hosted evidence, check the [integration branch runs](https://github.com/arnavh1512-source/foundernotes/actions?query=branch%3Acodex%2Fproof-first-integration).
 
-The smoke verifies render, review, audio-onset matching and export. Motion standards against the hero reference, review quality and owner approval are still open. Start M1 only after the owner gives the go-ahead.
+The smoke verifies render, review, audio-onset matching and export. Motion standards against the hero reference, review quality and owner approval are still open.
+
+## M1 consolidation, 2026-12-01
+
+[Studio Motion](../.claude/skills/studio-motion/SKILL.md) routes all six motion guides without changing their commands. Its [skill map](../.claude/skills/studio-motion/references/skill-map.md) covers 20 existing top-level skills and the new router. The [craft reference](../.claude/skills/studio-motion/references/motion-craft.md) brings together direction, acting, composition and seekable motion with source and license links.
+
+Root `CLAUDE.md` is 5,493 bytes in the Windows checkout, down from 27,410. The previous detailed rules are preserved in the linked reference. The active recipe file is 27,195 bytes, down from 49,375. All 52 original entry bodies were checked against the M0 commit. Thirty-one remain in the active file and 21 are preserved in the attempts archive. The existing lesson recorder and both production ledgers retain their current behavior.
+
+Existing skills, references and entry points remain available. The review list proposes changing `motion-design` and `stickman-video-director` to references for automated routing after approval. Production-grade thresholds, automated ledger entries, and hero-quality evidence remain M2 or later work.
+
+Local regression verification passed all 478 checks, matching M0, with zero failures or skips. All 82 local routing links resolved. M1 changed documentation and routing guidance, so it introduced no new shot render, revision or cache measurements. The branch's existing CI still runs the full suite and browser smoke.

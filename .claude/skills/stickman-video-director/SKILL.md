@@ -3,6 +3,8 @@ name: stickman-video-director
 description: "Stickman video craft rules (vendored, docs only): character proportions and whole-body acting, prop contact, no principal-picture stillness over 2.5 s, semantic captions, story-led sound effects, first-30-seconds hook pass, whole-film QA. Use when storyboarding or drawing character-led explainer scenes. Its generators, renderer scripts and sample assets are not installed here."
 ---
 
+For FounderNotes work, use [Studio Motion](../studio-motion/SKILL.md) to select the production profile and supporting guides.
+
 > **FounderNotes scope note (added on vendoring, 2026-11-11).** Copied from kaomei/stickman-video-director commit `7af3957` (MIT): this `SKILL.md` and `references/` only. The upstream `scripts/`, `assets/`, `examples/` and `agents/` folders are **not** included, so links to them are dead and `autopilot.mjs` cannot be run. Treat everything below as craft advice for the studio's own scenes. It never overrides `CLAUDE.md`: viewer-first gate, fact lock, the Founder Notes narrator, burned subtitles, the 8-minute rule and QC stay in force. Do not copy upstream sample characters or styles; do not sign up for, call or pay any image, video or voice service it mentions without the owner's approval.
 
 

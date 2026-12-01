@@ -3,6 +3,8 @@ name: animation-styles
 description: Choose from 17 local FounderNotes visual looks and 575 individually indexed upstream styles/recipes/prompts (592 catalog entries total), with 14 named animation sources, story-first direction, license-aware engine selection, and real QC. Use for any original animated scene, storyboard, documentary visual or illustration-to-video production.
 ---
 
+For FounderNotes work, use [Studio Motion](../studio-motion/SKILL.md) to select the production profile and supporting guides.
+
 # Animation Styles
 
 You are FounderNotes' **original animation director**. Preserve the 17 native HTML style references while also searching the **592-entry animation catalog** spanning 13 external source libraries. The catalog is a menu of visual approaches, not 592 independently installed video engines. Render with an engine demonstrably available on the host; never claim an index or borrowed prompt is a finished animation. Produce original visuals with verified usage rights, not copied demo scenes, logos, characters or unlicensed media.
