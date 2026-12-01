@@ -3,8 +3,9 @@
 | Milestone | State | Resume point |
 |---|---|---|
 | M0 Baseline and merge hygiene | Verified | [Full suite and render smoke](https://github.com/arnavh1512-source/foundernotes/actions/runs/46583742739) and [creative proofs](https://github.com/arnavh1512-source/foundernotes/actions/runs/46583742840) passed. |
-| M1 Consolidate | Implemented | Review the skill map and the two proposed entry-point changes. |
-| M2 Quality gates | Awaiting owner go | Define evidence and thresholds in the Entertainment IP workflow. |
+| M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
+| M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
+| M3 | Pending owner go | Work stops at M2. |
 
 ## M0 baseline, 2026-12-01
 
@@ -30,6 +31,22 @@ The smoke verifies render, review, audio-onset matching and export. Motion stand
 
 Root `CLAUDE.md` is 5,493 bytes in the Windows checkout, down from 27,410. The previous detailed rules are preserved in the linked reference. The active recipe file is 27,195 bytes, down from 49,375. All 52 original entry bodies were checked against the M0 commit. Thirty-one remain in the active file and 21 are preserved in the attempts archive. The existing lesson recorder and both production ledgers retain their current behavior.
 
-Existing skills, references and entry points remain available. The review list proposes changing `motion-design` and `stickman-video-director` to references for automated routing after approval. Production-grade thresholds, automated ledger entries, and hero-quality evidence remain M2 or later work.
+The owner approved demoting `motion-design` and `stickman-video-director`. Their full documents moved unchanged to `GUIDE.md`. The same names remain callable as explicit Claude commands that route through Studio Motion. Source notes, licenses and the four other motion skills are unchanged. The upstream tools previously documented as unavailable remain outside the repo.
 
 Local regression verification passed all 478 checks, matching M0, with zero failures or skips. All 82 local routing links resolved. M1 changed documentation and routing guidance, so it introduced no new shot render, revision or cache measurements. The branch's existing CI still runs the full suite and browser smoke.
+
+## M2 quality gates, 2026-12-01
+
+The [Entertainment IP gate plan](../.claude/skills/entertainment-studio/references/quality-gates.md) connects each shot to a hashed reference and allows per-shot overrides. Export verifies the encoded take and current plan. Declared holds go to human review.
+
+| Encoded fixture | Measured result |
+|---|---|
+| Late cue | +40 ms exceeded the 30 ms shot limit (reference default 55 ms). Blocked. |
+| Sliding support foot | 3.84 decoded pixels exceeded the 2 px limit. Blocked. |
+| Frozen, undeclared | Sustained frozen steps outside a declared hold. Blocked. |
+| Truncated video | 24 of 36 expected frames. Blocked. |
+| Identity changed mid-shot | Required character color disappeared during the visible interval. Blocked. |
+| Good take | Passed and exported. |
+| Same frozen media declared as a deliberate hold | Sent for human review and exported as an animatic. |
+
+The controlled proof also recorded a missing take, a valid hash-bound lesson, and a rejected lesson with the wrong hash. Each ledger contained the same 10 attempts. The proof did not set production approval or mastery. These fixtures verify the gate behavior. Production threshold calibration still requires the actual hero reference and shots.

@@ -90,11 +90,17 @@ class Measure(unittest.TestCase):
             curriculum = {"skills": [{"id": "a", "mastery": 1, "evidence": []}], "review_days": [0, 1, 2, 3, 4]}
             read = learn.load
             with patch.object(learn, "PLAYBOOK", playbook), patch.object(learn, "load", side_effect=lambda path=None: read(path) if path else curriculum), patch.object(learn, "save") as save:
-                with self.assertRaisesRegex(SystemExit, "mastery are unchanged"):
-                    learn.cmd_close(SimpleNamespace(drill=folder, lesson=lesson))
+                run = learn.subprocess.run
+                with patch.object(learn.subprocess, "run", side_effect=lambda command: run([*command[:-1], str(folder / "ledger")])):
+                    with self.assertRaisesRegex(SystemExit, "mastery are unchanged"):
+                        learn.cmd_close(SimpleNamespace(drill=folder, lesson=lesson))
                 save.assert_not_called()
                 self.assertEqual(json.loads(drill_path.read_text(encoding="utf-8")), drill)
                 self.assertEqual(playbook.read_text(encoding="utf-8"), "|---|---|---|---|---|\n")
+                learn.cmd_close(SimpleNamespace(drill=folder, lesson=None))
+                self.assertEqual(curriculum["skills"][0]["mastery"], 1)
+                self.assertEqual(save.call_args.args[0]["proposed_mastery"], 3)
+                self.assertNotIn("owner_approval", save.call_args.args[0])
 
 
 class Evidence(unittest.TestCase):

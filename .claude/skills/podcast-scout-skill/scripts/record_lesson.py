@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import sys
 from pathlib import Path
+
+from evidence_attempts import finding, record_attempt
 
 DEFAULT_ROOT = Path(".claude/memory")
 FILES = {"mistake": "mistakes_and_pitfalls.md", "recipe": "positive_recipes.md",
@@ -44,6 +47,32 @@ def validate(payload):
     return errors
 
 def record(payload, root=DEFAULT_ROOT):
+    root = Path(root)
+    data = payload if isinstance(payload, dict) else {}
+    media_hash = None
+    try:
+        if media := data.get("media_file"):
+            with Path(media).open("rb") as source:
+                media_hash = hashlib.file_digest(source, "sha256").hexdigest()
+            if data.get("media_sha256", media_hash) != media_hash:
+                raise ValueError("Lesson media SHA-256 does not match the file")
+        elif data.get("media_sha256"):
+            raise ValueError("Lesson media SHA-256 requires the media file")
+        result = write_lesson(payload, root)
+    except (OSError, ValueError, TypeError) as exc:
+        record_attempt(root, "record_lesson", "failed", media_sha256=media_hash, take=data.get("video_id"),
+                       findings=[finding("lesson_failed", str(exc), "Lesson or evidence validation failed",
+                                         "Correct the lesson and verify its media before retrying", shot=data.get("shot"), time_s=data.get("time_s"))])
+        raise
+    result_finding = finding(data["type"], data["summary"], data.get("cause"), data.get("action"),
+                             shot=data.get("shot"), time_s=data.get("time_s"),
+                             improved=data.get("improved") if media_hash and type(data.get("improved")) is bool else None)
+    record_attempt(root, "record_lesson", "recorded", media_sha256=media_hash, take=data["video_id"],
+                   findings=[result_finding], context={"verification": data["verification"], "evidence": data["evidence"]})
+    return result
+
+
+def write_lesson(payload, root):
     issues = validate(payload)
     if issues:
         raise ValueError("; ".join(issues))
@@ -82,7 +111,12 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     args = parser.parse_args(argv)
     try:
-        payload = json.loads(args.lesson_json.read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(args.lesson_json.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            record_attempt(args.root, "record_lesson", "failed", findings=[finding(
+                "lesson_unreadable", type(exc).__name__, "Lesson JSON could not be read", "Provide readable lesson JSON")])
+            raise
         filename = record(payload, args.root)
         print(f"RECORDED: {filename}")
         return 0

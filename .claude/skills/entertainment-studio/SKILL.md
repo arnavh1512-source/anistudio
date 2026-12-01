@@ -207,6 +207,8 @@ the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episod
 It runs the browser precheck and renders an existing pixel storyboard fixture into a temporary directory,
 checks the encoded take, reviews it, and exports the selected take.
 
+For the original 2D Entertainment IP workflow, configure [the quality gates](references/quality-gates.md) before reviewing a new production take against its reference.
+
 ## Rules
 
 - Original characters, scenes and assets only. References guide craft, never copied.

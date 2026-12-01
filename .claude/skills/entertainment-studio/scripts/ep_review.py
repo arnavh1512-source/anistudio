@@ -6,12 +6,17 @@
 Writes a separate report and contact sheet for each take, plus the latest copies under review/.
 These are measurements. A person still has to watch and listen.
 """
+import hashlib
 import argparse, json, os, shutil, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from ep_build import FPS, audio_inputs, load, picture_problems, require_current_audio, sha
+from ep_build import FPS, SCRIPTS, audio_inputs, load, picture_problems, require_current_audio, sha
+
+sys.path.insert(0, str(SCRIPTS))
+from evidence_attempts import finding, record_attempt
+import quality_gates
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash"}
 SYNC_TOLERANCE = .05
@@ -251,7 +256,37 @@ def contact_sheet(frames):
     return sheet
 
 
-def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
+def review(ws, take_id=None, *, ref=None, window=None, shot_id=None, ledger_root=None):
+    ws = Path(ws).resolve()
+    root = ledger_root or ws / "review/ledger"
+    media_sha = None
+    try:
+        manifest = load(ws)
+        take = resolve_take(manifest, take_id)
+        take_id = take["id"]
+        video = ws / take["file"]
+        if video.is_file():
+            media_sha = sha(video)
+        report = review_take(ws, take_id, ref=ref, window=window, shot_id=shot_id)
+    except (SystemExit, Exception) as exc:
+        problem = str(exc) if not isinstance(exc, subprocess.CalledProcessError) else f"{Path(exc.cmd[0]).name} exited with status {exc.returncode}"
+        record_attempt(root, "ep_review", "failed", media_sha256=media_sha, take=take_id,
+                       findings=[finding("review_failed", problem, "Review input or render could not be verified",
+                                         "Restore the requested inputs or rebuild the take and rerun review", shot=shot_id)])
+        raise
+    gate = report.get("quality_gates", {})
+    findings = list(gate.get("findings", []))
+    for note in gate.get("notes", []):
+        findings.append(finding("review_needed", note["reason"], "Author intent or measurement needs review",
+                                "Review the sampled section at full size", shot=note["shot"], time_s=note["time_s"]))
+    record_attempt(root, "ep_review", gate.get("status", "measured"), media_sha256=report["take_sha256"], take=take_id,
+                   findings=findings, context={"workspace": ws.name, "workspace_key": hashlib.sha256(str(ws).encode()).hexdigest(), "shot": shot_id, "gate_key": gate.get("key"),
+                                               "references": {sid: rule["reference_sha256"] for sid, rule in gate.get("settings", {}).items()},
+                                               "review_sha256": sha(ws / "review/takes" / take_id / "auto-review.json")})
+    return report
+
+
+def review_take(ws, take_id=None, *, ref=None, window=None, shot_id=None):
     ws = Path(ws).resolve()
     m = load(ws)
     take = resolve_take(m, take_id)
@@ -273,6 +308,16 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
         raise SystemExit(f"{take['id']}: {exc}") from exc
     out = ws / "review" / "takes" / take["id"]
     start = {r["id"]: r["start"] for r in take["shots"]}
+    gate = None
+    if "quality_gates" in m and m.get("profile") == "entertainment-ip":
+        settings = quality_gates.thresholds(ws, m, take)
+        decoded, defects = quality_gates.picture(video, take)
+        gate = {"settings": settings, "findings": defects, "notes": [], "key": quality_gates.gate_key(m)}
+        if defects:
+            gate["status"] = "blocked"
+            report = {"take": take["id"], "take_sha256": take["sha256"], "duration": dur, "quality_gates": gate}
+            write_report(ws, out, report)
+            return report
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         found = onsets(*decode_mono(video))
@@ -322,15 +367,16 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
                  reference_sha256=sha(ref), reference_window=window)
         report["motion_vs_ref"] = g
         print(motion_line(g))
-    out.mkdir(parents=True, exist_ok=True)
+    if gate is not None:
+        quality_gates.measure(ws, m, take, decoded, sync, gate)
+        report["quality_gates"] = gate
+    write_report(ws, out, report)
     sheet.save(out / "safezones.jpg", quality=88)
-    (out / "auto-review.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
-    for filename in ("auto-review.json", "safezones.jpg"):
-        shutil.copyfile(out / filename, ws / "review" / filename)
+    shutil.copyfile(out / "safezones.jpg", ws / "review/safezones.jpg")
     print(f"{take['id']}: {dur}s  loop seam {loop}%{' (ok)' if report['loop_ok'] else '' if report['loop_ok'] is None else ' (CHECK)'}"
           f"  sync {report['sync_events_ok']}/{report['sync_events_total']} events within 50 ms"
           f"  still {still}%  -> {out.relative_to(ws)}")
-    if still > 15:
+    if "quality_gates" not in report and still > 15:
         print(f"  frozen: {still}% of frame steps have nothing moving (references 1-8%); give every held pose a breath and every hold some life")
     for k in phone_flags:
         print(f"  phone: {k} has {phone[k]}% of its energy below 150 Hz: near-silent on phone speakers")
@@ -342,6 +388,13 @@ def review(ws, take_id=None, *, ref=None, window=None, shot_id=None):
         if r.get("masking_risk"):
             print(f"  listen at {r['t']}s: {r['cue']} overlaps {', '.join(r['overlapping_cues'])} ({r['overlap_relative_db']:+.1f} dB estimate)")
     return report
+
+
+def write_report(ws, out, report):
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "auto-review.json"
+    path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    shutil.copyfile(path, ws / "review/auto-review.json")
 
 
 def motion_summary(video, out, t0=None, t1=None):
@@ -390,6 +443,7 @@ def motion_line(g):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspace"); ap.add_argument("--take")
+    ap.add_argument("--ledger-root", type=Path, help="directory for both evidence ledgers (default: workspace/review/ledger)")
     ap.add_argument("--ref", help="reference video to compare motion with (lesson: our frames are 2-7x stiller than references)")
     ap.add_argument("--window", nargs=2, type=float, metavar=("T0", "T1"), help="reference window, one shot")
     ap.add_argument("--shot", help="compare this shot in the take instead of the full take")
@@ -398,4 +452,8 @@ if __name__ == "__main__":
         ap.error("--window and --shot require --ref")
     if a.window and not 0 <= a.window[0] < a.window[1] < float("inf"):
         ap.error("--window must have a finite start and end with 0 <= start < end")
-    review(a.workspace, a.take, ref=a.ref, window=a.window, shot_id=a.shot)
+    result = review(a.workspace, a.take, ref=a.ref, window=a.window, shot_id=a.shot, ledger_root=a.ledger_root)
+    if result.get("quality_gates", {}).get("status") == "blocked":
+        for defect in result["quality_gates"]["findings"]:
+            print(f"BLOCK {defect['rule']} {defect['shot'] or 'take'}: {defect['problem']}")
+        sys.exit(1)
