@@ -6,7 +6,7 @@
 | M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
 | M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
 | M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
-| M4 One reference episode | Awaiting owner review (2026-12-03) | Half Landing A07 "Top Shelf", 30.2 s, built, reviewed and revised three times. [Evaluation](m4/A07-evaluation.md). Next: owner watches the take and approves or returns notes. |
+| M4 One reference episode | Returned with owner notes (2026-12-03) | Half Landing A07 "Top Shelf" r3, 30.2 s. Owner watched and listened at full speed: animation good but can improve; sound failed (synthesised score and foley sound like gibberish); whether it is funny is not settled. r3 is kept unchanged as the baseline. [Evaluation](m4/A07-evaluation.md). Next: Step 1 sound rebuild (stems + mixes A/B/C) for the owner to listen to, then Step 2 animation. Nothing production-approved. |
 
 ## M0 baseline, 2026-12-01
 
@@ -66,3 +66,24 @@ limit), using two new automatic checks studied from the source repositories: a c
 join review. Final take: QC pass, 0 blocking findings, 1,012 contact checks with 0 failures, 11/11 sounds within 50 ms.
 Evaluation, evidence and what is still unproven: [m4/A07-evaluation.md](m4/A07-evaluation.md). Work stops here until
 the owner reviews the take.
+
+### Owner review of A07 r3, 2026-12-03
+
+The owner watched and listened to `A07_top_shelf_take_r3.mp4` (SHA-256 2c0ade4ad84f31c4...) at full speed.
+
+- Animation: good; it can still be improved.
+- Sound: not working; it sounds like gibberish. The synthesised score and the synthesised foley are treated as failed.
+- Whether the gag is funny: not settled; the owner will say after the next version.
+
+Recorded in both workspace ledgers as an `owner_review` attempt with outcome `returned_with_notes` (attempt
+a16d6ed96dcf4f5191f2eeac2e1571f4). Nothing is production-approved or mastered. r3 stays unchanged as the M4 baseline; new
+takes are saved as r4, r5 and compared against r3 on the same shots. The owner is the listening gate: Claude reports only
+sync and loudness measurements for sound.
+
+### A07 Step 1 sound rebuild (r4A, r4B, r4C), 2026-12-03
+
+Real recorded CC0 foley at the measured contact frames, no synthesis; picture is r3's, bit for bit. Stems and three mixes
+(A foley, B + room tone, C + two stings) delivered for the owner to listen to. Measured only: 30/30 contact sounds within
+50 ms in A and B (33/34 in C); -22.5 to -23.4 LUFS, true peak -1.9 to -2.0 dBTP; QC fails on loudness (and A on dead air by
+design). Details and hashes: [A07 evaluation](m4/A07-evaluation.md#step-1-sound-rebuild-r4-2026-12-03-awaiting-the-owners-listen).
+Waiting for the owner's reply (A, B, C or "foley is still wrong") before Step 2.

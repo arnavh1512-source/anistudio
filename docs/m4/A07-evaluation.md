@@ -30,7 +30,7 @@ the end card; audio-only rebuilds 17-18 s with all 10 picture clips reused.
 | Animation | PARTIAL | Captured body motion throughout; the three tries read as a clear escalation. Weak: the run-in (15.6 s) is a sped-up walk with arms held stiffly forward; the hop (10.4 s) reads more as a scramble than a hop; still steps are high in S02-S04 (25-31%) because the reach hold and the insert are still by design |
 | Acting | PARTIAL | Body-only acting in the reference stick look (no face). The look-up beats read; the reaction in S05 (12.3 s) is too subtle to land; the relief (20.5 s) and the limp after the bonk read clearly |
 | Story | PASS on structure | Want (the order ticket), escalation (tiptoe, hop, leap), turn (crash and catch), payoff (the planted second jar). Whether it is funny needs a person |
-| Sound | MEASURED ONLY | Synthesised foley, a kitchen ambience bed and an original score (tiptoe, build, chase, a stop before the smack, a sting on the bonk, a button). Levels and sync measured; never listened to |
+| Sound | FAILED (owner, 2026-12-03) | Synthesised foley, a kitchen ambience bed and an original score (tiptoe, build, chase, a stop before the smack, a sting on the bonk, a button). Levels and sync measured. The owner listened: it sounds like gibberish; the synthesised score and foley are failed |
 | Editing | PASS with notes | 10 shots, cuts on action; the join review shows every cut reads; S02-S03 framing changes are large but motivated (insert to medium shot) |
 
 ## Still unproven
@@ -38,3 +38,76 @@ the end card; audio-only rebuilds 17-18 s with all 10 picture clips reused.
 - Whether the gag is funny, and whether the sound works, both need the owner to watch and listen at speed.
 - The foot-drift gate never ran: no shot declares a planted, locked-camera foot window.
 - Throughput and results on the owner's Windows PC (this ran in the Linux cloud container).
+
+## Owner review, 2026-12-03 (r3)
+
+The owner watched and listened at full speed.
+
+| Dimension | Owner verdict |
+|---|---|
+| Animation | Good; can still be improved. Notes for Step 2: run-in (~15.6 s) stiff forward arms and a sped-up walk; hop (~10.4 s) reads as a scramble; S05 reaction (~12.3 s) too subtle; the long still moment in the final sequence; declare a planted-foot window so the foot-drift gate runs |
+| Sound | Not working, sounds like gibberish. Synthesised score and synthesised foley: failed |
+| Is it funny | Not settled; after the next version |
+
+Ledger attempt a16d6ed96dcf4f5191f2eeac2e1571f4 (`owner_review`, `returned_with_notes`, media SHA-256 2c0ade4a...2bf1). Not
+production-approved, not mastered. r3 is the baseline and stays unchanged.
+
+## Step 1: sound rebuild r4 (2026-12-03), awaiting the owner's listen
+
+Audio only: the picture of every r4 file is r3's video stream copied bit for bit (video MD5 6aa3dda11074cefd39477dfb9470ed98
+in r3, r4A, r4B and r4C). r3 is unchanged (SHA-256 2c0ade4ad84f31c4...). The synthesised score, the synthesised foley and
+the pipeline's synthesised brown-noise room tone are gone.
+
+**Sources studied for sound (picked 3).**
+
+| Source | What was taken | Applied as |
+|---|---|---|
+| cinetic `sound-design.md` | The transient lands on the visual event's frame; few, dry, short effects; the main hit is the loudest moment; a breath of silence before it; nothing on routine motion | Every hit placed by its audible start on a measured contact; the bonk is the loudest peak (-2.2 dBFS), the smack and fall 2.6 dB under it; nothing between the tip (22.5 s) and the bonk (23.1 s) |
+| lemo-opuscar `DIRECTOR.md` §6 and `TECHNIQUE.md` §5-6 | Three layers (ambience, foley, music) kept separate; every visible action has a sound that matches its material; scores from real CC0 instrument samples (VCSL), not generic synthesis | Stems foley / room tone / stings; clogs on a hard floor, glass on wood, a body on tile; stings from VCSL xylophone and woodblock recordings |
+| Anatomy (contact audit idea) | Contacts come from the scene's own geometry, checked per frame | `contacts.mjs` reads foot plants, takeoffs and the solved jar events from the scene (the geometry the contact audit checks) |
+
+Studied, not helpful for this step: mg-styles-15 `audio.py` (synthesis, which failed here; its VCSL idea is covered by
+lemo-opuscar), our `score.py` (synthesis: failed), librosa (beat tracking: two stings need no music grid), video-use
+(cutting rules for talking-head edits), claude-remotion, LottieFiles and hallmark (no sound guidance).
+
+**What was built.** `examples/half-landing-a07/contacts.mjs` (contact times) and `mix_a07.py` (placement, stems, mixes,
+mastering, mux). 30 foley events: 18 clog footfalls on every visible plant (none during the S02 jar insert, where the feet
+are off screen), 2 takeoff scuffs, the ticket sliding and seating (0.35 s, where the scene seats it; r3 rang a ding at
+0.15 s when the ticket appears), the fingertip tap and one rock-back of the jar, the smack (hand + glass), the shelf rattle
+dying away, the body fall, the catch, the bonk (glass + a real head hit), the jar landing upright. Room tone: a recorded
+kitchen (steady AC and fridge). Stings (C only): xylophone C5 then C4 on the bonk; woodblock + xylophone on the end-card
+title. Every source is CC0 1.0: 17 Freesound recordings (HQ preview MP3s of the originals) and 4 VCSL samples, listed with
+page, author, licence and SHA-256 in `ws/sound/real/provenance.json` and `r4-sound/CREDITS.md`.
+
+**Measurements (not a listening result).**
+
+| Mix | Loudness | True peak (MP4) | Events with a measured onset within 50 ms of the contact | QC |
+|---|---|---|---|---|
+| A foley | -22.5 LUFS | -2.0 dBTP | 30/30 (max 12 ms, mean 3 ms) | FAIL: loudness; dead air (by design: no room tone) |
+| B foley + room | -23.4 LUFS | -1.9 dBTP | 30/30 (max 38 ms, mean 4 ms) | FAIL: loudness only |
+| C B + stings | -23.4 LUFS | -1.9 dBTP | 33/34 (the first sting note, 0.1 s after the bonk, is not separately detected) | FAIL: loudness only |
+
+Phone rule: foley stem 31.8 % of its energy below 150 Hz, stings 0 %, room tone 72.5 % (a bed). Loudness is below QC's
+-14 LUFS target on purpose: reaching it on sparse foley took about 8 dB of limiting on every hit (attempt 4: a quiet step
+2.7 dB under the bonk, room tone dragged to -18 dBFS). Limiting is capped at 4 dB on the loudest hit. Whether to master
+louder is the owner's call after listening.
+
+Attempts: 7 builds, 6 failed (true peak after AAC; placement on clip noise; steps 60 ms early; forced loudness squashing the
+hits; smack louder than the bonk; fall level with the bonk), all in both ledgers. Earlier attempt files were overwritten, so
+only the final three carry media hashes. Build time 22-115 s per full rebuild (no picture render).
+
+Files (container, `studio-output/half-landing-a07/r4-sound/`; also sent to the owner):
+
+```
+stems/foley.wav                        30.167 s    8.3M  a746f06e2481c39fea2917eea2ce8f4ac972c1d1b3fe803e1782a9e3b1c360bb
+stems/roomtone.wav                     30.167 s    8.3M  fc006582430829ad031b89c21090ca9f3800ac46f77c4a24a5e261a99a895d4c
+stems/stings.wav                       30.167 s    8.3M  f6edc37553f9d8c4095a050713c691d0340f9d4d5905013f61cb0cac1182d453
+mix_A_foley.wav                        30.167 s    8.3M  64f488820a452129fcc0d95c8942d3d2de98b4c2ddad44b6e0b26ff949e7e1dc
+mix_B_foley_room.wav                   30.167 s    8.3M  87443105734ab6e069474319928c89ebdf7d934ac062c6bf6dba8b9468508218
+mix_C_foley_room_stings.wav            30.167 s    8.3M  ec29f4f3cf3a5572dba4d7167d19e1dfe54b841c148641041b685fbbeffbd05c
+A07_top_shelf_take_r4A.mp4             30.167 s    9.9M  5621cb9923da63da3ceb0a14b98fe61e938e71014fc39441a02b9a43c8567f0c
+A07_top_shelf_take_r4B.mp4             30.167 s     11M  93e135ebdb280ffb74fb2efdc6bb666736879deb54a0d45490f426a076a6a753
+A07_top_shelf_take_r4C.mp4             30.167 s     11M  5229577c48b33799a4c99a8f6c555cdaf9ea1809fe54060e33734ac510c526e2
+```
+
+Unproven: whether any of it sounds right (owner is the listening gate); the loudness level for phones.
