@@ -34,8 +34,8 @@ Otherwise proceed with sensible defaults and state them.
 | SplitText, Flip, Draggable, ScrollSmoother, CustomEase, MorphSVG | `gsap-plugins` |
 | clamp, mapRange, snap, interpolate helpers | `gsap-utils` |
 | Jank, 60fps, layout thrash, will-change | `gsap-performance` |
-| Motion video / ad / launch clip / kinetic type → MP4 | `motion` |
-| Educational YouTube video, podcast → explainer, narrated (male voice) long-form | `podcast-scout-skill` (it uses `motion` for scenes) |
+| FounderNotes motion video, product ad, or entertainment short | [Studio Motion](../studio-motion/SKILL.md) |
+| Educational YouTube video, podcast → explainer, narrated (male voice) long-form | [Studio Motion](../studio-motion/SKILL.md) → `podcast-scout-skill` |
 | Paper-collage motion graphics, collage explainer/Short, collage B-roll inserts (MuAPI, needs credit) | `collage-director` |
 | Named animation looks: Pixel Art, Chalkboard, Glow Sketch, PS2, Comic Art, Flat Vector, line-and-dot minimal, CGI Motion, brick-toy, clay 3D explainer | `animation-styles` |
 | Screenshot, click-through, visual check in a real browser | `playwright-cli` |
@@ -58,7 +58,7 @@ Run the stages that apply, in this order, and say which ones you are skipping an
    Lock type, palette, spacing and composition before writing components.
 4. **Components** — build; pull animated pieces from `react-bits` where they fit the direction.
 5. **Motion** — `transitions-dev` / `transitions-ui-generation` for UI states,
-   `gsap-*` for scroll and timelines, `motion` if the deliverable is a video.
+   `gsap-*` for scroll and timelines, [Studio Motion](../studio-motion/SKILL.md) if the deliverable is a video.
 6. **Polish** — `transitions-polish` on all motion, `gsap-performance` if GSAP is used,
    `impeccable` polish/audit pass on the whole UI. Respect `prefers-reduced-motion`.
 7. **Verify** — `playwright-cli`: screenshot desktop (1440) and mobile (375), check console

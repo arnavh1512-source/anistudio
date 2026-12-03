@@ -3,6 +3,8 @@ name: motion
 description: "Make a motion video — ad, promo, launch video, explainer, kinetic type, data animation, social clip, title card, logo sting, lower third — and render it to MP4 with the tools on the machine (Chromium + ffmpeg by default). Identifies the product and picks the style that fits it, then covers the brief, a rough draft before the polish, design rules that keep it from looking generated, sound, a check loop that looks at real frames, and delivery. Use when the user says \"/motion\", \"make a video\", \"motion video\", \"make an ad\", \"launch video\", \"animate this\", \"promo\", \"reel\", \"explainer\", or wants to show off a project or website in a video.\n"
 ---
 
+For FounderNotes work, use [Studio Motion](../studio-motion/SKILL.md) to select the production profile and supporting guides.
+
 # /motion
 
 One skill for every kind of short motion video. You make the whole thing — story, visuals,

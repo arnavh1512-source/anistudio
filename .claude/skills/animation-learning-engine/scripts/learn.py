@@ -10,7 +10,7 @@
     learn.py critique <drill_dir> <verdicts.json>
                                             the critic's per-criterion verdicts for the latest attempt
     learn.py close <drill_dir> [--lesson lesson.json]
-                                            update mastery, schedule the review, add a scoreboard row, record the lesson
+                                            propose a mastery level, schedule the review, add a scoreboard row, record the lesson
 
 Default verdict is NEEDS WORK: an attempt passes only when every criterion passes with a finding and the measured
 numbers are within tolerance. Three failed attempts escalate: the gaps are recorded and the drill closes as unfinished.
@@ -313,7 +313,12 @@ def cmd_close(a):
     last = drill["attempts"][-1]
     verify_attempt(drill, last)
     data = load(); s = skill(data, drill["skill"])
-    level = new_level(s["mastery"], drill["status"], [a for a in drill["attempts"] if a.get("evidence")])
+    proposed = new_level(s["mastery"], drill["status"], [attempt for attempt in drill["attempts"] if attempt.get("evidence")])
+    approval = (getattr(a, "owner_approval", None) or "").strip()
+    level = proposed if approval else s["mastery"]
+    drill["proposed_mastery"] = proposed
+    if approval:
+        drill["owner_approval"] = approval
     s["mastery"] = level
     s["next_review"] = (today() + dt.timedelta(days=data["review_days"][min(level, 4)])).isoformat()
     s["evidence"].append(f"{d.name}: {drill['status']} after {len(drill['attempts'])} tries (take SHA-256 {last['evidence']['take_sha256']})")
@@ -330,6 +335,8 @@ def cmd_close(a):
         PLAYBOOK.write_text(text.replace(h, h + scoreboard_row(drill, s, level), 1), encoding="utf-8")
     drill["closed"] = today().isoformat()
     save(drill, drill_file(d))
+    if proposed > level:
+        print(f"Proposed level {proposed} requires owner approval.")
     print(f"{s['id']}: level {level}, review {s['next_review']}; scoreboard updated" + ("; lesson recorded" if a.lesson else "; no lesson given"))
 
 
@@ -341,6 +348,7 @@ def main(argv=None):
     s = sub.add_parser("measure"); s.add_argument("drill"); s.add_argument("take")
     s = sub.add_parser("critique"); s.add_argument("drill"); s.add_argument("verdicts")
     s = sub.add_parser("close"); s.add_argument("drill"); s.add_argument("--lesson", help="path to a record_lesson.py JSON file")
+    s.add_argument("--owner-approval", help="reference to the owner's explicit approval of the measured mastery level")
     a = p.parse_args(argv)
     {"status": cmd_status, "next": cmd_next, "start": cmd_start, "measure": cmd_measure, "critique": cmd_critique, "close": cmd_close}[a.cmd](a)
 

@@ -3,7 +3,8 @@
 Use [CLAUDE.md](CLAUDE.md) for the owner's editorial and production rules.
 These instructions carry the same workflow into Codex sessions.
 
-- Choose the route first. Think! educational work starts with the viewer-first
+- Choose the route first using [Studio Motion](.claude/skills/studio-motion/SKILL.md).
+  Think! educational work starts with the viewer-first
   plan. Scripted Entertainment IP uses the [Entertainment Studio skill](.claude/skills/entertainment-studio/SKILL.md)
   when the workspace declares `entertainment-ip`. Standalone product ads use the
   same studio with `product-ad` and its own brand assets and review. Standalone craft practice uses the

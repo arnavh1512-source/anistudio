@@ -549,6 +549,20 @@ def export(ws):
             raise SystemExit("Review the current product ad take with ep_review.py before exporting.")
         if take.get("qc") not in ("PASS", "WARN"):
             raise SystemExit("Resolve the product ad's blocking QC findings before exporting.")
+    if m.get("profile") == "entertainment-ip" and "quality_gates" in m:
+        sys.path.insert(0, str(SCRIPTS))
+        from quality_gates import gate_key, thresholds
+        review = ws / "review" / "takes" / take["id"] / "auto-review.json"
+        try:
+            thresholds(ws, m, take)
+            report = json.loads(review.read_text(encoding="utf-8"))
+            gate = report["quality_gates"]
+            if report["take"] != take["id"] or report["take_sha256"] != take["sha256"] or gate["key"] != gate_key(m):
+                raise ValueError("review evidence is stale")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise SystemExit(f"Review the current Entertainment IP take before exporting: {exc}") from exc
+        if gate["status"] not in ("pass", "needs_review"):
+            raise SystemExit("Resolve the objective quality blocks before exporting.")
     if take.get("audio_provenance") is not None:
         try:
             require_current_audio(take, audio_inputs(ws, m["audio_cues"]))

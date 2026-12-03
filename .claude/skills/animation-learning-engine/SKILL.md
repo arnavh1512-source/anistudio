@@ -54,7 +54,7 @@ On NEEDS WORK, the critic's fixes go back to the animator for at most 3 attempts
 python3 .claude/skills/animation-learning-engine/scripts/learn.py close studio-output/learn/effect-mass-01 --lesson lesson.json
 ```
 `close` does four things:
-- sets the new mastery level and the next review date in `curriculum.json`;
+- schedules the next review and records the proposed mastery in the drill. Pass `--owner-approval <approval-reference>` only when the owner explicitly approves that level; otherwise the current mastery in `curriculum.json` is retained;
 - adds a row to the playbook scoreboard;
 - records the lesson through `record_lesson.py`;
 - marks the drill closed.

@@ -16,6 +16,8 @@ od:
   example_prompt: Create a 15-second motion film for a focus timer. Show scattered thoughts converging into one clear task, with expressive typography, a continuous visual motif, and a confident closing frame.
 ---
 
+For FounderNotes work, use [Studio Motion](../studio-motion/SKILL.md) to select the production profile and supporting guides.
+
 # Motion Design
 
 Use this functional helper to refine the user's brief or work in progress with

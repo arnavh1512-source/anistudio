@@ -36,6 +36,8 @@ The manifest holds:
 
 ## Build
 
+For the 2D stick-character format, check the [runtime registry](references/runtime-registry.md) before selecting a rendering or speech path.
+
 ```bash
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws> --precheck # frames from every shot first: nothing renders until checked
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws>          # render missing shots, assemble takes
@@ -206,6 +208,8 @@ OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
 the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episode.py`.
 It runs the browser precheck and renders an existing pixel storyboard fixture into a temporary directory,
 checks the encoded take, reviews it, and exports the selected take.
+
+For the original 2D Entertainment IP workflow, configure [the quality gates](references/quality-gates.md) before reviewing a new production take against its reference.
 
 ## Rules
 
