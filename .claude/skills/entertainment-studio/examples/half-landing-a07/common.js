@@ -28,7 +28,7 @@ function shiftJ(J, dx, dy) { const o = {}; for (const n in J) o[n] = [J[n][0] + 
 
 // Dev: reference stick look + identity (apron on the torso, red clogs, hair tuft); drawn from captured joints
 function dev(J, o = {}) { const C = ASSET('HL-CHAR-DEV'), A = ASSET('HL-WARD-DEV-APRON'), SH = ASSET('HL-WARD-DEV-SHOES');
-  drawStickCurve(J, C.ink, { h: HF });   // r7 (owner): curved limbs, engine/rig.js
+  drawStickCurve(J, C.ink, { h: HF, lw: HF * .042 });   // r7: curved limbs (engine/rig.js); r8: thinner line (Alan Becker study: 5.2 % -> 4.2 % of height)
   const S = shoulderPt(J), Hp = J.hip, ux = Hp[0] - S[0], uy = Hp[1] - S[1], L = Math.hypot(ux, uy) || 1, nx = uy / L, ny = -ux / L;   // torso axis and its normal
   const face = (J.toR[0] - J.anR[0]) + (J.toL[0] - J.anL[0]) >= 0 ? 1 : -1, fn = [nx * face, ny * face], at = (fu, fw) => [S[0] + ux * fu + fn[0] * fw * L, S[1] + uy * fu + fn[1] * fw * L];
   x.save(); x.fillStyle = A.color; x.strokeStyle = A.trim; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath();   // apron: bib on the chest, skirt below the hip
@@ -51,3 +51,15 @@ function jar(bx, by, tilt = 0, o = {}) { const S = ASSET('HL-PROP-SHELF'), w = S
 // impact lines (stick-reference hit accent), speed lines
 function burst(px, py, t0, t, o = {}) { const k = (t - t0) / (o.dur || .2); if (k <= 0 || k >= 1) return; x.save(); x.strokeStyle = o.col || '#1c1c1f'; x.lineCap = 'round'; x.lineWidth = 7 * (1 - k) + 2; x.globalAlpha = 1 - k;
   for (let i = 0; i < 7; i++) { const a = (o.a0 ?? -3) + i * .5, r0 = 40 + k * 30, r1 = 70 + k * 50; x.beginPath(); x.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0); x.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1); x.stroke() } x.restore() }
+
+// r8 (Alan Becker study): every contact answers with debris. Seeded flecks burst from a floor contact and settle.
+function dust(px, py, t0, t, o = {}) { const u = t - t0, D = o.dur || .45; if (u < 0 || u > D) return; const k = u / D, n = o.n || 12, sp = o.spread || 1;
+  x.save(); x.fillStyle = o.col || '#efe5cf'; x.strokeStyle = 'rgba(60,50,40,.35)'; x.lineWidth = 2;
+  for (let i = 0; i < n; i++) { const r1 = fxRand(i * 3.1 + t0), r2 = fxRand(i * 7.7 + t0 * 3), a = -Math.PI * (.08 + .84 * r1), v = (90 + 170 * r2) * sp;
+    const d = v * (1 - Math.pow(1 - k, 2.2)) * 1.3, qx = px + Math.cos(a) * d * 1.4, qy = py + Math.sin(a) * d * .7 + 60 * k * k, sz = (18 + 22 * r2) * (1 - k * .6);   // r8 still check: a third this size was invisible
+    x.globalAlpha = (1 - k) * .95; x.beginPath(); x.rect(qx - sz / 2, qy - sz / 2, sz, sz); x.fill(); x.stroke() } x.restore() }
+// r8: a fast hand leaves a tapered arc trail along its real path (not a ghost of the body)
+function trail(pathAt, t, t0, t1, o = {}) { if (t < t0 || t > t1 + (o.fade || .1)) return; const fade = t > t1 ? 1 - (t - t1) / (o.fade || .1) : 1, n = 9, span = o.span || .14, P = [];
+  for (let i = 0; i <= n; i++) P.push(pathAt(Math.max(t0, t - span * (1 - i / n))));
+  x.save(); x.strokeStyle = o.col || '#1c1c1f'; x.lineCap = 'round';
+  for (let i = 1; i < P.length; i++) { x.globalAlpha = .55 * fade * i / n; x.lineWidth = (o.w || 10) * i / n; x.beginPath(); x.moveTo(P[i - 1][0], P[i - 1][1]); x.lineTo(P[i][0], P[i][1]); x.stroke() } x.restore() }

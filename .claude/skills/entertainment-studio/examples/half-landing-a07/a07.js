@@ -37,6 +37,12 @@ const R3 = (() => { const J = base(T_SMACK); return shoulderPt(J)[1] - armLen(J)
 const footUp = J => Math.min(G - Math.max(J.anL[1], J.toL[1]), G - Math.max(J.anR[1], J.toR[1]));
 const T_TAKE = (() => { let last = T.hop; for (let t = T.hop; t < T_HOP; t += 1 / 120) { const h = footUp(base(t)); if (h <= 6) last = t; else if (h > 30) break } return last })();
 const T_LAND = (() => { for (let t = T_HOP; t < T_HOP + 1; t += 1 / 120) if (footUp(base(t)) <= 6) return t; return T_HOP + .3 })();
+const T_JTAKE = (() => { let last = T.jump; for (let t = T.jump; t < T_SMACK; t += 1 / 120) { const h = footUp(base(t)); if (h <= 6) last = t; else if (h > 30) break } return last })();   // the leap leaves the floor
+// r8 (Alan Becker study): stretch for 2-3 frames as he leaves the floor, squash when the body hits it
+function stretchLayer(J, k) { if (k <= 0) return J; const ys = Math.max(J.toL[1], J.toR[1], J.anL[1], J.anR[1]), out = {};
+  for (const n in J) out[n] = /^(an|to)/.test(n) ? J[n] : [J[n][0], ys + (J[n][1] - ys) * (1 + .12 * k), J[n][2]]; return out }
+function squashLayer(J, k) { if (k <= 0) return J; const out = {}; for (const n in J) out[n] = [J[n][0], G + (J[n][1] - G) * (1 - .35 * k), J[n][2]]; return out }
+const pulse = (t, t0, up, down) => t < t0 ? 0 : t < t0 + up ? (t - t0) / up : Math.max(0, 1 - (t - t0 - up) / down);
 const faceOf = J => (J.toR[0] - J.anR[0]) + (J.toL[0] - J.anL[0]) >= 0 ? 1 : -1;
 const R0 = T.react + .15, POINT = [R0 + .3, T.back - .45];   // S05: the dip, then the held point
 // body layers under the arm layers (owner: the hop read as a scramble; anticipation, a clear apex, a landing absorb)
@@ -44,12 +50,14 @@ function bodyLayers(J, t) { const f = faceOf(J);
   const up = smooth(phase(t, T_TAKE - .75, T_TAKE - .5)) * (1 - smooth(phase(t, T_TAKE - .05, T_TAKE + .1)));
   if (up > 0) J = leanMore(J, 1 - .55 * up);                                   // stand taller first: the capture is hunched forward
   const ck = coilK(t, T_TAKE - .3, T_TAKE - .1, T_TAKE - .02);                  // crouch, a beat of hold, then explode up
-  if (ck > 0) J = coilLayer(J, ck, { dir: -f, lean: -.1, drop: 30, back: 26 });
+  if (ck > 0) J = coilLayer(J, ck, { dir: -f, lean: -.12, drop: 44, back: 30 });   // r8: a deeper crouch (Becker: tight crouch, then a full stretch)
   const u = t - T_LAND, ab = u < 0 ? 0 : u < .12 ? smooth(u / .12) : Math.exp(-(u - .12) / .18);   // knees take the weight fast, recover slowly (r5 still check: .07 s tripped the speed smear)
   if (ab > .01) J = coilLayer(J, ab, { dir: -f, lean: -.12, drop: 30, back: 0 });
   const dip = coilK(t, R0, R0 + .1, R0 + .12);                                  // S05: a small dip before the snap
   if (dip > 0) J = coilLayer(J, dip, { dir: -f, lean: -.06, drop: 12, back: 0 });
   const pk = smooth(phase(t, R0 + .12, R0 + .3)) * (1 - smooth(phase(t, T.back - .45, T.back - .05)));
+  J = stretchLayer(J, Math.max(pulse(t, T_TAKE - .02, .04, .08), pulse(t, T_JTAKE - .02, .04, .08)));
+  J = squashLayer(J, pulse(t, T_FLAT - .01, .03, .12));
   if (pk > 0) { const A = coilLayer(J, pk, { dir: 1, lean: .26, drop: -8, back: 0 }), B = coilLayer(J, pk, { dir: -1, lean: .26, drop: -8, back: 0 });   // r6: bigger (owner: too subtle)   // ...into a lean back:
     J = Math.abs(A.neck[0] - JAR1_X) > Math.abs(B.neck[0] - JAR1_X) ? A : B }   // whichever way moves his chest away from the jar (r5 still check: a guessed sign hunched him forward)
   return J }
@@ -57,7 +65,7 @@ function headToward(J, target, k) { const dx = J.head[0] - J.neck[0], dy = J.hea
   const want = Math.atan2(target[1] - J.neck[1], target[0] - J.neck[0]), now = Math.atan2(dy, dx); let d = want - now;
   d = Math.atan2(Math.sin(d), Math.cos(d)); d = Math.max(-.9, Math.min(.9, d)) * k;   // never more than ~50 degrees off the neck line
   return { ...J, head: [J.neck[0] + L * Math.cos(now + d), J.neck[1] + L * Math.sin(now + d), J.head[2]] } }
-const pointK = t => smooth(phase(t, R0 + .12, R0 + .3)) * (1 - smooth(phase(t, T.back - .45, T.back - .05)));
+const pointK = t => smooth(phase(t, R0 + .12, R0 + .2)) * (1 - smooth(phase(t, T.back - .45, T.back - .05)));
 // the pose with the hand-posed layers on top of capture (pose0); pose adds follow-through in three windows
 function pose(t) { const J = pose0(t), w = springW(t); if (w <= 0) return J;
   const S = springPose(pose0, t, { pre: .35, dt: 1 / 120 }), out = {};
@@ -149,16 +157,21 @@ S.a07 = (u, t, d, args) => { SHAKE = 0;
   if (t < T_SMACK + .05) jar(j1.x + sk, j1.y, j1.tilt, { pivot: j1.pivot }); if (t < T_TIP) jar(j2.x + sk, j2.y, j2.tilt, { pivot: 1 });
   setTop(t);
   const poseAt = tt => pose(tt), live = tt => mixedTwos(poseAt, tt, 150);
-  speedSmear(live, (J, al) => { x.globalAlpha = al; drawStickCurve(J, ASSET('HL-CHAR-DEV').ink, { h: HF, shade: false }) }, t, { thr: 130 });
+  speedSmear(live, (J, al) => { x.globalAlpha = al; drawStickCurve(J, ASSET('HL-CHAR-DEV').ink, { h: HF, lw: HF * .042, shade: false }) }, t, { thr: 220 });   // r8: ghosting only on the very fastest frames
+  trail(tt => poseAt(tt).haR, t, T_HOP - .32, T_HOP + .02); trail(tt => poseAt(tt).haR, t, T_SMACK - .3, T_SMACK + .03); trail(tt => poseAt(tt).haL, t, T_SMACK - .3, T_SMACK + .03);   // r8: arc trails
   const Jl = live(t), hd = dev(Jl);
-  if (t > T_FLAT) { const S = shoulderPt(Jl), lw = HF * .052; x.save(); x.strokeStyle = ASSET('HL-CHAR-DEV').ink; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round';   // face down, the near arm is in front of his head
+  const feetAt = tt => { const J = base(tt); return [(J.toL[0] + J.toR[0]) / 2, G] };
+  dust(...feetAt(T_TAKE), T_TAKE, t, { n: 8, spread: .7 }); dust(...feetAt(T_LAND), T_LAND, t, { n: 10 }); dust(...feetAt(T_JTAKE), T_JTAKE, t, { n: 10 });   // r8: every contact answers
+  { const J = base(T_FLAT + .05); dust((J.hip[0] + J.head[0]) / 2, G, T_FLAT, t, { n: 16, spread: 1.4, dur: .6 }) }
+  { const j = jar2(T_BONK + .5); dust(j.x, G, T_BONK + .45, t, { n: 8, spread: .6 }) }
+  if (t > T_FLAT) { const S = shoulderPt(Jl), lw = HF * .042; x.save(); x.strokeStyle = ASSET('HL-CHAR-DEV').ink; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round';   // face down, the near arm is in front of his head
     const c = limbControl(S, Jl.elR, Jl.haR); x.beginPath(); x.moveTo(...S); x.quadraticCurveTo(c[0], c[1], Jl.haR[0], Jl.haR[1]); x.stroke(); x.restore() }   // r7: the redrawn near arm is curved too
   if (t >= T_SMACK + .05) jar(j1.x, j1.y, j1.tilt); if (t >= T_TIP) jar(j2.x, j2.y, j2.tilt);
   burst(JAR1_X, SH_Y - 50, T_SMACK, t, { a0: -3.4 }); burst(hd.head[0], hd.head[1] - 30, T_BONK, t, { a0: -3.6 });
   if (args.title) { x.setTransform(1, 0, 0, 1, 0, 0); }
 };
 const hipX = t => base(t).hip[0];
-window.A07 = { T, T_TAKE, T_LAND, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK, SH_Y, R1, R2, R3, GAP, HOLD,
+window.A07 = { T, T_TAKE, T_LAND, T_JTAKE, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK, SH_Y, R1, R2, R3, GAP, HOLD,
   X: { start: hipX(0), walkEnd: hipX(T.stand + .5), reach: hipX(T_REACH_PEAK), hop: hipX(T_HOP), back: hipX(T.runIn), jump: hipX(T_SMACK), head: base(T_FLAT + 1).head, hands: handsAt(T_CATCH) } };
 
 // contact audit (scripts/contact_audit.py): the geometric promises this episode makes, in scene coordinates

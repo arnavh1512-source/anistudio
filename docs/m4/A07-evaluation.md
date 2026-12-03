@@ -165,3 +165,16 @@ bones: 1,432 checks, 0 failures. Render 518 s, review 88 s, mix C 21 s. Gate nee
 mix C 34/35 within 50 ms; -23.3 LUFS, -1.9 dBTP (QC loudness flag owner-accepted). SHA-256 712633b48c94597579298079623130391e2c3ff8c0fe3d73de7d15e50f0dfeeb. Comparison with r6C:
 `studio-output/half-landing-a07/r7/compare/` (key moments; 10 consecutive run frames show no flicker). r6C stays the approved
 craft reference unless the owner prefers r7C. Ledger e298cb2d70d34fbf839da0fe6fe5ea9b.
+
+## r8: Alan Becker reference applied (owner request, 2026-12-03)
+
+Study and decisions: `docs/ALAN_BECKER_STUDY.md` (frame study of the owner-uploaded "Trial Chamber" short). Applied to r7C:
+a deeper crouch before the hop, a 2-3 frame stretch on the hop and leap takeoffs, a squash when he hits the floor, dust
+flecks on every floor contact (hop takeoff and landing, leap takeoff, crash, jar landing), hand arc trails on the hop reach
+and the smack, the ghosting smear only on the fastest frames, S05 snapping in over 0.08 s, and a thinner line (4.2 % of
+height). Not applied: the reference's continuous single take and its music-driven mix (A07's edit and mix C are approved).
+One still-check failure fixed before rendering: the first dust was a third of the final size and invisible on the floor.
+
+Render 468 s, review 75 s. Contact audit 1,432 checks, 0 failures; gate needs_review, 0 blocking; stillness 8.3 %; mix C
+34/35 within 50 ms; -23.3 LUFS. Motion inside the frame did not rise (2.12 % against r6C 2.17 % and the reference 4.08 %):
+the new extremes and effects are brief. SHA-256 f69db7ff1f3098625ce9c307593602d1daed24c1d2ef92c7544c659ae1d2fa26. Ledger 77b5d50de0314303b9afc91035a355e2. r6C stays the approved craft reference.
