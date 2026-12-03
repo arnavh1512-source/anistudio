@@ -111,7 +111,7 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - `scripts/shot_scale.mjs <ws> [<take-id>]` seeks each shot of the chosen take to its midpoint. It reports shots without `frameShot` as unchecked and flags subjects below their framing threshold (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip).
 - `ep_review.py --ref <video> [--window T0 T1]` compares motion inside the picture, camera moves and cuts with the reference. It flags motion more than 25% below the reference; our frames have measured 2-7x stiller than every reference.
 
-**Tools from the 31-repo study (2026-12-03): checking and finishing**
+**Tools from the 31-repo study (2026-12-03): checking and finishing** (full per-repo study and the gaps still open: [references/repo-study.md](references/repo-study.md))
 - `scripts/contact_audit.py`: a scene defines `window.AUDIT(t)` with its geometric promises (`attach` a prop to a hand, `clear` a limb of the head, `floor`). `ep_review.py` checks every sampled frame in the real shot page and blocks the take on any failure (from Anatomy's geometry verification). Example: `examples/half-landing-a07/a07.js`.
 - `ep_review.py` also writes `joins.jpg` (every cut: the outgoing shot's last frame beside the incoming shot's first, with the change) and `timeline.png` (filmstrip, waveform, cut lines, cue labels) via `scripts/review_views.py` (from cinetic's join images and video-use's timeline view).
 - `scripts/score.py`: an original score synthesised from a cue plan (moods `tiptoe`, `build`, `chase`, `tender`; hits `stop`, `sting`, `button`), on the beat grid and ducked under foley (from mg-styles-15 and cinetic). Use it as a `music` cue.
