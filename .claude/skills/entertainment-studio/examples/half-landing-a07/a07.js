@@ -149,10 +149,10 @@ S.a07 = (u, t, d, args) => { SHAKE = 0;
   if (t < T_SMACK + .05) jar(j1.x + sk, j1.y, j1.tilt, { pivot: j1.pivot }); if (t < T_TIP) jar(j2.x + sk, j2.y, j2.tilt, { pivot: 1 });
   setTop(t);
   const poseAt = tt => pose(tt), live = tt => mixedTwos(poseAt, tt, 150);
-  speedSmear(live, (J, al) => { x.globalAlpha = al; drawStickRef(J, ASSET('HL-CHAR-DEV').ink, { h: HF, shade: false }) }, t, { thr: 130 });
+  speedSmear(live, (J, al) => { x.globalAlpha = al; drawStickCurve(J, ASSET('HL-CHAR-DEV').ink, { h: HF, shade: false }) }, t, { thr: 130 });
   const Jl = live(t), hd = dev(Jl);
   if (t > T_FLAT) { const S = shoulderPt(Jl), lw = HF * .052; x.save(); x.strokeStyle = ASSET('HL-CHAR-DEV').ink; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round';   // face down, the near arm is in front of his head
-    x.beginPath(); x.moveTo(...S); x.lineTo(Jl.elR[0], Jl.elR[1]); x.lineTo(Jl.haR[0], Jl.haR[1]); x.stroke(); x.restore() }
+    const c = limbControl(S, Jl.elR, Jl.haR); x.beginPath(); x.moveTo(...S); x.quadraticCurveTo(c[0], c[1], Jl.haR[0], Jl.haR[1]); x.stroke(); x.restore() }   // r7: the redrawn near arm is curved too
   if (t >= T_SMACK + .05) jar(j1.x, j1.y, j1.tilt); if (t >= T_TIP) jar(j2.x, j2.y, j2.tilt);
   burst(JAR1_X, SH_Y - 50, T_SMACK, t, { a0: -3.4 }); burst(hd.head[0], hd.head[1] - 30, T_BONK, t, { a0: -3.6 });
   if (args.title) { x.setTransform(1, 0, 0, 1, 0, 0); }
@@ -162,12 +162,13 @@ window.A07 = { T, T_TAKE, T_LAND, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK
   X: { start: hipX(0), walkEnd: hipX(T.stand + .5), reach: hipX(T_REACH_PEAK), hop: hipX(T_HOP), back: hipX(T.runIn), jump: hipX(T_SMACK), head: base(T_FLAT + 1).head, hands: handsAt(T_CATCH) } };
 
 // contact audit (scripts/contact_audit.py): the geometric promises this episode makes, in scene coordinates
+function armCurve(S, E, Hd, n = 6) { const c = limbControl(S, E, Hd), out = []; for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; out.push([v * v * S[0] + 2 * v * u * c[0] + u * u * Hd[0], v * v * S[1] + 2 * v * u * c[1] + u * u * Hd[1]]) } return out }
 function headCircle(J) { const S = shoulderPt(J), hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], l = Math.hypot(hx, hy) || 1, r = HF * .105; return [S[0] + hx / l * r * 1.08, S[1] + hy / l * r * 1.08, r] }
 window.AUDIT = t => { const J = pose(t), S = shoulderPt(J), hc = headCircle(J), out = [], torso = [S, J.hip];
   // the promise holds once a reach is in place (sweeping up past the face on the way is normal anatomy)
   const posed = (t > POINT[0] && t < POINT[1]) || (t > T.reach + 1.4 && t < HOLD[1] + .1) || (t > T_HOP - .08 && t < T_HOP + .08) || (t > T_SMACK - .06 && t < T_SMACK + .04);
-  if (posed) for (const s of ['R', 'L']) { out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} upper arm clear of the head on a hand-posed reach`, seg: [S, J['el' + s]], circle: [hc[0], hc[1], hc[2] * .8] });
-    out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} forearm clear of the head on a hand-posed reach`, seg: [J['el' + s], J['ha' + s]], circle: [hc[0], hc[1], hc[2] * .8] }) }
+  if (posed) for (const s of ['R', 'L']) { const P = armCurve(S, J['el' + s], J['ha' + s]);   // r7: the drawn (curved) arm, in 6 pieces
+    for (let i = 0; i < P.length - 1; i++) out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} arm (as drawn, curved) clear of the head on a hand-posed reach`, seg: [P[i], P[i + 1]], circle: [hc[0], hc[1], hc[2] * .8] }) }
   if (t > T_CATCH + .05) { const j = jar1(t); out.push({ kind: 'attach', what: 'caught jar stays in his hand (its grip point)', a: j.grip || [j.x, j.y], b: J.haR, max: 40 });
     out.push({ kind: 'clear', what: 'held jar off his torso', seg: torso, circle: [j.x, j.y - 48, 26] });
     out.push({ kind: 'clear', what: 'held jar off his head', seg: [hc, hc], circle: [j.x, j.y - 48, 26 + hc[2] * .8] }) }

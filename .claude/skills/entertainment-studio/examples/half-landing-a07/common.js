@@ -28,7 +28,7 @@ function shiftJ(J, dx, dy) { const o = {}; for (const n in J) o[n] = [J[n][0] + 
 
 // Dev: reference stick look + identity (apron on the torso, red clogs, hair tuft); drawn from captured joints
 function dev(J, o = {}) { const C = ASSET('HL-CHAR-DEV'), A = ASSET('HL-WARD-DEV-APRON'), SH = ASSET('HL-WARD-DEV-SHOES');
-  drawStickRef(J, C.ink, { h: HF });
+  drawStickCurve(J, C.ink, { h: HF });   // r7 (owner): curved limbs, engine/rig.js
   const S = shoulderPt(J), Hp = J.hip, ux = Hp[0] - S[0], uy = Hp[1] - S[1], L = Math.hypot(ux, uy) || 1, nx = uy / L, ny = -ux / L;   // torso axis and its normal
   const face = (J.toR[0] - J.anR[0]) + (J.toL[0] - J.anL[0]) >= 0 ? 1 : -1, fn = [nx * face, ny * face], at = (fu, fw) => [S[0] + ux * fu + fn[0] * fw * L, S[1] + uy * fu + fn[1] * fw * L];
   x.save(); x.fillStyle = A.color; x.strokeStyle = A.trim; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath();   // apron: bib on the chest, skirt below the hip

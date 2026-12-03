@@ -156,3 +156,12 @@ smear that shows on the hop landing (10.95 s) and the S05 snap (11.9 s).
 ## M4 decision
 
 Owner, 2026-12-03: "Craft only approved". A07 r6C is the approved M4 reference for animation with sound. Story: not approved (not funny). Not mastered. Ledger c01769c61f1846cbba9d848d7accf6fa.
+
+## r7: curved limbs (owner request, 2026-12-03)
+
+r6C with every limb drawn as one curve (`engine/rig.js` drawStickCurve, k = 0.8): the body, the motion-smear copies and the
+near arm redrawn while he lies down. The contact audit now samples the drawn curved arm (6 pieces) instead of the straight
+bones: 1,432 checks, 0 failures. Render 518 s, review 88 s, mix C 21 s. Gate needs_review, 0 blocking; stillness 8.8 %;
+mix C 34/35 within 50 ms; -23.3 LUFS, -1.9 dBTP (QC loudness flag owner-accepted). SHA-256 712633b48c94597579298079623130391e2c3ff8c0fe3d73de7d15e50f0dfeeb. Comparison with r6C:
+`studio-output/half-landing-a07/r7/compare/` (key moments; 10 consecutive run frames show no flicker). r6C stays the approved
+craft reference unless the owner prefers r7C. Ledger e298cb2d70d34fbf839da0fe6fe5ea9b.
