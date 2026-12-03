@@ -6,7 +6,7 @@
 | M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
 | M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
 | M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
-| M4 One reference episode | Awaiting owner go | Produce and review the original 2D stick-character episode. |
+| M4 One reference episode | Awaiting owner review (2026-12-03) | Half Landing A07 "Top Shelf", 30.2 s, built, reviewed and revised three times. [Evaluation](m4/A07-evaluation.md). Next: owner watches the take and approves or returns notes. |
 
 ## M0 baseline, 2026-12-01
 
@@ -57,3 +57,12 @@ The controlled proof also recorded a missing take, a valid hash-bound lesson, an
 Native Windows completed a 5.2-second, 1080×1920 stick-engine fixture at 30 fps. Both builds passed QC. Editing one shot reused the other clip. The first mix matched 7 of 8 foley events. The audio-only retest matched all 8 and reused both shots. A local Flite input verified the existing WAV path through narration assembly and episode export. Voicebox was unavailable locally and WSL lacked the native render dependencies. Both paths have documented local fallbacks.
 
 All 479 local regression checks passed. The runtime probe, retest, both review ledgers and temporary-audio MP4s are in the task outputs under `foundernotes-m3-*`. The runtime test made no creative or production approval. Episode-scale throughput, actual hero thresholds, and dialogue quality remain unverified. M4 waits for the next owner go.
+
+## M4 reference episode, 2026-12-03
+
+Half Landing A07 "Top Shelf": an original 30.2-second dialogue-free stick episode on the shared stick engine, with motion
+capture underneath. The script was evaluated before rendering, then the take was rendered and revised three times (the
+limit), using two new automatic checks studied from the source repositories: a contact and penetration audit and a cut
+join review. Final take: QC pass, 0 blocking findings, 1,012 contact checks with 0 failures, 11/11 sounds within 50 ms.
+Evaluation, evidence and what is still unproven: [m4/A07-evaluation.md](m4/A07-evaluation.md). Work stops here until
+the owner reviews the take.
