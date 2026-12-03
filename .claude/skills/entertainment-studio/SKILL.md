@@ -119,6 +119,15 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - `series/<slug>.json` + `scripts/series_check.py`: one locked series spec (colours, character, type, sound, camera, editorial rules) and a check that an episode keeps to it (from DESIGN.md and HyperFrames' frame.md).
 - `scripts/visemes.py`: mouth shapes per frame from word timings, closed lips on M/B/P, leading the sound. Uses faster-whisper words today; WhisperX alignment is tighter but needs the owner's approval to install.
 
+**Built from the 32-repo study (2026-12-03): the gaps it found**
+- Gate tiers (from hallmark): `broken_render` and `identity_continuity` are Floor and can never be waived. Every other finding is Reflex: it blocks unless `quality_gates.waivers` records `{"rule", "shot" (or "*"), "guard", "reason"}`, where the guard is the evidence that makes the exception safe. A waived finding stays visible as a note; a waiver that matches nothing is reported. Finish-tier measures (below) are reported in `gate["finish"]` and never block.
+- Reading time (cinetic): a shot's `reads: [{"from", "to", "words", "what"}]` in `quality_gates.shots` blocks when the text is on screen for less than words / 3 + 0.5 s.
+- `scripts/film_measure.py`, run by `ep_review.py` (report `film_measure`, Finish tier): still runs over 15 frames outside declared holds and the last 1.5 s, still share over 15 % (good films about 7 %); breath gaps, where the sound drops 10 dB or more below the previous 0.4 s for 6 frames or longer, with two wanted before `quality_gates.hit_s` (the main hit, take seconds); and 20-120 Hz against the rest, flagged above -3 dB.
+- Phone-safe band (cinetic): `window.AUDIT` takes `{kind: 'safe', what, pts: [[x, y], ...], top: .12, bottom: .80}` in scene coordinates. The audit maps the points through the shot camera and fails any that sit in the top 12 % or bottom 20 % of a vertical frame, where platform UI covers them.
+- `engine/rig.js` (from lemo-opuscar's stick style): `drawStickCurve(J, col, o)` draws each limb as one smooth curve (o.curve = k, default .8); `springPose(poseAt, t, o)` gives the upper body follow-through through damped springs while the hip and legs stay exact, bones keep their length and the head only rotates about the neck. Deterministic (fixed step over a pre-roll). Lock a hand that holds a prop (`lock: ['haR']`). Shots that do not call these keep their render keys.
+- Treatment before drawing (lemo-opuscar, cinetic): `ep_check.py` warns (does not fail) when the script lacks a `## Treatment` block with `Story:` (one sentence using until, then and so), `Structures:` (three candidates separated by `|`), `Chosen:` and `Benchmark:` (what to learn, what not to take).
+- The take review template carries a calibrated jury scale (from mg-styles-15): seven dimensions scored 5 = student, 7 = professional, 9 = award shortlist, with 5-10 timestamped fixes, one of which must raise the wow.
+
 ## Product ads
 
 Set `"profile": "product-ad"` for a standalone ad. Use the existing

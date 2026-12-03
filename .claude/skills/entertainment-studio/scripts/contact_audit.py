@@ -11,7 +11,11 @@ off the hand, a jar landing on the body). A scene opts in by defining, in scene 
       {kind: 'attach', what: 'jar in the right hand', a: [x, y], b: [x, y], max: 40},          // a must stay within max px of b
       {kind: 'clear',  what: 'right arm clear of the head', seg: [[x1, y1], [x2, y2]], circle: [cx, cy, r]},   // segment misses circle
       {kind: 'floor',  what: 'feet on or above the floor', y: 830, floor: 820, max: 4},          // y may not sink below floor + max
+      {kind: 'safe',   what: 'face and hands in the phone-safe band', pts: [[x, y], ...], top: .12, bottom: .80},
     ]
+
+'safe' is measured on screen: the runner maps the points through the shot camera. Platform UI covers the top 12 % and
+the bottom 20 % of a vertical Reel (studied from cinetic), so the action that tells the story stays between them.
 
 Return only the checks that apply at time t (scene seconds). Each failure becomes a blocking `contact` finding with shot,
 take time, the measured value and the limit. Pages without window.AUDIT are skipped.
@@ -47,6 +51,10 @@ def evaluate(check):
     if k == "floor":
         sink = check["y"] - check["floor"]
         return sink <= check.get("max", 3), round(sink, 1), check.get("max", 3)
+    if k == "safe":   # screen fractions from the runner; measured: how far outside the band the worst point sits, in % of height
+        top, bottom = check.get("top", .12), check.get("bottom", .80)
+        out = max(max(top - y, y - bottom) for _, y in check["screen"])
+        return out <= 0, round(out * 100, 1), 0
     raise ValueError(f"unknown audit kind {k!r}")
 
 
@@ -74,9 +82,13 @@ def audit(ws, m=None, take=None, step=1 / 15):
                     continue
                 seen.add(c["what"])   # first failing frame per promise per shot
                 findings.append({"rule": "contact", "shot": shot["id"], "time_s": round(starts.get(shot["id"], 0) + s["t"], 3),
-                                 "problem": f"{c['what']}: measured {val} px against a limit of {lim} px (scene t {s['scene_t']:.2f} s)",
-                                 "likely_cause": "a prop or limb is placed without regard to the body it touches",
-                                 "fix": "attach the prop to the measured joint, or move the limb target clear of the body", "improved": None})
+                                 "problem": (f"{c['what']}: {val} % of the frame height outside the safe band" if c["kind"] == "safe"
+                                             else f"{c['what']}: measured {val} px against a limit of {lim} px") + f" (scene t {s['scene_t']:.2f} s)",
+                                 **({"likely_cause": "the camera frames the action under the platform's caption or header area",
+                                     "fix": "reframe the shot (camera centre or zoom) so the action sits between 12 % and 80 % of the height"}
+                                    if c["kind"] == "safe" else
+                                    {"likely_cause": "a prop or limb is placed without regard to the body it touches",
+                                     "fix": "attach the prop to the measured joint, or move the limb target clear of the body"}), "improved": None})
     return findings, checked
 
 

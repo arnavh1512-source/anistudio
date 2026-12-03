@@ -33,6 +33,12 @@ lesson would be reused as text: lemo-opuscar's guide docs are CC BY-NC 4.0, so w
 
 ## What we are missing (actionable, hero format first)
 
+Built on 2026-12-03 (see SKILL.md, "Built from the 32-repo study"): 2 (film_measure stillness), 3 (breath gaps), 4 (gate tiers
+and waivers), 5 (calibrated jury scale), 6 (treatment warning in ep_check), 7 (engine/rig.js: curved limbs, spring
+follow-through; shoulder order and girdle lift not built), 8 (reading time for words; letters-based subtitle rule not built),
+10 (phone-safe band in the contact audit), 11 (low-end measure). Not built: 9 (on-twos timing is a per-series choice) and
+12 (a review-loop habit, not a tool).
+
 1. **Audio true peak.** lemo, mg-styles and stick-explainer all require -14 LUFS with a true peak of -1 dBTP or lower.
    `qc_video.py` already checks this (fails above 0 dBTP, flags above -1 dBTP). Nothing to build. Make sure the exported file, not
    only the intermediate mix, is what QC measures.

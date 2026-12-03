@@ -18,6 +18,7 @@ sys.path.insert(0, str(SCRIPTS))
 from evidence_attempts import finding, record_attempt
 import quality_gates
 import contact_audit
+import film_measure
 import review_views
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash",
@@ -374,12 +375,22 @@ def review_take(ws, take_id=None, *, ref=None, window=None, shot_id=None):
                  reference_sha256=sha(ref), reference_window=window)
         report["motion_vs_ref"] = g
         print(motion_line(g))
+    holds = np.zeros(len(steps), bool)   # declared holds are on the record already: not counted as stillness
+    for r in take["shots"]:
+        for h in m.get("quality_gates", {}).get("shots", {}).get(r["id"], {}).get("holds", []):
+            holds[round((r["start"] + h["from"]) * FPS):round((r["start"] + h["to"]) * FPS)] = True
+    film = film_measure.measure(video, steps,
+                                hit_s=m.get("quality_gates", {}).get("hit_s"), allowed=holds)
+    report["film_measure"] = film
+    for flag in film["flags"]:
+        print(f"  finish: {flag}")
     contact, checked = contact_audit.audit(ws, m, take)   # scene-declared contacts (window.AUDIT); none declared = skipped
     report["contact_audit"] = {"checks": checked, "failures": contact}
     if gate is not None:
         quality_gates.measure(ws, m, take, decoded, sync, gate)
-        if contact:   # a broken geometric promise is an objective failure: block like any other defect
-            gate["findings"].extend(contact); gate["status"] = "blocked"
+        gate["finish"] = film["flags"]   # Finish tier: reported with the gate, never blocking
+        gate["findings"].extend(contact)   # a broken geometric promise blocks like any other defect (Reflex: waivable on the record)
+        quality_gates.settle(m, gate)
         report["quality_gates"] = gate
     if checked:
         print(f"contact audit: {checked} checks, {len(contact)} failed")

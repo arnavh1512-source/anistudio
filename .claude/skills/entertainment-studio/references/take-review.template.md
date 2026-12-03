@@ -16,6 +16,27 @@ manifest's selection notes brief and link to this review for the full evidence.
 | Key action / payoff | … | … | … | … |
 | Ending / loop | … | … | … | … |
 
+## Jury score (calibrated; studied from mg-styles-15's rubric)
+
+Score as a reviewer who did not make the film, from the full-size frames, 0.2 s strips of key actions and the join
+image, never from the contact sheet alone. Scale: 5 = competent student work, 6 = decent template, 7 = solid
+professional, 8 = high-end studio work, 9 = award shortlist, 10 = best in the world. Most first renders deserve 5-7;
+do not inflate. A score is a judgment for the owner, not owner approval.
+
+| Dimension | Score | Evidence (timecode, what is seen) |
+|---|---|---|
+| Story and concept (want, turn, payoff; a hook in the first second) | … | … |
+| Acting and motion craft (anticipation, follow-through, arcs, contact) | … | … |
+| Staging and design (silhouette, framing, phone-safe band, one focal subject) | … | … |
+| Finish (line, colour, texture, no pops or artifacts) | … | … |
+| Sound and sync (silences, hits on the frame, mix, -14 LUFS, true peak ≤ -1 dBTP) | … | … |
+| Editing and rhythm (pace, joins, holds long enough to read) | … | … |
+| Technical (spec, decode, QC) | … | … |
+
+Fixes, most important first (5-10): timecode, what is wrong (observable), why it matters, how to fix it with numbers
+(frames, px, dB, easing). At least one fix must raise the wow, not only polish. Flag as critical anything that reads as
+generic or template-made.
+
 - **Technical checks:** link the report and record the result of structural QC,
   motion, loop seam, cue sync, and phone framing as applicable. Mark missing
   checks as not run.

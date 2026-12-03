@@ -147,4 +147,43 @@ def measure(ws, manifest, take, frames, sync, gate):
                 notes.append({"shot": sid, "time_s": row["t"], "status": "needs_review", "reason": f"No measured onset for {row['cue']}"})
             elif abs(error) > rule["audio_ms"]:
                 fail("audio_offset", f"Cue {row['cue']} offset {error:+d} ms exceeds {rule['audio_ms']} ms", "Cue onset is displaced from authored picture contact", "Trim the sound lead-in or move the cue and remix", round((row["t"]-start)*FPS))
+        for a, b, read in windows(rule.get("reads", []), duration):   # text, a sign or a gag the viewer must read
+            words = read.get("words")
+            if type(words) is not int or words < 1:
+                raise ValueError(f"{sid}: a read needs a positive whole number of words")
+            need = words / 3 + 0.5   # cinetic's reading time: words / 3 + 0.5 s
+            if (b - a) / FPS < need - 1e-6:
+                fail("read_time", f"{read.get('what', 'text')} is on screen {(b-a)/FPS:.2f} s; {words} words need {need:.2f} s",
+                     "The line leaves before a viewer can read it", "Hold it longer or cut words", a)
     gate["status"] = "blocked" if defects else "needs_review" if notes else "pass"
+
+
+# Gate tiers (studied from hallmark): Floor findings never ship and cannot be waived; every other finding is Reflex: it blocks
+# unless the plan records a waiver with its guard (the evidence that makes the exception safe) and the reason. A waived
+# finding stays visible as a note. A waiver that matches nothing is reported, so stale waivers do not pile up.
+FLOOR = {"broken_render", "identity_continuity"}
+
+
+def settle(manifest, gate):
+    """Tier every finding, apply the plan's waivers, and set the status. Call after all findings are in."""
+    waivers = manifest["quality_gates"].get("waivers", [])
+    for w in waivers:
+        if not all(str(w.get(k, "")).strip() for k in ("rule", "shot", "guard", "reason")):
+            raise ValueError("A waiver needs rule, shot, guard and reason")
+        if w["rule"] in FLOOR:
+            raise ValueError(f"{w['rule']} is a Floor gate and cannot be waived")
+    used, kept = set(), []
+    for d in gate["findings"]:
+        d["tier"] = "floor" if d["rule"] in FLOOR else "reflex"
+        w = next((i for i, w in enumerate(waivers) if w["rule"] == d["rule"] and w["shot"] in (d.get("shot"), "*")), None)
+        if w is None or d["tier"] == "floor":
+            kept.append(d); continue
+        used.add(w)
+        gate["notes"].append({"shot": d.get("shot"), "time_s": d.get("time_s"), "status": "waived",
+                              "reason": f"waived {d['rule']}: {d['problem']} | guard: {waivers[w]['guard']} | reason: {waivers[w]['reason']}"})
+    for i, w in enumerate(waivers):
+        if i not in used:
+            gate["notes"].append({"shot": w["shot"], "time_s": None, "status": "needs_review",
+                                  "reason": f"waiver for {w['rule']} matched no finding: remove it or check the rule still runs"})
+    gate["findings"] = kept
+    gate["status"] = "blocked" if kept else "needs_review" if gate["notes"] else "pass"
