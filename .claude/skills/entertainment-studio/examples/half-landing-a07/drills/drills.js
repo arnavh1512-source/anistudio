@@ -1,40 +1,77 @@
 // A07 "Bass Drop" drills (script r3): the new moves practised on their own, in the A07 look (curved limbs, dust).
-// Moves: groove (first). The venue's kick is 100 BPM: one beat = 0.6 s = 18 frames.
-const BEAT = .6, T_BOB = 1.2, T_SH = 2.4, T_FULL = 3.6;
-const DSEGS = [{ clip: CLIPS.stand, from: 14.9, at: 0 }, { clip: CLIPS.groove, from: T_FULL, at: T_FULL }];
-const DMO = { x0: 0, floor: G, ppm: PPM, ground: false, blend: .5 };
-const dbase = t => { const J = mocapSeq(DSEGS, t, DMO), low = Math.max(J.toL[1], J.toR[1], J.anL[1], J.anR[1]); return low > G ? shiftJ(J, 0, G - low) : J };
-const dface = J => (J.toR[0] - J.anR[0]) + (J.toL[0] - J.anL[0]) >= 0 ? 1 : -1;
-// the beat: a sharp dip that peaks 1 frame after each thud and decays over about 4 frames (rubber-hose: an extreme on every beat)
-const beatK = t => { if (t < 0) return 0; const u = t % BEAT; return u < .033 ? u / .033 : Math.exp(-(u - .033) / .11) };
-function nod(J, a) { const dx = J.head[0] - J.neck[0], dy = J.head[1] - J.neck[1], c = Math.cos(a), s = Math.sin(a);
-  return { ...J, head: [J.neck[0] + dx * c - dy * s, J.neck[1] + dx * s + dy * c, J.head[2]] } }
-
-// groove (attempt 2): the capture alone is too subtle (knees move 0.15 m), so the weight comes from a beat layer
-// (rubber-hose rules: an extreme on every beat, squash on the beat, stretch off it): hips drop and the torso compresses on
-// each thud and rise with a little overshoot; the heels pop off the beat, alternating feet; the shoulders roll; the head
-// nods about 2 frames late. Stages: head only, then half strength, then the full groove with the head tipped back.
-function grooveLayer(J, t, amp, headOnly) { if (amp <= 0) return J; const f = dface(J), n = Math.floor(t / BEAT + 1e-6), u = t - n * BEAT,
-    down = u < .05 ? u / .05 : Math.exp(-(u - .05) / .13) * Math.cos((u - .05) * 9), lag = Math.max(0, u - .066), nd = lag < .05 ? lag / .05 : Math.exp(-(lag - .05) / .14);
-  if (!headOnly) { J = coilLayer(J, Math.max(0, down) * amp, { dir: -f, lean: -.16, drop: 64, back: 0 });   // attempt 3: 12 % of his height (7 % was invisible)          // squash on the thud, rise with overshoot
-    if (down < 0) J = stretchLayer(J, -down * amp * .5);
-    const side = n % 2 ? 'L' : 'R', pop = Math.sin(Math.PI * Math.min(1, Math.max(0, (u - .2) / .35))) * amp * 1.4;    // a heel pops off the beat
-    J['an' + side] = [J['an' + side][0], J['an' + side][1] - 26 * pop, J['an' + side][2]];
-    const roll = (n % 2 ? 1 : -1) * .15 * amp * Math.sin(Math.PI * u / BEAT), [px, py] = J.hip;                      // the shoulders roll, beat by beat
-    for (const k of ['chest', 'neck', 'head', 'shR', 'shL', 'elR', 'elL', 'haR', 'haL']) { const dx = J[k][0] - px, dy = J[k][1] - py; J[k] = [px + dx * Math.cos(roll) - dy * Math.sin(roll), py + dx * Math.sin(roll) + dy * Math.cos(roll), J[k][2]] } }
-  return nod(J, .3 * nd * amp * f) }
-function stretchLayer(J, k) { const ys = Math.max(J.toL[1], J.toR[1]), out = {}; for (const n in J) out[n] = /^(an|to)/.test(n) ? J[n] : [J[n][0], ys + (J[n][1] - ys) * (1 + .05 * k), J[n][2]]; return out }
-function groove0(t) { let J = dbase(t); const f = dface(J), L = armLen(J);
-  const gk = 1 - smooth(phase(t, T_FULL - .3, T_FULL + .5));                                                        // goalkeeper: low, wide, arms out
-  if (gk > 0) { J = coilLayer(J, gk, { dir: -f, lean: -.16, drop: 70, back: 0 });
-    const S2 = shoulderPt(J); J = armTo(J, 'R', [S2[0] + f * L * .9, S2[1] - L * .08], gk, -1); J = armTo(J, 'L', [S2[0] + f * L * .8, S2[1] + L * .12], gk, -1) }   // attempt 3: forward at chest height, not up by the head
-  const st = t < T_SH ? smooth(phase(t, T_BOB - .1, T_BOB + .2)) * .7 : t < T_FULL ? .55 : 1;
-  J = grooveLayer(J, t, t < T_BOB - .1 ? 0 : st, t < T_SH);
-  const s3 = smooth(phase(t, T_FULL, T_FULL + .6)); if (s3 > 0) J = lookUp(J, .45 * s3);
-  return J }
-// loose arms and head: follow-through (engine/rig.js), strongest in the full groove
-const groove = t => { const J = groove0(t), w = .4 + .6 * smooth(phase(t, T_FULL, T_FULL + .6)), S = springPose(groove0, t, { pre: .35, dt: 1 / 120 }), out = {};
-  for (const n in J) out[n] = S[n] ? [J[n][0] + (S[n][0] - J[n][0]) * w, J[n][1] + (S[n][1] - J[n][1]) * w, J[n][2]] : J[n]; return out };
+// The venue's kick is 100 BPM: one beat = 0.6 s = 18 frames.
+//
+// Groove attempt 4 (after the full Illusion of Life study, docs/ILLUSION_OF_LIFE_STUDY.md). Attempts 1-3 layered a beat on
+// top of CMU capture and read weak; the book's diagnosis: copied live action loses the illusion of life, and small nudges
+// don't fix it ("never make a small change"). So this groove is hand-posed, pose to pose, with no capture underneath:
+//   - every move starts at the hips (drop), whips up through the chest, the head arrives last (about 3 frames late);
+//   - two speeds in one body (Donald's fighting pose): hips and knees on every beat, arms on every second beat, and the two
+//     arms do different things (no twins);
+//   - the hips trace an arc: down at the sides on the beat, up through the middle between beats, with the weight and the
+//     pelvis shifting side to side, and the free heel popping on each drop;
+//   - per beat: snap down into the extreme (accelerating), a short hold near it, a slower rise with an overshoot, then the
+//     next snap (texture: sharp drop, smooth rise);
+//   - stages: goalkeeper stance (asymmetric), head only, plus shoulders, then the full groove with the head tipped back.
+// args.lead = frames the extreme comes before each thud (the studio's "picture ahead of sound": 0 or 4 at 30 fps).
+// args.poses = true: a pose test (only the key poses, each held until the next key, no inbetweens).
+const BEAT = .6, T_HEAD = 1.2, T_SH = 2.4, T_FULL = 3.6;
+const F = 1, X0 = 0;                                                   // he faces +x; stage centre
+const SK = { spine: 63.5, c2n: 54.8, n2h: 47.2, ua: 90.2, fa: 77.8, th: 132.9, sh: 113.3 };   // bone lengths from CMU 86_01 (same figure as r9C)
+const HIP_H = 256, AN_H = 22, FOOT = 26, STANCE = 62;
+const beatK = t => { if (t < 0) return 0; const u = t % BEAT; return u < .033 ? u / .033 : Math.exp(-(u - .033) / .11) };   // the thud's visible jolt
+const ease = k => k * k * (3 - 2 * k);
+// one beat of the hip drop, u = time since the extreme (0 .. BEAT): 1 = all the way down, negative = up past neutral
+const DROP_KEYS = [[0, 1], [.1, .85], [.38, -.25], [.47, -.15], [.6, 1]];
+function dropAt(u) { u = ((u % BEAT) + BEAT) % BEAT; for (let i = 0; i < DROP_KEYS.length - 1; i++) { const [a, va] = DROP_KEYS[i], [b, vb] = DROP_KEYS[i + 1];
+    if (u <= b) { const k = (u - a) / (b - a), e = i === DROP_KEYS.length - 2 ? k * k * k : ease(k); return va + (vb - va) * e } } return 1 }   // the last segment accelerates: a snap into the beat
+const dirUp = a => [Math.sin(a), -Math.cos(a)], dirDown = a => [F * Math.sin(a), Math.cos(a)];
+const add = (p, d, l) => [p[0] + d[0] * l, p[1] + d[1] * l];
+// two-bone leg from the hip to the ankle, knee forward (toward F); if the leg can't reach, the heel lifts toward the hip
+function leg(H, A) { let dx = A[0] - H[0], dy = A[1] - H[1], d = Math.hypot(dx, dy); const Lm = SK.th + SK.sh - 1;
+  if (d > Lm) { A = [H[0] + dx * Lm / d, H[1] + dy * Lm / d]; dx = A[0] - H[0]; dy = A[1] - H[1]; d = Lm }
+  const a = Math.atan2(dy, dx), c = Math.max(-1, Math.min(1, (SK.th * SK.th + d * d - SK.sh * SK.sh) / (2 * SK.th * d))), b = Math.acos(c);
+  const k1 = [H[0] + Math.cos(a + b) * SK.th, H[1] + Math.sin(a + b) * SK.th], k2 = [H[0] + Math.cos(a - b) * SK.th, H[1] + Math.sin(a - b) * SK.th];
+  return { kn: (k1[0] - k2[0]) * F > 0 ? k1 : k2, an: A } }
+// a pose from parameters: hx, hy (hips: px, + = down), lean (forward, rad), roll (sideways, screen plane), bend (chest), nod (head,
+// + = down), heelR/heelL (px), stanceR/stanceL (foot x offsets), arm{R,L}: { s: shoulder swing from hanging (+ = forward/up), e: elbow bend }
+function build(p) { const hip = [X0 + p.hx, G - HIP_H + p.hy], aT = F * p.lean + p.roll;
+  const chest = add(hip, dirUp(aT), SK.spine), neck = add(chest, dirUp(aT + F * p.bend), SK.c2n), head = add(neck, dirUp(aT + F * (p.bend + p.nod)), SK.n2h);
+  const S = [chest[0] + (neck[0] - chest[0]) * .9, chest[1] + (neck[1] - chest[1]) * .9], J = { hip, chest, neck, head };
+  for (const s of ['R', 'L']) { const A = p['arm' + s], el = add(S, dirDown(A.s + aT * F), SK.ua), ha = add(el, dirDown(A.s + A.e + aT * F), SK.fa);
+    const z = s === 'R' ? 30 : 10; J['sh' + s] = [S[0], S[1], z]; J['el' + s] = [...el, z]; J['ha' + s] = [...ha, z] }
+  for (const s of ['R', 'L']) { const fx = X0 + p['stance' + s], lift = p['heel' + s], to = [fx + F * FOOT, G - 7];
+    const an0 = [fx - F * lift * .35, G - AN_H - lift], L = leg(hip, an0), z = s === 'R' ? 30 : 10;
+    J['hip' + s] = [hip[0], hip[1], z]; J['kn' + s] = [...L.kn, z]; J['an' + s] = [...L.an, z]; J['to' + s] = [...to, z] }   // the toe stays planted
+  for (const n of ['hip', 'chest', 'neck', 'head']) J[n] = [...J[n], 20]; return J }
+const pmix = (a, b, k) => typeof a === 'number' ? a + (b - a) * k : Object.fromEntries(Object.keys(a).map(n => [n, pmix(a[n], b[n], k)]));
+// the goalkeeper stance: low and wide, weight forward, eyes on the shelf; the arms differ (the near arm reaches, the far arm
+// guards at the chest), one knee deeper than the other: no twins
+const GOALIE = { hx: 0, hy: 46, lean: .22, roll: -.04, bend: .05, nod: -.42, heelR: 0, heelL: 0, stanceR: 68, stanceL: -58,
+  armR: { s: 1.15, e: .35 }, armL: { s: .55, e: 1.25 } };
+const LOOSE = { hx: 0, hy: 8, lean: .05, roll: 0, bend: .02, nod: -.18, heelR: 0, heelL: 0, stanceR: 68, stanceL: -58,
+  armR: { s: .25, e: .55 }, armL: { s: .15, e: 1.05 } };
+// the groove at time tt (tt = t + lead, so the extreme lands lead frames before the thud), with stage weights
+function groovePose(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1e-6), u = tt - n * BEAT, ph = Math.PI * tt / BEAT;
+  const sHead = ease(Math.min(1, Math.max(0, (t - T_HEAD + .15) / .3))), sSh = ease(Math.min(1, Math.max(0, (t - T_SH + .15) / .3))),
+        sFull = ease(Math.min(1, Math.max(0, (t - T_FULL + .15) / .45))), base = pmix(GOALIE, LOOSE, sSh * .6 + sFull * .4);
+  const p = JSON.parse(JSON.stringify(base)), d = dropAt(u), dh = dropAt(u - .1), side = Math.cos(ph);   // dh: the head's drop, 3 frames late (the whip)
+  p.nod += .26 * dh * sHead - .22 * sFull;                                       // head bob from stage 1; tipped back, lost in it, in the full groove
+  p.roll += -.11 * side * sSh; p.bend += .1 * dropAt(u - .05) * sSh;            // shoulders counter the hips; the chest follows the hips 1-2 frames late
+  p.hy += (14 * d * sSh) + (62 * d * sFull);                                     // knees: a little with the shoulders, the full 12 % drop in the groove
+  p.hx += 26 * side * sFull; p.lean += .14 * d * sFull;                           // weight side to side on the beat, through the middle on the rise (an arc)
+  const free = side > 0 ? 'L' : 'R', pop = Math.sin(Math.PI * Math.min(1, Math.max(0, u / .3)));
+  p['heel' + free] += 30 * pop * sFull;                                         // the free heel pops on each drop
+  const a2 = Math.sin(ph - .35), arm = sSh * .45 + sFull * .55;                 // arms on half time, 2-3 frames behind the hips
+  p.armR = { s: pmix(base.armR.s, .45 + .75 * a2, arm), e: pmix(base.armR.e, .55 + .35 * (1 - a2), arm) };   // near arm: a big pendulum swing
+  p.armL = { s: pmix(base.armL.s, .35 - .4 * a2, arm), e: pmix(base.armL.e, 1.45 + .2 * a2, arm) };          // far arm: bent, pumping against it
+  return build(p) }
+const KEY_OFFS = [0, .1, .38, .47];                                              // the key poses inside each beat (see DROP_KEYS)
+function poseTestT(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1e-6), u = tt - n * BEAT; let k = 0;
+  for (let i = 0; i < KEY_OFFS.length; i++) if (u + 1e-6 >= KEY_OFFS[i]) k = i; return n * BEAT + KEY_OFFS[k] - lead }
+function groove(t, args) { const lead = (args.lead || 0) / 30;
+  if (args.poses) return groovePose(poseTestT(t, lead), lead);                   // pose test: keys only, held
+  const J = groovePose(t, lead), S = springPose(tt => groovePose(tt, lead), t, { pre: .35, dt: 1 / 120 }), w = .45, out = {};   // loose hands and head: follow-through
+  for (const n in J) out[n] = S[n] && /^(el|ha|head)/.test(n) ? [J[n][0] + (S[n][0] - J[n][0]) * w, J[n][1] + (S[n][1] - J[n][1]) * w, J[n][2]] : J[n]; return out }
 
 function drillSet(t, b) { const L = ASSET('HL-LOC-KITCHEN'), sx = 3 * b;   // the wall thuds: everything behind him jolts on the beat
   x.save(); x.translate(sx, 0);
@@ -43,7 +80,8 @@ function drillSet(t, b) { const L = ASSET('HL-LOC-KITCHEN'), sx = 3 * b;   // th
   x.restore(); x.fillStyle = L.floor; x.fillRect(-3000, G, 7000, 2000); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(-3000, G, 7000, 6) }
 
 S.drills = (u, t, d, args) => { SHAKE = 0;
-  const J = groove(t), b = t > T_BOB - .6 ? beatK(t) : 0, hx = J.hip[0];
-  cam(hx, G - 330, 1.85); drillSet(t, b);
-  const k = Math.floor(t / BEAT + 1e-6) * BEAT; if (t >= T_BOB - .6) dust(hx - 40 + 60 * fxRand(k), G - 470, k, t, { n: 5, spread: .4, dur: .5 });   // dust shaken loose on each thud
+  const J = groove(t, args), b = t > T_HEAD - .6 ? beatK(t) : 0;
+  cam(X0, G - 330, 1.85); drillSet(t, b);                                          // a fixed camera, so the hips' sway reads
+  x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(X0 + 5, G + 3, 150, 12, 0, 0, 7); x.fill();   // contact shadow (ch. 10: anchors him to the floor)
+  const k = Math.floor(t / BEAT + 1e-6) * BEAT; if (t >= T_HEAD - .6) dust(X0 - 60 + 120 * fxRand(k), G - 470, k, t, { n: 5, spread: .4, dur: .5 });   // dust shaken loose on each thud
   dev(J) };

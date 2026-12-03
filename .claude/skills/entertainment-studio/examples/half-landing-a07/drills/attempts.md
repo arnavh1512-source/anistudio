@@ -1,0 +1,32 @@
+# Bass Drop drill attempts (groove)
+
+Owner rule: at most three rendered attempts per move, then escalate. Media is in the ignored
+`studio-output/learn/bassdrop-drills/ws/`.
+
+| Attempt | What changed | Media (SHA-256) | Result |
+|---|---|---|---|
+| 1 | CMU 15_04 beat-locked + a beat layer | earlier session (log in PR #24 history) | Too subtle: knees move 0.15 m |
+| 2 | Bigger beat layer; goalkeeper stance | earlier session | Goalkeeper read as "zombie" / "head scratch" |
+| 3 | Numbers nudged (drop 7 % to 12 %, pop ×1.4) | not rendered (owner paused drills) | — |
+| 4 | Hand-posed, no capture (Illusion of Life study): hips first, head 3 frames late, two speeds (hips every beat, arms every 2nd), asymmetric arms, hip arc, heel pop, snap into each beat; pose test + on-thud + 4-frame lead | D01 pose test `46addbf3…`, D02 on the thud `16fb872f…`, D03 4 frames early `39b5d855…` | See below |
+
+## Attempt 4: measured, and my review (not a verdict; the owner judges)
+
+- **Sync (measured on the rendered clips, head-top lowest point, 4.2-6.6 s):** D02 lowest on the thud frames
+  (18, 36, 54); D03 lowest 4 frames before each thud (14, 32, 50, 68). Both as designed. Which reads in sync is the
+  owner's call; I can't watch or listen.
+- **What improved:** the drop is now clearly visible (head travels ~25 % of the frame height between rise and drop);
+  sharp drop and slower rise read as different speeds in the frame strip.
+- **What still fails (my frame review, with the book's reasons):**
+  1. **Staging.** He is in profile, so the side-to-side hip sway becomes a forward-and-back motion and the split feet
+     read as a walking stride. A groove's main idea (hips swinging to the beat) isn't visible in this silhouette
+     (ch. 3 staging: silhouette; ch. 9: one quick look). Fix: stage the groove facing the camera (3/4 front), knees
+     bending outward, sway in the screen plane.
+  2. **The goalkeeper still reads as a zombie walk:** both arms forward at chest height in profile. The arms differ in
+     bend, but the silhouette is still "two arms reaching forward" (twins in silhouette). Fix: facing camera, arms out
+     to the sides, low and wide.
+  3. **Locked straight legs at the top of the rise** look stiff (ch. 3 intro: straights against curves, not both
+     straight); the overshoot pulls the legs to full length. Fix: smaller overshoot, keep a knee bend.
+  4. **The head tipped back ("lost in it") barely shows** at this size.
+
+Three rendered attempts reached: stopped for the owner's direction before attempt 5.

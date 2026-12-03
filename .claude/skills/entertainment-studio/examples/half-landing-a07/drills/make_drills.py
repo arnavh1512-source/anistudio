@@ -21,6 +21,9 @@ NAMES = ["hip", "chest", "neck", "head", "shR", "elR", "haR", "shL", "elL", "haL
 BEAT, T_FULL, T_END = 0.6, 3.6, 8.4
 ASSETS = [("HL-CHAR-DEV", "character"), ("HL-WARD-DEV-APRON", "wardrobe"), ("HL-WARD-DEV-SHOES", "wardrobe"), ("HL-LOC-KITCHEN", "location")]
 MOVES = {"groove": 8.4, "freeze": 4.0, "getup": 3.0, "goalie": 3.0, "lookwall": 3.0, "bow": 3.0}
+# groove attempt 4: a pose test (keys only, held) and the full groove with the extreme on the thud and 4 frames before it
+VARIANTS = {"groove": [("groove pose test", {"move": "groove", "poses": True, "lead": 4}), ("groove, extreme on the thud", {"move": "groove", "lead": 0}),
+                       ("groove, extreme 4 frames before the thud", {"move": "groove", "lead": 4})]}
 
 
 def load(mocap, subj):
@@ -70,7 +73,8 @@ def main():
     shutil.copyfile(EP / "script/a07.r3.md", ws / "script/a07.r3.md")
     moves = [m for m in o.moves.split(",") if m]
     uses = [{"asset": a, "v": 1} for a, _ in ASSETS]
-    shots = [{"id": f"D{i + 1:02d}", "scene": "drills", "dur": MOVES[m], "framing": f"drill: {m}", "args": {"move": m}, "uses": uses, "lines": []} for i, m in enumerate(moves)]
+    plan = [(lab, a, m) for m in moves for lab, a in VARIANTS.get(m, [(m, {"move": m})])]
+    shots = [{"id": f"D{i + 1:02d}", "scene": "drills", "dur": MOVES[m], "framing": f"drill: {lab}", "args": a, "uses": uses, "lines": []} for i, (lab, a, m) in enumerate(plan)]
     old = json.loads((ws / "workspace.json").read_text()) if (ws / "workspace.json").exists() else {}
     m = {"profile": "entertainment-ip", "series": "Half Landing", "series_slug": "half-landing", "episode": "A07-drills", "title": "Bass Drop drills",
          "format": "vertical", "overlay_tag": False, "loop": False,
