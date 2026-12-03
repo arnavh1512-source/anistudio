@@ -429,3 +429,24 @@ function dsWhip(t, tc, drawA, drawB, o = {}) { const d = o.dur ?? .35, u = (t - 
 function dsSweep(t, t0, o = {}) { const d = o.dur ?? .45, u = (t - t0) / d; if (u <= 0 || u >= 1) return; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'screen';
   const cx = -W * .6 + u * W * 2.2; x.translate(cx, H / 2); x.rotate(-.5); const g = x.createLinearGradient(-260, 0, 260, 0); g.addColorStop(0, 'rgba(255,200,90,0)'); g.addColorStop(.5, `rgba(255,214,120,${.85 * Math.sin(u * Math.PI)})`); g.addColorStop(1, 'rgba(255,200,90,0)');
   x.fillStyle = g; x.fillRect(-260, -H * 1.5, 520, H * 3); x.restore() }
+
+// ---- puppet pins for real-image cutouts (studied from EffectCraft's puppet tool): a photo has one pose; pins bend it.
+//   dsPuppet(name, x, y, h, pins, o)   draw cutout `name` (anchor o.ax/o.ay, height h) warped by pins.
+//   pin = {p: [ix, iy] in image px, d: [dx, dy] image px (0,0 holds the area still), r: falloff radius in image px}
+//   o.grid: mesh cells along the longer side (default 24). Each cell is two triangles drawn with an affine map.
+function dsPuppetField(pins, q) { let wx = 0, wy = 0, ws = 0;
+  for (const pn of pins) { const dx = q[0] - pn.p[0], dy = q[1] - pn.p[1], w = Math.exp(-(dx * dx + dy * dy) / (pn.r * pn.r)); wx += w * pn.d[0]; wy += w * pn.d[1]; ws += w }
+  const k = 1 / Math.max(1, ws); return [q[0] + wx * k, q[1] + wy * k] }
+function dsTri(img, s, d) {   // draw triangle s (image px) onto triangle d (canvas px): solve the affine map, clip, draw
+  const [[x0, y0], [x1, y1], [x2, y2]] = s, [[u0, v0], [u1, v1], [u2, v2]] = d, den = x0 * (y1 - y2) + x1 * (y2 - y0) + x2 * (y0 - y1); if (Math.abs(den) < 1e-6) return;
+  const a = (u0 * (y1 - y2) + u1 * (y2 - y0) + u2 * (y0 - y1)) / den, b = (v0 * (y1 - y2) + v1 * (y2 - y0) + v2 * (y0 - y1)) / den,
+    c = (u0 * (x2 - x1) + u1 * (x0 - x2) + u2 * (x1 - x0)) / den, e = (v0 * (x2 - x1) + v1 * (x0 - x2) + v2 * (x1 - x0)) / den,
+    f = (u0 * (x1 * y2 - x2 * y1) + u1 * (x2 * y0 - x0 * y2) + u2 * (x0 * y1 - x1 * y0)) / den, g = (v0 * (x1 * y2 - x2 * y1) + v1 * (x2 * y0 - x0 * y2) + v2 * (x0 * y1 - x1 * y0)) / den;
+  const cx = (u0 + u1 + u2) / 3, cy = (v0 + v1 + v2) / 3, grow = p => [p[0] + (p[0] - cx) * .02, p[1] + (p[1] - cy) * .02];   // 2% overlap hides seams
+  x.save(); x.beginPath(); x.moveTo(...grow(d[0])); x.lineTo(...grow(d[1])); x.lineTo(...grow(d[2])); x.closePath(); x.clip(); x.transform(a, b, c, e, f, g); x.drawImage(img, 0, 0); x.restore() }
+function dsPuppet(name, px, py, h, pins, o = {}) { const img = dsImg(name), iw = img.naturalWidth, ih = img.naturalHeight; if (!iw) return;
+  const s = h / ih, n = o.grid || 24, cols = iw >= ih ? n : Math.max(2, Math.round(n * iw / ih)), rows = iw >= ih ? Math.max(2, Math.round(n * ih / iw)) : n;
+  const ax = o.ax ?? .5, ay = o.ay ?? .5, map = q => { const w = dsPuppetField(pins, q); return [px + (w[0] - ax * iw) * s, py + (w[1] - ay * ih) * s] };
+  const P = []; for (let j = 0; j <= rows; j++) { P.push([]); for (let i = 0; i <= cols; i++) { const q = [i * iw / cols, j * ih / rows]; P[j].push([q, map(q)]) } }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const A = P[j][i], B = P[j][i + 1], C = P[j + 1][i], D = P[j + 1][i + 1];
+    dsTri(img, [A[0], B[0], C[0]], [A[1], B[1], C[1]]); dsTri(img, [B[0], D[0], C[0]], [B[1], D[1], C[1]]) } }

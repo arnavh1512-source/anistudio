@@ -108,6 +108,17 @@ def main():
     total = sum(s["dur"] for s in shots)
     sharp_world = [0.15, A["T_HOP"], A["T_SMACK"], A["T_FLAT"], A["T_CATCH"], A["T_BONK"], A["T_BONK"] + .45] + [T["walkIn"] + k for k in (.45, 1.0, 1.55, 2.1)]
     make_ambience(ws / "sound/amb-kitchen.wav", total, sharp_world)   # world time = take time until the end card
+    card = sum(s["dur"] for s in shots if s["id"] != "S10")
+    plan = {"tempo": 112, "root": 60, "duration": round(total, 3), "duck": sharp_world,
+            "sections": [{"from": 0, "to": T["reach"], "mood": "tiptoe"}, {"from": T["reach"], "to": T["hop"], "mood": "tiptoe"},
+                         {"from": T["hop"], "to": T["react"], "mood": "build"}, {"from": T["react"], "to": T["back"], "mood": "tiptoe"},
+                         {"from": T["back"], "to": A["T_SMACK"], "mood": "chase"}, {"from": A["T_CATCH"], "to": A["T_TIP"] - .2, "mood": "tender"},
+                         {"from": A["T_BONK"] + .5, "to": card, "mood": "tiptoe"}],
+            "hits": [{"t": A["T_SMACK"] - .25, "kind": "stop"}, {"t": A["T_BONK"], "kind": "sting"}, {"t": card + .6, "kind": "button"}]}
+    (ws / "sound/score-plan.json").write_text(json.dumps(plan, indent=1))
+    sys.path.insert(0, str(HERE.parents[1] / "scripts")); import score
+    score.save(ws / "sound/music-score.wav", score.render(plan))
+    cues.insert(0, {"id": "MUS", "shot": "S01", "t": 0, "kind": "music", "what": "original score (scripts/score.py): tiptoe, build, chase, stop, tender, sting, button", "gain": .55})
     cues.insert(0, {"id": "AMB", "shot": "S01", "t": 0, "kind": "amb", "what": "kitchen ambience bed with the sound check through the wall", "gain": 1.0})
     holds = {"S03": [{"from": round(A["HOLD"][0] - start["S03"], 3), "to": round(A["HOLD"][1] - start["S03"], 3), "reason": "comic beat: the stretch held a hand short of the jar"}],
              "S10": [{"from": .55, "to": 3.35, "reason": "end card: the series title holds after its fade-in"}],

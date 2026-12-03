@@ -18,6 +18,7 @@ sys.path.insert(0, str(SCRIPTS))
 from evidence_attempts import finding, record_attempt
 import quality_gates
 import contact_audit
+import review_views
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash",
                "tink", "smack", "thud", "catch", "bonk", "step"}   # A07 transient foley (2026-12-03): measured like the rest
@@ -333,6 +334,9 @@ def review_take(ws, take_id=None, *, ref=None, window=None, shot_id=None):
             time = r["start"] + r["dur"] / 2
             frames.append((r["id"], time, frame_at(video, time, td / "shot.png")))
         sheet = contact_sheet(frames)
+        out.mkdir(parents=True, exist_ok=True)
+        join_rows = review_views.joins(video, take, out, td)   # every cut as last frame | first frame
+        review_views.timeline(video, take, [(c["id"], start[c["shot"]] + c["t"]) for c in m["audio_cues"]], out, td)
     sources = {f: wav_samples(f) for f in dict.fromkeys(path for _, path in inputs)}
     phone = {f.name: low_share_samples(*samples) for f, samples in sources.items()}
     masking = cue_overlap(inputs, start, sources)
@@ -349,6 +353,7 @@ def review_take(ws, take_id=None, *, ref=None, window=None, shot_id=None):
               "sync_events_total": len({r["t"] for r in sync}),
               "mux_timing": mux_timing(take, video, found),
               "shot_stillness": shot_stillness(take["shots"], steps, step),
+              "joins": join_rows,
               "audio_provenance_status": "verified" if take.get("audio_provenance") is not None else "legacy_unverified",
               "note": "Measured from the mix. A shared timestamp confirms timing of the combined event, not audibility of each cue."}
     status, lines = shot_scale(ws, take["id"])
