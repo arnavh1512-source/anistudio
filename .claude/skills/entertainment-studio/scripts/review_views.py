@@ -29,15 +29,17 @@ def joins(video, take, out, tmp, fps=30):
         change = float(np.abs(np.asarray(last, np.int16) - np.asarray(first, np.int16)).mean() / 255 * 100)
         rows.append({"from": a["id"], "to": b["id"], "time_s": round(cut, 3), "change_pct": round(change, 1)})
         h = 480; w = round(last.width * h / last.height)
-        tile = Image.new("RGB", (w * 2 + 12, h + 34), "white")
+        tile = Image.new("RGB", (w * 2 + 12, h + 34), (40, 40, 44))   # dark frame: pairs read as pairs, not one strip
         tile.paste(last.resize((w, h)), (0, 34)); tile.paste(first.resize((w, h)), (w + 12, 34))
-        ImageDraw.Draw(tile).text((6, 8), f"{a['id']} -> {b['id']}  at {cut:.2f}s  change {change:.1f}%", fill="black")
+        dr = ImageDraw.Draw(tile); dr.text((6, 8), f"{a['id']} -> {b['id']}  at {cut:.2f}s  change {change:.1f}%", fill="white")
+        for x0, label in ((4, f"OUT {a['id']}"), (w + 16, f"IN {b['id']}")):
+            dr.rectangle([x0, 38, x0 + 62, 54], fill="black"); dr.text((x0 + 4, 40), label, fill="yellow")
         tiles.append(tile)
     if tiles:
-        cols = 3; W = tiles[0].width; H = tiles[0].height
+        cols = 3; W = tiles[0].width + 16; H = tiles[0].height + 16
         sheet = Image.new("RGB", (W * cols, H * ((len(tiles) + cols - 1) // cols)), "white")
         for i, t in enumerate(tiles):
-            sheet.paste(t, ((i % cols) * W, (i // cols) * H))
+            sheet.paste(t, ((i % cols) * W + 8, (i // cols) * H + 8))
         sheet.save(Path(out) / "joins.jpg", quality=86)
     return rows
 

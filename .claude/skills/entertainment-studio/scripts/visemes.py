@@ -3,8 +3,8 @@
 
     python3 visemes.py words.json out.json [--fps 30] [--lead 0.06]
 
-words.json: [[start_s, end_s, "word"], ...] (faster-whisper word timestamps today; WhisperX's wav2vec2 alignment is
-tighter and drops in here unchanged once the owner approves installing it). Each word's letters are mapped to a small
+words.json: [[start_s, end_s, "word"], ...] from faster-whisper, or tighter from WhisperX's wav2vec2 alignment
+(installed 2026-12-03 in ~/.cache/venv-whisperx; see references/runtime-registry.md). Each word's letters are mapped to a small
 shape set by rule (no pronunciation dictionary): closed (M B P), lip-teeth (F V), round (O U W), wide (E I Y),
 open (A), and mid for the rest; the shapes are spread across the word and lead the sound by --lead seconds, because
 the mouth forms before the sound is heard. Between words the mouth rests. A shortcut: letters are not phonemes

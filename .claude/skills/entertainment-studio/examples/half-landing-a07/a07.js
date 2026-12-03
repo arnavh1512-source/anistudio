@@ -63,7 +63,9 @@ const G2 = 2940;   // gravity in px/s^2 at 300 px per metre
 function jar1(t) { if (t < T_SMACK) { const tap = t - T_HOP, w = tap > 0 ? .16 * Math.exp(-tap * 5) * Math.sin(tap * 26) : 0; return { x: JAR1_X, y: SH_Y, tilt: w, pivot: Math.sign(w) || 0 } }
   const p0 = [JAR1_X, SH_Y], p1 = handsAt(T_CATCH), T1 = T_CATCH - T_SMACK, vx = (p1[0] - p0[0]) / T1, vy = (p1[1] - p0[1] - .5 * G2 * T1 * T1) / T1;
   if (t < T_CATCH) { const u = t - T_SMACK; return { x: p0[0] + vx * u, y: p0[1] + vy * u + .5 * G2 * u * u, tilt: u * 9.5, pivot: 0 } }
-  const hp = handsAt(t); return { x: hp[0] + 10, y: hp[1] + 4, tilt: (Math.round(T1 * 9.5 / (Math.PI * 2)) * Math.PI * 2 - T1 * 9.5) * (1 - smooth(phase(t, T_CATCH, T_CATCH + .25))), pivot: 0 } }
+  // held by its near side: the jar sits half a jar beyond the hand, along the arm (contact audit: off his head)
+  const hp = handsAt(t), JS = shoulderPt(base(Math.max(t, T_FLAT))), al = Math.hypot(hp[0] - JS[0], hp[1] - JS[1]) || 1, ux = (hp[0] - JS[0]) / al, uy = (hp[1] - JS[1]) / al;
+  return { grip: [hp[0], hp[1]], x: hp[0] + ux * 40, y: hp[1] + uy * 40 + 30, tilt: (Math.round(T1 * 9.5 / (Math.PI * 2)) * Math.PI * 2 - T1 * 9.5) * (1 - smooth(phase(t, T_CATCH, T_CATCH + .25))), pivot: 0 } }
 // jar 2: shakes after the smack, creeps to the edge, tips, falls on his head, bounces and lands upright beside him
 const JAR2_X0 = JAR1_X + 105;
 function shelfShake(t) { const u = t - T_SMACK; return u > 0 ? 7 * Math.exp(-u * .55) * Math.sin(u * 23) : 0 }
@@ -123,8 +125,9 @@ window.AUDIT = t => { const J = pose(t), S = shoulderPt(J), hc = headCircle(J), 
   const posed = (t > T.reach + 1.4 && t < HOLD[1] + .1) || (t > T_HOP - .08 && t < T_HOP + .08) || (t > T_SMACK - .06 && t < T_SMACK + .04);
   if (posed) for (const s of ['R', 'L']) { out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} upper arm clear of the head on a hand-posed reach`, seg: [S, J['el' + s]], circle: [hc[0], hc[1], hc[2] * .8] });
     out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} forearm clear of the head on a hand-posed reach`, seg: [J['el' + s], J['ha' + s]], circle: [hc[0], hc[1], hc[2] * .8] }) }
-  if (t > T_CATCH + .05 && t < T_BONK + .1) { const j = jar1(t); out.push({ kind: 'attach', what: 'caught jar stays in his hand', a: [j.x, j.y], b: J.haR, max: 40 });
-    out.push({ kind: 'clear', what: 'held jar off his torso', seg: torso, circle: [j.x, j.y - 48, 26] }) }
+  if (t > T_CATCH + .05) { const j = jar1(t); out.push({ kind: 'attach', what: 'caught jar stays in his hand (its grip point)', a: j.grip || [j.x, j.y], b: J.haR, max: 40 });
+    out.push({ kind: 'clear', what: 'held jar off his torso', seg: torso, circle: [j.x, j.y - 48, 26] });
+    out.push({ kind: 'clear', what: 'held jar off his head', seg: [hc, hc], circle: [j.x, j.y - 48, 26 + hc[2] * .8] }) }
   if (t > T_BONK + .5) { const j = jar2(t); out.push({ kind: 'clear', what: 'second jar lands off his body', seg: torso, circle: [j.x, j.y - 48, 26] }); out.push({ kind: 'clear', what: 'second jar lands off his head', seg: [hc, hc], circle: [j.x, j.y - 48, 26 + hc[2]] }) }
   out.push({ kind: 'floor', what: 'feet never sink into the floor', y: Math.max(J.toL[1], J.toR[1], J.anL[1], J.anR[1]), floor: G, max: 4 });
   return out };
