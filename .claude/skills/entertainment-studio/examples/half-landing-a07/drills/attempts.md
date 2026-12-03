@@ -75,3 +75,17 @@ arms arrive after the hips, then a "ready" moving hold (small bounces, a weight 
 | 3 | hands overhead for a high ball: near arm nearly straight up, far arm bent by the head | `D01-1b39facd2715` `6091690b…` | distinct silhouette: low, seat back, hands up, waiting for something from above. Risks: could read as "hands up" (surrender) out of context; the eyes-up look doesn't show on the plain head. For r10: the groove's own goalkeeper stage still uses the older pose and must be switched to this one |
 
 Three attempts reached: stopped for the owner.
+
+**Owner feedback (2026-12-03) on goalkeeper attempt 3:** "Nice." Kept as the basis for r10.
+
+# Freeze
+
+Two beats of groove, the bass cuts after the thud at 1.2 s, he drops onto the beat that never comes (1.8 s) and freezes
+there. Moving hold: head and chest stop dead, the arms carry on a few frames and settle; a small drift; then one change at a
+time, each under 1.7 s: look up, brace (with a tension stagger), nothing, a shrug that starts, half-stops and finishes,
+the start of a turn away.
+
+| Attempt | Change | Clip (SHA-256) | My frame review |
+|---|---|---|---|
+| 1 | first pass | `D01-87095b7a5b9a` `fb26455e…` | the frozen pose is just the groove's crouch (doesn't read as "caught"); look up, brace and turn too small |
+| 2 | caught-mid-dance shape (near arm high, far arm back, a heel up, head back); look up with the upper body; hands over the head on the brace; bigger turn | `D01-42dbdb5c0b3f` `0abe9049…` | freeze, brace (hands over the head) and shrug read clearly. Weak: the turn away reads more as leaning back than turning; the half-stop in the shrug is short. One attempt left |

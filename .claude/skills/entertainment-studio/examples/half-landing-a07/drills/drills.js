@@ -51,7 +51,7 @@ const GOALIE = { hx: 0, hy: 46, lean: .22, roll: -.04, bend: .05, nod: -.42, hee
 const LOOSE = { hx: 0, hy: 14, lean: .05, roll: 0, bend: .02, nod: -.18, heelR: 0, heelL: 0, stanceR: 68, stanceL: -58,
   armR: { s: .25, e: .55 }, armL: { s: .15, e: 1.05 } };
 // the groove at time tt (tt = t + lead, so the extreme lands lead frames before the thud), with stage weights
-function groovePose(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1e-6), u = tt - n * BEAT, ph = Math.PI * tt / BEAT;
+function grooveParams(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1e-6), u = tt - n * BEAT, ph = Math.PI * tt / BEAT;
   const sHead = ease(Math.min(1, Math.max(0, (t - T_HEAD + .15) / .3))), sSh = ease(Math.min(1, Math.max(0, (t - T_SH + .15) / .3))),
         sFull = ease(Math.min(1, Math.max(0, (t - T_FULL + .15) / .45))), base = pmix(GOALIE, LOOSE, sSh * .6 + sFull * .4);
   const p = JSON.parse(JSON.stringify(base)), d = dropAt(u), dh = dropAt(u - .1), side = Math.cos(ph);   // dh: the head's drop, 3 frames late (the whip)
@@ -64,7 +64,8 @@ function groovePose(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1
   const a2 = Math.sin(ph - .35), arm = sSh * .45 + sFull * .55;                 // arms on half time, 2-3 frames behind the hips
   p.armR = { s: pmix(base.armR.s, .45 + .75 * a2, arm), e: pmix(base.armR.e, .55 + .35 * (1 - a2), arm) };   // near arm: a big pendulum swing
   p.armL = { s: pmix(base.armL.s, .35 - .4 * a2, arm), e: pmix(base.armL.e, 1.45 + .2 * a2, arm) };          // far arm: bent, pumping against it
-  return build(p) }
+  return p }
+const groovePose = (t, lead) => build(grooveParams(t, lead));
 const KEY_OFFS = [0, .1, .38, .47];                                              // the key poses inside each beat (see DROP_KEYS)
 function poseTestT(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1e-6), u = tt - n * BEAT; let k = 0;
   for (let i = 0; i < KEY_OFFS.length; i++) if (u + 1e-6 >= KEY_OFFS[i]) k = i; return n * BEAT + KEY_OFFS[k] - lead }
@@ -140,7 +141,37 @@ function goaliePose(t) { const p = keyed(GK_KEYS, t), r = Math.max(0, t - 1.6);
   if (r > 0) { const b = Math.sin(2 * Math.PI * r / .55); p.hh += 6 * b; p.hx += 4 * Math.sin(2 * Math.PI * r / 1.1); p.nod += .04 * Math.sin(2 * Math.PI * r / .9 + 1) }   // ready: small bounces, a weight shift, eyes tracking
   p.lockR = { x: p.lxR, w: p.lw }; p.lockL = { x: p.lxL, w: p.lw }; return build2(p) }
 
+
+// ---- Freeze (attempt 2: a caught-mid-dance shape; bigger look up; hands over the head on the brace; bigger turn away). Two beats of groove; the bass cuts after the thud at 1.2 s; at 1.8 s he drops onto the beat that
+// never comes and freezes there (the comic freeze). Moving hold (ch. 3): head and chest stop dead, the arms overshoot and
+// settle 3-6 frames later (follow-through 2), the pose drifts a little further over ~20 frames; then single small changes,
+// each held under 1.7 s: a wary look up (slow, ~11 frames), a brace with a tension stagger (never the same position two
+// frames running), nothing happens, a shrug that starts, half-stops and finishes (the nervous half gesture), the start of a turn away.
+const FZ_CUT = 1.2, FZ_T = 1.8, FZ_G = 4.8;                               // FZ_G: a time inside the full groove, on a beat
+const win = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a))));
+function freezeParams(t) { const FZ = (q, tt) => {                         // the frozen shape: caught mid-dance (near arm swung high, far arm back, a heel up, head back)
+    const k = win(tt, FZ_T - .3, FZ_T); q.armR = { s: pmix(q.armR.s, 1.75, k), e: pmix(q.armR.e, .3, k) }; q.armL = { s: pmix(q.armL.s, -.45, k), e: pmix(q.armL.e, 1.5, k) };
+    q.heelL += 28 * k; q.nod = pmix(q.nod, -.45, k); return q };
+  if (t < FZ_T) return FZ(grooveParams(FZ_G + t, 0), t);
+  const u = t - FZ_T, p = FZ(grooveParams(FZ_G + FZ_T, 0), FZ_T), ov = (1 - Math.exp(-u / .04)) * Math.exp(-u / .18);
+  p.armR.s += .35 * ov; p.armL.s -= .25 * ov;                               // the arms carry on a few frames past the stop, then settle back
+  const drift = win(t, FZ_T + .1, FZ_T + .75); p.hy += 6 * drift; p.lean += .04 * drift;
+  const lk = win(t, 2.35, 2.72); p.nod -= .35 * lk; p.lean -= .2 * lk;       // eyes up at the jar: the whole upper body tips back, slow and wary
+  const br = win(t, 2.95, 3.08) * (1 - win(t, 4.15, 4.35));                 // the brace: sink, hands over the head
+  p.hy += 28 * br; p.lean += .25 * br; p.heelL *= 1 - br;
+  p.armR = { s: pmix(p.armR.s, 2.6, br), e: pmix(p.armR.e, 1.3, br) }; p.armL = { s: pmix(p.armL.s, 2.4, br), e: pmix(p.armL.e, 1.5, br) };
+  if (br > .5 && t < 3.95) { const f = Math.round(t * 30); p.hx += (f % 2 ? 2 : -2) * br; p.hy += (f % 3 - 1) * 1.5 * br }   // tension stagger
+  const sh = .55 * win(t, 4.3, 4.42) + .45 * win(t, 4.6, 4.75);             // the shrug: start, half-stop, finish
+  p.hy -= 26 * sh; p.armR = { s: pmix(p.armR.s, .55, sh), e: pmix(p.armR.e, 1.65, sh) }; p.armL = { s: pmix(p.armL.s, .45, sh), e: pmix(p.armL.e, 1.75, sh) };
+  p.nod += .3 * sh; p.bend -= .08 * sh * (1 - win(t, 4.85, 5.0));
+  const tw = win(t, 4.95, 5.4); p.hx -= 80 * tw; p.lean -= .25 * tw; p.nod += .2 * tw;   // the start of a turn away, head down
+  return p }
+
 S.drills = (u, t, d, args) => { SHAKE = 0;
+  if (args.move === 'freeze') { const P = build(freezeParams(t)), J = springPose(tt => build(freezeParams(tt)), t, { pre: .3, dt: 1 / 120 }), out = {}, live = t < FZ_CUT + .3, b = live ? beatK(t) : 0;
+    for (const n in P) out[n] = /^(el|ha)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .45), mixv(P[n][1], J[n][1], .45), P[n][2]] : P[n];
+    cam(X0, G - 330, 1.85); drillSet(t, b); const k = Math.floor(t / BEAT + 1e-6) * BEAT; if (k <= FZ_CUT) dust(X0 - 60 + 120 * fxRand(k), G - 470, k, t, { n: 5, spread: .4, dur: .5 });
+    x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(X0 + 5, G + 3, 150, 12, 0, 0, 7); x.fill(); dev(out); return }
   if (args.move === 'goalie') { const P = goaliePose(t), J = springPose(goaliePose, t, { pre: .3, dt: 1 / 120 }), out = {}, b = beatK(t);
     for (const n in P) out[n] = /^(el|ha|head)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .45), mixv(P[n][1], J[n][1], .45), P[n][2]] : P[n];
     cam(FX, G - 300, 1.7); drillSet(t, b); const k = Math.floor(t / BEAT + 1e-6) * BEAT; dust(FX - 60 + 120 * fxRand(k), G - 470, k, t, { n: 5, spread: .4, dur: .5 });
