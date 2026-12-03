@@ -30,3 +30,8 @@ Owner rule: at most three rendered attempts per move, then escalate. Media is in
   4. **The head tipped back ("lost in it") barely shows** at this size.
 
 Three rendered attempts reached: stopped for the owner's direction before attempt 5.
+
+**Owner feedback (2026-12-03), on the take `4a68d985…` (with the guide thuds):** "I like the way he dancing."
+Recorded as owner feedback on the drill, not mastery or production approval. The groove's motion design (attempt 4)
+is kept as the basis for r10. Still open: which sync reads right (on the thud or 4 frames early), and my own notes
+above (profile staging, the goalkeeper silhouette, locked legs at the top of the rise), which the owner has not ruled on.
