@@ -94,3 +94,5 @@ Owner chose mix C after Step 1. Two passes (the limit): captured run for the run
 a bigger held S05 pose, breathing and an end-card creep, locked S03 camera with the foot-drift gate running. r6: contact
 audit 0/1,080, gate needs_review with 0 blocking, 34/35 sounds within 50 ms, -23.3 LUFS. Details: [A07 evaluation](m4/A07-evaluation.md).
 Waiting for the owner's review of r6; nothing production-approved.
+
+Owner, 2026-12-03: "R6c is better". r6C is the current best take; M4 still awaits the owner's funny verdict and approval.

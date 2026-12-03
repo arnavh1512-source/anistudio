@@ -148,3 +148,5 @@ comparisons (r3 / r5 / r6): `studio-output/half-landing-a07/r6/compare/` (hop, S
 
 Unproven: whether the hop, the run and S05 read at full speed (frames only); whether the gag is funny (owner); the motion
 smear that shows on the hop landing (10.95 s) and the S05 snap (11.9 s).
+
+**Owner, 2026-12-03:** "R6c is better" (ledger 23209f3d3aa74a1a92b273394668cd71). Recorded as a preference for r6C, not production approval. Open: whether the gag is funny; M4 approval.
