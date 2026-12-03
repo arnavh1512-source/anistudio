@@ -79,7 +79,49 @@ function drillSet(t, b) { const L = ASSET('HL-LOC-KITCHEN'), sx = 3 * b;   // th
   x.fillStyle = 'rgba(40,30,20,' + (.10 * b).toFixed(3) + ')'; x.fillRect(-3000, -3000, 7000, 3000 + G);
   x.restore(); x.fillStyle = L.floor; x.fillRect(-3000, G, 7000, 2000); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(-3000, G, 7000, 6) }
 
+
+// ---- Get up from the floor (attempt 1). Keys in angle space, so every limb moves on an arc (ch. 3: arcs); the hips lead
+// (ch. 4: actions start with the hips), the head comes last; the idea lands first, as a quick head pop with the body still
+// (ch. 3/16: change the expression before or after a move, never during); the feet lock to the floor once planted.
+function build2(p) { const hip = [p.hx, G - p.hh], aT = p.aT;
+  const chest = add(hip, dirUp(aT), SK.spine), neck = add(chest, dirUp(aT + p.bend), SK.c2n), head = add(neck, dirUp(aT + p.bend + p.nod), SK.n2h);
+  const S = [chest[0] + (neck[0] - chest[0]) * .9, chest[1] + (neck[1] - chest[1]) * .9]; let J = { hip: [...hip, 20], chest: [...chest, 20], neck: [...neck, 20], head: [...head, 20] };
+  for (const s of ['R', 'L']) { const A = p['arm' + s], hang = a => [-Math.sin(aT - a), Math.cos(aT - a)], el = add(S, hang(A.s), SK.ua), ha = add(el, hang(A.s + A.e), SK.fa), z = s === 'R' ? 30 : 10;   // arm angles relative to the torso (hanging along it = 0), right when he lies down too
+    J['sh' + s] = [S[0], S[1], z]; J['el' + s] = [...el, z]; J['ha' + s] = [...ha, z] }
+  for (const s of ['R', 'L']) { const g = p['leg' + s], z = s === 'R' ? 30 : 10, kn = add(hip, dirDown(g.t), SK.th); let an = add(kn, dirDown(g.t + g.k), SK.sh), knee = kn;
+    const lock = p['lock' + s]; if (lock && lock.w > 0) { const tgt = [mixv(an[0], lock.x, lock.w), mixv(an[1], G - AN_H, lock.w)], L = leg2(hip, tgt); knee = L.kn; an = L.an }
+    const a = Math.atan2(an[0] - knee[0], an[1] - knee[1]), toFk = [an[0] + Math.cos(a) * FOOT, an[1] - Math.sin(a) * FOOT], to = lock && lock.w > 0 ? [mixv(toFk[0], an[0] + FOOT, lock.w), mixv(toFk[1], G - 7, lock.w)] : toFk;
+    J['hip' + s] = [hip[0], hip[1], z]; J['kn' + s] = [...knee, z]; J['an' + s] = [...an, z]; J['to' + s] = [...to, z] }
+  for (const s of ['R', 'L']) { const h = p['hand' + s]; if (h && h.w > 0) J = armTo(J, s, [h.x, G - 8], h.w, -1) } return J }
+// two-bone leg, knee up-and-forward (works sitting and standing)
+function leg2(H, A) { let dx = A[0] - H[0], dy = A[1] - H[1], d = Math.hypot(dx, dy); const Lm = SK.th + SK.sh - 1; if (d > Lm) { A = [H[0] + dx * Lm / d, H[1] + dy * Lm / d]; dx = A[0] - H[0]; dy = A[1] - H[1]; d = Lm }
+  const a = Math.atan2(dy, dx), c = Math.max(-1, Math.min(1, (SK.th * SK.th + d * d - SK.sh * SK.sh) / (2 * SK.th * d))), b = Math.acos(c);
+  const k1 = [H[0] + Math.cos(a + b) * SK.th, H[1] + Math.sin(a + b) * SK.th], k2 = [H[0] + Math.cos(a - b) * SK.th, H[1] + Math.sin(a - b) * SK.th], sc = k => F * k[0] - k[1];
+  return { kn: sc(k1) > sc(k2) ? k1 : k2, an: A } }
+const FX = X0 + 40;                                                     // where the feet plant
+const GU_KEYS = [   // [time, pose] ; arms s/e relative to the torso; legs t (thigh from hanging, + forward), k (knee)
+  [0, { hx: X0 - 70, hh: 16, aT: -1.52, bend: 0, nod: .05, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],
+  [.45, { hx: X0 - 70, hh: 16, aT: -1.52, bend: 0, nod: .05, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],
+  [.55, { hx: X0 - 70, hh: 16, aT: -1.5, bend: .5, nod: .45, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],   // the idea: head pops up, body still
+  [1.0, { hx: X0 - 70, hh: 16, aT: -1.5, bend: .46, nod: .42, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],     // hold on the idea
+  [1.3, { hx: X0 - 60, hh: 18, aT: -1.35, bend: .15, nod: .4, armR: { s: -.6, e: .3 }, armL: { s: -.5, e: .2 }, legR: { t: 2.3, k: -2.2 }, legL: { t: 2.2, k: -2.1 } }],  // hips first: knees pull in
+  [1.65, { hx: X0 - 30, hh: 30, aT: -.45, bend: .2, nod: .15, armR: { s: -.9, e: .1 }, armL: { s: -.8, e: .2 }, legR: { t: 2.2, k: -2.4 }, legL: { t: 2.1, k: -2.3 } }], // sit up on the hands
+  [2.0, { hx: X0 + 10, hh: 120, aT: .75, bend: .25, nod: .25, armR: { s: 1.0, e: .3 }, armL: { s: .7, e: .6 }, legR: { t: 1.9, k: -2.5 }, legL: { t: 1.8, k: -2.4 } }],   // rock forward over the feet (a deep crouch)
+  [2.35, { hx: X0 + 34, hh: 262, aT: -.06, bend: -.04, nod: -.12, armR: { s: .35, e: .25 }, armL: { s: .15, e: .5 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 } }],     // up, a little past (stretch)
+  [2.6, { hx: X0 + 38, hh: 250, aT: .04, bend: .03, nod: .05, armR: { s: .12, e: .35 }, armL: { s: .08, e: .5 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 } }],       // settle
+  [3.0, { hx: X0 + 38, hh: 251, aT: .05, bend: .04, nod: .02, armR: { s: .12, e: .38 }, armL: { s: .1, e: .52 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 } }]];      // moving hold
+function getupPose(t) { let i = 0; while (i < GU_KEYS.length - 2 && t > GU_KEYS[i + 1][0]) i++; const [ta, A] = GU_KEYS[i], [tb, B] = GU_KEYS[i + 1];
+  let k = Math.max(0, Math.min(1, (t - ta) / (tb - ta))); k = i === 1 ? k * k * (3 - 2 * k) * (1 + .15 * Math.sin(Math.PI * k)) : ease(k);   // the idea pops with a small overshoot
+  const p = pmix(A, B, k), wl = ease(Math.max(0, Math.min(1, (t - 1.15) / .3)));
+  p.lockR = { x: FX + 14, w: wl }; p.lockL = { x: FX - 14, w: wl };                        // feet plant as the knees come in, then stay put
+  const wh = Math.max(0, Math.min(1, (t - 1.25) / .2)) * (1 - Math.max(0, Math.min(1, (t - 1.8) / .2)));
+  p.handR = { x: p.hx - 70, w: wh }; p.handL = { x: p.hx - 50, w: wh };                    // hands push on the floor behind him to sit up
+  return build2(p) }
+
 S.drills = (u, t, d, args) => { SHAKE = 0;
+  if (args.move === 'getup') { const J = springPose(getupPose, t, { pre: .3, dt: 1 / 120 }), P = getupPose(t), out = {};
+    for (const n in P) out[n] = /^(el|ha|head)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .4), mixv(P[n][1], J[n][1], .4), P[n][2]] : P[n];
+    cam(X0 - 40, G - 300, 1.45); drillSet(t, 0); x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(out.hip[0], G + 3, 190, 12, 0, 0, 7); x.fill(); dev(out); return }
   const J = groove(t, args), b = t > T_HEAD - .6 ? beatK(t) : 0;
   cam(X0, G - 330, 1.85); drillSet(t, b);                                          // a fixed camera, so the hips' sway reads
   x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(X0 + 5, G + 3, 150, 12, 0, 0, 7); x.fill();   // contact shadow (ch. 10: anchors him to the floor)

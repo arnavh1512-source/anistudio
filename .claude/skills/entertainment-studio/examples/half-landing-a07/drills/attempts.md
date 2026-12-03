@@ -45,3 +45,17 @@ point on the thud frames (18, 36, 54 from 4.2 s). Frame review: the knees now ke
 The head is tipped further back in the code, but it barely shows: the head is a plain circle, so only the hair tuft
 turns. Making "eyes shut, lost in it" read would need a face cue (for example closed-eye lines) or a bigger body lean
 back; not done, owner to decide.
+
+# Get up from the floor
+
+Posed in angle space (hips, thighs, shins, torso as angles, so limbs travel on arcs); feet lock to the floor once
+planted; hips lead (knees pull in first), the head comes last; the idea first, as a head-and-shoulders pop with the
+body still (an expression change before a move, not during it).
+
+| Attempt | Change | Clip (SHA-256) | My frame review |
+|---|---|---|---|
+| 1 | first pass | `D01-13ba97e53840` `33a44f07…` | head runs off the left edge while lying; the idea pop barely shows |
+| 2 | moved right; head and shoulders lift on the idea | `D01-433f5b347f93` `a951b909…` | idea now reads; arms point past the head while lying (arm angle bug when the torso is horizontal) |
+| 3 | arm angles relative to the torso (get-up only; the groove is unchanged) | `D01-8aa5d0aff507` `bb62f145…` | arms lie along the body; sequence reads: lying, idea pop, hold, knees in, sit up on the hands, crouch, rise with a small stretch, settle. Weak spots: in the crouch the arms hang down rather than reaching forward for balance, and the settle is quite still (a moving hold, but small) |
+
+Three attempts reached: stopped for the owner.
