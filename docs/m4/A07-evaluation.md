@@ -188,3 +188,5 @@ the head; the bigger jolt dropped the held jar), one crashed on my syntax error,
 the scene pages before rendering. r9C: render 408 s, review 70 s, contact audit 0/1,432, gate needs_review with 0 blocking,
 stillness 8.0 %, mix C 34/35 within 50 ms, -23.3 LUFS. Motion inside the frame 2.25 % (references 4.08 and 5.57 %). SHA-256 eec8866ae8c4fd666f23882a52b3e4e9971d3e09f3ea4448bf7ae3faa6f16ef5.
 Owner rule added the same day: learn before producing (CLAUDE.md, AGENTS.md).
+
+**Owner, 2026-12-03, on r9C:** "I love the animation" (ledger 8221b07c044b4fe4bf2fba0d1993543e).

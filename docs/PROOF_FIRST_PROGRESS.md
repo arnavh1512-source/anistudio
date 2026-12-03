@@ -102,3 +102,5 @@ Owner verdict on r6C: not funny; good animation with the sounds. M4 not approved
 **M4 decision, 2026-12-03:** the owner approved A07 r6C for craft only (animation with sound); the story/gag is recorded as failed. Ledger c01769c61f1846cbba9d848d7accf6fa. Nothing is marked mastered.
 
 Owner on A07 r8C (Alan Becker reference applied): "Muchhh betterr". Preference recorded; the approved craft reference is still r6C until the owner switches it.
+
+Owner on A07 r9C: "I love the animation". Recorded; the approved craft reference switches only on the owner's word.
