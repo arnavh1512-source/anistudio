@@ -167,7 +167,39 @@ function freezeParams(t) { const FZ = (q, tt) => {                         // th
   const tw = win(t, 4.95, 5.4); p.hx -= 80 * tw; p.lean -= .25 * tw; p.nod += .2 * tw;   // the start of a turn away, head down
   return p }
 
+
+// ---- Look at the wall, and the bow (attempt 2: wider framing; the stove moved clear of the bow). Staging (kept for r10): the venue wall is screen right; the shelf and the
+// stove with the pot are on that side; he starts turned away (facing left). The plain head can't show where he looks, so each
+// look is a whole-upper-body attitude (down = lean in, up = lean back), reached in a quick hop and held (ch. 16 and the
+// Pluto notes: clear moves with a definite pause at each end). The turn is a mirror through a squashed front-ish frame.
+const ST = { hx: X0, hh: 251, aT: .05, bend: .04, nod: .02, armR: { s: .12, e: .38 }, armL: { s: .1, e: .52 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 } };
+const P2 = o => Object.assign(JSON.parse(JSON.stringify(ST)), o);
+const LW_KEYS = [[0, P2({ aT: .12, bend: .1, nod: .15, hh: 247 })], [.32, P2({ aT: .12, bend: .1, nod: .15, hh: 247 })],   // turned away, a little slumped
+  [.42, P2({ hh: 258, aT: -.08, nod: -.1, armR: { s: .5, e: .5 }, armL: { s: .4, e: .6 } })],                             // the plop: a small take
+  [.5, P2({ hh: 238, aT: .1 })], [.62, P2({ hh: 244, aT: .2, nod: .35 })],                                                 // turn (mirror at .56)
+  [.72, P2({ aT: .42, bend: .12, nod: .5, hh: 240 })], [1.3, P2({ aT: .44, bend: .13, nod: .52, hh: 240 })],                // the pot (down, behind where he stood)
+  [1.42, P2({ aT: -.28, bend: -.12, nod: -.45, hh: 254 })], [2.0, P2({ aT: -.3, bend: -.13, nod: -.47, hh: 254 })],         // the shelf (up)
+  [2.12, P2({ aT: .04, bend: .0, nod: .02, hh: 251 })], [2.55, P2({ aT: .03, bend: .0, nod: .0, hh: 251 })],               // the wall (level), held
+  [2.68, P2({ aT: .14, bend: .06, nod: .25, hh: 248 })], [3.2, P2({ aT: .12, bend: .05, nod: .2, hh: 248 })]];             // the penny drops: a small nod in toward the wall
+const BW_KEYS = [[0, P2({})], [.4, P2({})],
+  [.6, P2({ hh: 256, aT: -.06, armR: { s: .9, e: 1.9 }, armL: { s: -.7, e: 1.3 } })],                                       // up a little; hand to the chest, the other behind the back
+  [1.0, P2({ hh: 248, aT: .95, bend: .1, nod: .35, armR: { s: .9, e: 1.9 }, armL: { s: -.9, e: 1.3 } })],                   // the bow, from the hips
+  [1.6, P2({ hh: 247, aT: 1.0, bend: .12, nod: .38, armR: { s: .9, e: 1.95 }, armL: { s: -.92, e: 1.3 } })],                // held (drifts a touch deeper)
+  [1.95, P2({ hh: 252, aT: .02, armR: { s: .5, e: 1.2 }, armL: { s: -.3, e: .9 } })], [2.15, P2({})],                       // rise
+  [2.25, P2({ hh: 257, aT: -.06, nod: -.08 })], [2.45, P2({})],                                                              // the wall's polite thud (2.2): a small surprised lift
+  [2.6, P2({ nod: .3, aT: .08 })], [2.75, P2({ nod: .02 })], [3.0, P2({ nod: .02 })]];                                       // a satisfied nod
+function keyPose(keys, t, mirrorAt) { const p = keyed(keys, t); p.lockR = { x: X0 + 14, w: 1 }; p.lockL = { x: X0 - 14, w: 1 }; return build2(p) }
+function props(t, plopAt) { x.save(); x.fillStyle = '#5d4a3a'; x.fillRect(X0 + 340, G - 300, 260, 300); x.fillStyle = '#2e2a28'; x.fillRect(X0 + 370, G - 340, 140, 44);   // stove + pot
+  x.fillStyle = '#8a6a4a'; x.fillRect(X0 + 300, G - 760, 340, 18); x.restore();                                              // the shelf
+  if (plopAt != null) burst(X0 + 440, G - 345, plopAt, t, { dur: .25, col: '#c58a3a' }) }
+
 S.drills = (u, t, d, args) => { SHAKE = 0;
+  if (args.move === 'lookwall' || args.move === 'bow') { const lw = args.move === 'lookwall', keys = lw ? LW_KEYS : BW_KEYS, pf = tt => keyPose(keys, tt);
+    const P = pf(t), J = springPose(pf, t, { pre: .3, dt: 1 / 120 }), out = {}; for (const n in P) out[n] = /^(el|ha)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .45), mixv(P[n][1], J[n][1], .45), P[n][2]] : P[n];
+    const pol = !lw && t > 2.2 ? .35 * beatK(t - 2.2) : 0;                                          // the polite thud: a tiny jolt
+    cam(X0 + 200, G - 440, 1.05); drillSet(t, pol); props(t, lw ? .32 : null); if (!lw && t > 2.2) dust(X0 + 470, G - 780, 2.2, t, { n: 2, spread: .2, dur: .4 });
+    x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(X0 + 5, G + 3, 120, 12, 0, 0, 7); x.fill();
+    if (lw && t < .56) { x.save(); x.translate(2 * X0, 0); x.scale(-1, 1); dev(out); x.restore() } else dev(out); return }
   if (args.move === 'freeze') { const P = build(freezeParams(t)), J = springPose(tt => build(freezeParams(tt)), t, { pre: .3, dt: 1 / 120 }), out = {}, live = t < FZ_CUT + .3, b = live ? beatK(t) : 0;
     for (const n in P) out[n] = /^(el|ha)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .45), mixv(P[n][1], J[n][1], .45), P[n][2]] : P[n];
     cam(X0, G - 330, 1.85); drillSet(t, b); const k = Math.floor(t / BEAT + 1e-6) * BEAT; if (k <= FZ_CUT) dust(X0 - 60 + 120 * fxRand(k), G - 470, k, t, { n: 5, spread: .4, dur: .5 });

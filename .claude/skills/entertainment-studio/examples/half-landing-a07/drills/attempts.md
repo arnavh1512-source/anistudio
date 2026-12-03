@@ -89,3 +89,18 @@ the start of a turn away.
 |---|---|---|---|
 | 1 | first pass | `D01-87095b7a5b9a` `fb26455e…` | the frozen pose is just the groove's crouch (doesn't read as "caught"); look up, brace and turn too small |
 | 2 | caught-mid-dance shape (near arm high, far arm back, a heel up, head back); look up with the upper body; hands over the head on the brace; bigger turn | `D01-42dbdb5c0b3f` `0abe9049…` | freeze, brace (hands over the head) and shrug read clearly. Weak: the turn away reads more as leaning back than turning; the half-stop in the shrug is short. One attempt left |
+
+**Owner feedback (2026-12-03) on freeze attempt 2:** "Greattt." Kept as the basis for r10.
+
+# Look at the wall, and the bow
+
+Staging for r10: the venue wall is screen right, with the stove (pot) and the shelf on that side. The plain head can't show
+a look, so each look is a whole-upper-body attitude reached in a quick move and held (down = lean in, up = lean back,
+level = upright). Look: turned away, the plop makes him start, a turn (mirrored through a squashed frame), then pot, shelf,
+wall, and a small nod in toward the wall. Bow: up a little with one hand to the chest and the other behind the back,
+bow from the hips, held, rise; the wall's polite thud (a tiny jolt and a puff of dust); a small surprised lift; a satisfied nod.
+
+| Attempt | Change | Clips (SHA-256) | My frame review |
+|---|---|---|---|
+| 1 | first pass | look `D01-a060c2410c43` `b3041922…`, bow `D02-7257a8a2b1e4` `68b67bc7…` | framed too tight: the bow's head goes into the stove; the shelf is cut off |
+| 2 | wider framing; the stove moved clear | look `D01-c2c0a5fad83c` `a34f1375…`, bow `D02-a044b73bf740` `66cfab9d…` | both read: three distinct looks with holds; a courtly bow. Weak: in this wide shot he is small; "the wall" as a target only reads once the wall has thudded at him earlier in the film; the reaction to the polite thud is small |
