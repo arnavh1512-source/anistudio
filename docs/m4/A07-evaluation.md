@@ -178,3 +178,5 @@ One still-check failure fixed before rendering: the first dust was a third of th
 Render 468 s, review 75 s. Contact audit 1,432 checks, 0 failures; gate needs_review, 0 blocking; stillness 8.3 %; mix C
 34/35 within 50 ms; -23.3 LUFS. Motion inside the frame did not rise (2.12 % against r6C 2.17 % and the reference 4.08 %):
 the new extremes and effects are brief. SHA-256 f69db7ff1f3098625ce9c307593602d1daed24c1d2ef92c7544c659ae1d2fa26. Ledger 77b5d50de0314303b9afc91035a355e2. r6C stays the approved craft reference.
+
+**Owner, 2026-12-03, on r8C:** "Muchhh betterr" (ledger ee33883af42543ca9e05246769e8d3ca). Recorded as a preference; r6C remains the approved craft reference until the owner says r8C replaces it.
