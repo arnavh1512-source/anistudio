@@ -39,3 +39,9 @@ above (profile staging, the goalkeeper silhouette, locked legs at the top of the
 **Owner choice (2026-12-03):** "I liked the mid part more than the other two", i.e. D02, **the extreme on the thud
 (lead 0)**, over the pose test and the 4-frame lead. r10 uses lead 0. Owner asked for the two small fixes (a knee bend
 kept at the top of the rise; head tipped further back): code edited, not yet rendered.
+
+**Attempt 4b (owner's small fixes, on-thud only):** clip `bca1d0b1…`, with guide thuds `ef242905…`. Measured: lowest
+point on the thud frames (18, 36, 54 from 4.2 s). Frame review: the knees now keep a bend at the top of the rise (fixed).
+The head is tipped further back in the code, but it barely shows: the head is a plain circle, so only the hair tuft
+turns. Making "eyes shut, lost in it" read would need a face cue (for example closed-eye lines) or a bigger body lean
+back; not done, owner to decide.
