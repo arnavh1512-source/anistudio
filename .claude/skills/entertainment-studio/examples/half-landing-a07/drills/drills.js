@@ -193,7 +193,53 @@ function props(t, plopAt) { x.save(); x.fillStyle = '#5d4a3a'; x.fillRect(X0 + 3
   x.fillStyle = '#8a6a4a'; x.fillRect(X0 + 300, G - 760, 340, 18); x.restore();                                              // the shelf
   if (plopAt != null) burst(X0 + 440, G - 345, plopAt, t, { dur: .25, col: '#c58a3a' }) }
 
+
+// ---- Storyboard stills for r10 (step 3). r9C geography: counter, empty pot and ticket rail on the left; the pantry shelf on
+// the right; the venue wall beyond it (screen right). Poses come from the drills above.
+const SHY = G - 700, POT_X = -15;
+function boardSet(o = {}) { const L = ASSET('HL-LOC-KITCHEN'), S = ASSET('HL-PROP-SHELF'), sk = o.shake || 0;
+  x.fillStyle = L.wall; x.fillRect(-3000, -3000, 7000, 3000 + G); x.fillStyle = L.tile; x.fillRect(-3000, G - 520, 7000, 230);
+  x.fillStyle = 'rgba(60,40,30,' + (.12 + .1 * (o.pulse || 0)).toFixed(3) + ')'; x.fillRect(1100, -3000, 3000, 3000 + G);   // the venue wall side
+  if (o.pulse) { x.save(); x.strokeStyle = 'rgba(60,40,30,.5)'; x.lineWidth = 6; for (let i = 1; i <= 3; i++) { x.beginPath(); x.arc(1180, G - 620, 60 * i * o.pulse, -1.6, 1.6, true); x.stroke() } x.restore() }
+  x.fillStyle = L.floor; x.fillRect(-3000, G, 7000, 2000); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(-3000, G, 7000, 6);
+  x.fillStyle = L.counter; x.fillRect(-420, G - 290, 700, 290); x.fillStyle = L.counterTop; x.fillRect(-436, G - 306, 732, 22);
+  x.fillStyle = L.pot; x.beginPath(); x.roundRect(-110, G - 420, 190, 114, 14); x.fill(); x.fillStyle = L.potRim; x.fillRect(-122, G - 430, 214, 16);
+  x.fillStyle = '#3a3733'; x.fillRect(-40, G - 760, 330, 10);
+  if (o.ticket) { x.save(); x.translate(120, G - 752); x.rotate(.03); x.fillStyle = '#fbf6ea'; x.fillRect(-90, 0, 180, o.ticket); x.restore() }
+  const sx = S.shelfX, sw = S.shelfW; x.save(); x.translate(sk, 0); x.fillStyle = S.woodDark; x.fillRect(sx - 8, SHY - 14, 18, G - SHY + 14); x.fillRect(sx + sw - 10, SHY - 14, 18, G - SHY + 14);
+  for (const by of [G - 250, G - 470, SHY]) { x.fillStyle = S.wood; x.fillRect(sx - 12, by, sw + 24, 18) } x.restore();
+  if (o.jar) jar(o.jar[0] + sk, o.jar[1], o.jar[2] || 0, { pivot: o.jar[3] || 0 });
+  if (o.dust) dust(o.dust[0], o.dust[1], 0, .12, { n: o.dust[2] || 6, spread: .6, dur: .5 }) }
+function placeDev(J, px, mirror) { const h = J.hip[0]; x.save(); x.translate(px, 0); if (mirror) x.scale(-1, 1); dev(shiftJ(J, -h, 0)); x.restore() }
+function caption(n, when, lines) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(20,18,16,.82)'; x.fillRect(0, 0, 1080, 300);
+  x.fillStyle = '#f3e7cf'; x.font = '700 46px Inst, sans-serif'; x.textAlign = 'left'; x.fillText(n + '   ' + when, 44, 72);
+  x.font = '500 34px Inst, sans-serif'; lines.forEach((l, i) => x.fillText(l, 44, 132 + i * 48)) }
+const JAR_Y = SHY;   // the jar stands on the top board
+const BOARD = [
+  () => { boardSet({ ticket: 150, jar: [792, JAR_Y] }); placeDev(keyPose(LW_KEYS, 3.0), 420, true);
+    caption('1', '0:00-0:03', ['Ticket slaps on the rail: DING (PUDDING).', 'Empty pot. The jar already overhangs the shelf.', 'Sound: ticket slap, service bell. No venue yet.']) },
+  () => { boardSet({ jar: [770, JAR_Y, -.05, -1], dust: [800, SHY + 20, 8], pulse: .6, shake: 4 }); placeDev(build2(P2({ hh: 268, aT: -.04, nod: -.4, armR: { s: 3.05, e: .05 }, armL: { s: .5, e: .6 } , lockR: { x: 14, w: 1 }, lockL: { x: -14, w: 1 } })), 860, true);
+    caption('2', '0:03-0:09', ['Tiptoe reach: a hand short.', '6.0 s: THUD behind his back. Wall pulses, shelf shakes,', 'dust falls, the jar slides an inch. Only we see it.']) },
+  () => { boardSet({ jar: [760, JAR_Y], dust: [1000, SHY + 20, 5], pulse: 1, shake: 6 }); placeDev(build2(P2({ hh: 244, aT: .12, bend: .06, nod: .15, armR: { s: .15, e: 1.3 }, armL: { s: .25, e: 1.4 }, lockR: { x: 14, w: 1 }, lockL: { x: -14, w: 1 } })), 880, false);
+    caption('3', '0:09-0:15', ['11.4 s: the hop lands exactly on a THUD.', 'He glares at the wall. 13.2 s: the wall THUDS back.', 'He flinches. The wall is now a character.']) },
+  () => { boardSet({ jar: [752, JAR_Y, -.12, -1], pulse: .5, shake: 3, dust: [780, SHY + 20, 4] }); placeDev(getupPose(.9), 700, false);
+    caption('4', '0:15-0:21', ['Run, leap, crash (16.95 s). From the floor: 18.0, 19.2,', '20.4 s, three thuds, the jar twitches each time;', 'his head tracks it. 20.6 s: the idea (head pops up).']) },
+  () => { boardSet({ jar: [748, JAR_Y], pulse: .7, shake: 4, dust: [770, SHY + 20, 4] }); placeDev(goaliePose(2.6), 800, false);
+    caption('5', '0:21-0:24', ['21.0 s: the bass starts, a thud on every beat.', 'He gets up and plants himself under the jar:', 'goalkeeper, lands on the 24.0 s thud.']) },
+  () => { boardSet({ jar: [742, JAR_Y, -.18, -1], pulse: .8, shake: 5, dust: [760, SHY + 20, 6] }); placeDev(groovePose(27.0, 0), 840, false);
+    caption('6', '0:24-0:29', ['Head bob (24.6), shoulders (25.8), full groove (27.0).', 'Eyes shut, lost in it. Every beat the jar creeps', 'to the edge. Main laugh.']) },
+  () => { boardSet({ jar: [738, JAR_Y, -.3, -1] }); placeDev(build(freezeParams(3.5)), 840, false);
+    caption('7', '0:29-0:34', ['28.8 s: last thud, bass cuts. 29.4 s: the beat that', "never comes: FREEZE (silence). Looks up, braces,", 'nothing. 32.6 s shrug; turns away. The jar teeters.']) },
+  () => { boardSet({ pulse: 1.4, shake: 12, dust: [900, SHY + 20, 14], jar: [420, G - 1000, 2.2, 0] }); trail(tt => [792 - 900 * tt, G - 700 - 600 * Math.sin(Math.PI * tt * .8)], .42, 0, .4, { span: .3 });
+    placeDev(keyPose(LW_KEYS, .1), 900, false);
+    caption('8', '0:34-0:35', ['34.5 s: one giant BOOM (off the beat). The wall bulges,', 'big dust burst. The jar launches and flips over his', 'back... 35.3 s: PLOP, into the pot behind him.']) },
+  () => { boardSet({ jar: [POT_X, G - 380, .1, 0], pulse: .25, dust: [1000, SHY + 20, 2] }); placeDev(keyPose(BW_KEYS, 1.3), 860, false);
+    caption('9', '0:35-0:38', ['He turns: the pot, the shelf, the wall (35.6-36.6 s).', 'He bows to the wall (37.0 s).', '37.9 s: one polite little thud back.']) },
+  () => { boardSet({ ticket: 420, jar: [POT_X, G - 380, .1, 0], pulse: .6, shake: 3 }); placeDev(groovePose(27.3, 0), 840, false);
+    caption('10', '0:38-0:40', ['38.2 s: DING, a much longer ticket unrolls.', 'He looks at the wall, nods; 39.0 s the beat returns.', 'He grooves again. End card.']) }];
+
 S.drills = (u, t, d, args) => { SHAKE = 0;
+  if (args.move === 'board') { cam(560, G - 640, .56); BOARD[args.panel](); return }
   if (args.move === 'lookwall' || args.move === 'bow') { const lw = args.move === 'lookwall', keys = lw ? LW_KEYS : BW_KEYS, pf = tt => keyPose(keys, tt);
     const P = pf(t), J = springPose(pf, t, { pre: .3, dt: 1 / 120 }), out = {}; for (const n in P) out[n] = /^(el|ha)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .45), mixv(P[n][1], J[n][1], .45), P[n][2]] : P[n];
     const pol = !lw && t > 2.2 ? .35 * beatK(t - 2.2) : 0;                                          // the polite thud: a tiny jolt

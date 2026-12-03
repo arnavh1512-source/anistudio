@@ -19,10 +19,10 @@ from ep_build import save, sha  # noqa: E402
 
 NAMES = ["hip", "chest", "neck", "head", "shR", "elR", "haR", "shL", "elL", "haL", "hipR", "knR", "anR", "toR", "hipL", "knL", "anL", "toL"]
 BEAT, T_FULL, T_END = 0.6, 3.6, 8.4
-ASSETS = [("HL-CHAR-DEV", "character"), ("HL-WARD-DEV-APRON", "wardrobe"), ("HL-WARD-DEV-SHOES", "wardrobe"), ("HL-LOC-KITCHEN", "location")]
-MOVES = {"groove": 8.4, "freeze": 5.4, "getup": 3.0, "goalie": 3.0, "lookwall": 3.0, "bow": 3.0}
+ASSETS = [("HL-CHAR-DEV", "character"), ("HL-WARD-DEV-APRON", "wardrobe"), ("HL-WARD-DEV-SHOES", "wardrobe"), ("HL-LOC-KITCHEN", "location"), ("HL-PROP-SHELF", "prop")]
+MOVES = {"groove": 8.4, "freeze": 5.4, "getup": 3.0, "goalie": 3.0, "lookwall": 3.0, "bow": 3.0, "board": .5}
 # groove: the owner picked the extreme on the thud (attempt 4, D02); the pose test and the 4-frame lead are in attempts.md
-VARIANTS = {"groove": [("groove, extreme on the thud", {"move": "groove", "lead": 0})]}
+VARIANTS = {"board": [(f"storyboard still {i + 1}", {"move": "board", "panel": i}) for i in range(10)], "groove": [("groove, extreme on the thud", {"move": "groove", "lead": 0})]}
 
 
 def load(mocap, subj):
