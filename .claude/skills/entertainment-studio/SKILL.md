@@ -1,6 +1,6 @@
 ---
 name: entertainment-studio
-description: Entertainment IP profile for FounderNotes (scripted comedy and story series such as Half Landing), separate from Think! educational videos. One episode workspace links the script revision, reusable assets with stable IDs and versions, the shot plan, audio cues, rendered takes, the selected take and the export. Shots render one by one into a cache, so variants reuse identical shots and a revised shot re-renders alone. Use for script-to-animatic work on Entertainment IP episodes. Think! remains the default for educational work.
+description: FounderNotes studio for Entertainment IP and standalone product ads, with an episode workspace linking the script, versioned assets, shot plan, audio cues, takes, review and export. Unchanged shots are reused across takes. Think! keeps its own educational production workflow.
 ---
 
 # Entertainment Studio
@@ -16,12 +16,12 @@ One folder per episode under `studio-output/<series>-<episode>/` (git-ignored, u
 ```
 workspace.json        the manifest: everything below is linked from here
 script/<ep>.r<N>.md   script revisions; the manifest pins one revision and its sha256
-assets/<ID>.v<N>.json reusable references (character, wardrobe, prop, location), one file per version
+assets/<ID>.v<N>.json reusable references (character, wardrobe, prop, location, style), one file per version
 scenes/_common.js     drawing helpers shared by every shot of the episode
 scenes/<scene>.js     one file per shot scene (so a change re-renders only that shot)
 film/                 generated per-shot pages (engine rig + one scene); do not edit
 takes/clips/          rendered shot clips, named <shot>-<render key>.mp4 (the cache)
-takes/<variant>.mp4   assembled takes
+takes/builds/         completed take generations; workspace.json links to each current MP4
 export/               the approved take, copied with its labels (e.g. TEMP-AUDIO)
 review/               review notes, frames and small-screen checks
 ```
@@ -35,6 +35,8 @@ The manifest holds:
 - `takes`, `selected` (take id, reason, reviewer notes with timestamps) and `export`: written by the build and the review.
 
 ## Build
+
+For the 2D stick-character format, check the [runtime registry](references/runtime-registry.md) before selecting a rendering or speech path.
 
 ```bash
 python3 .claude/skills/entertainment-studio/scripts/ep_build.py studio-output/<ws> --precheck # frames from every shot first: nothing renders until checked
@@ -59,9 +61,19 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - `scripts/mocap_to_json.py SUBJ.asf TRIAL.amc out.json` converts CMU Graphics Lab Motion Capture Database clips (mocap.cs.cmu.edu, free including commercial use; credit it in the description) to side-view stick joints. Downloads stay in `studio-output/mocap/` and are never committed.
 - `techniques.js`: `mocapAt(clip, t, {x0, floor:G, ppm:300, mirror, warp})` samples the clip, retimed by `warp` (keep slopes 0.8-1.25). `hitLayer(J, hits, t, {dir, amp})` adds a damped hit reaction with the head lagging. `drawMocap(J, col, {lw, headR})` draws in our stick look, with far limbs darker.
 - `mocapSeq(segs, t, o)` splices clips into one performance: root-aligned and cross-faded, with optional `push` (knock-back drift) and `rate` per segment. Example: `studio-output/learn/timing-spacing-01/ws/scenes/m02.js` (stance, lunging jab, duck, body shot, 90_18 backward fall). Useful CMU clips: 144_20 punches/crouch, 14_01 shadow-boxing stance and lunges, 144_26 blocks, 90_18 backward fall, 90_16 forward fall, 23_12 being bumped.
+- For a supporting foot that should not slide, add `plants` to that figure's `mocapSeq` options:
+  `{ x0, floor, ppm, ground: true, plants: [{ joint: "toR", from: 0.40, to: 0.65, release: 0.12 }] }`.
+  Use scene seconds and the toe or ankle that actually bears weight
+  (`toL`, `toR`, `anL`, `anR`). The engine holds its horizontal position from
+  `from` to `to`, then eases back to the captured path over `release`
+  seconds (default 0.10). Author one support at a time and leave the airborne
+  interval clear. This shifts the pose without changing its joint angles,
+  height, or depth. Check its alignment at full size and at playback speed.
 - Make splices read as real (critic, 2026-11-29): choose clips by what the action means (77_09 duck, 143_39 walk backwards when winded), solve the contact distance at the hit frame in code (see `m03.js`), pass `ground:true`, blend 0.2 s, hold the follow-through about 3 frames with a `rate:.3` segment, and use `foldLayer` for a body-shot fold.
 - Draw captured figures with `drawStickRef(J, col, {h})`: the reference stick look (thick limbs, a big head on the shoulders, one hip point and one shoulder point). Use the same `h` for every character in a shot. `drawMocap` is only for checking the data.
 - Screen effects (our own versions of the VisualizeMy effect list the owner shared): `glitchFX` for 2-4 frames on a hit, `dragTrail` for datamosh-style smears on fast moves, `textPop` for letter-by-letter impact text, and `crtFX` for an old-TV look. Example: `m03.js` / `m03c.js`.
+- Put reusable effect timing in the shot's `args.effects` in `workspace.json`. A named cue such as `"reveal": {"at": 0.5, "attack": 0.03, "hold": 0.04, "release": 0.07, "intensity": 0.65}` uses scene seconds. `at` is required. Attack and hold default to zero, release defaults to 0.10 seconds, and intensity defaults to 1. Omit the cue or set intensity to 0 to disable it.
+  Sample it with `const level = effectLevel(t, args.effects?.reveal)`. Use `dragTrail(drawSubject, t, {level})` before drawing the live subject to limit the trail to that subject. For a deliberate whole-frame effect, call `glitchFX(level, seed)` after drawing the scene. Sampling works in any frame order. Editing a cue changes that shot's render key, so rebuild and review the take after tuning.
 - Audio: cues are normalised on their own, and the room tone is mixed in afterwards at a fixed low level (normalising them together used to lift the room tone to about -10 dBFS and bury sparse hits).
 - Example: `studio-output/learn/timing-spacing-01/ws/scenes/m01.js`. Hand-pose only what capture cannot supply (cartoon gags, impossible moves), and keep capture underneath where you can.
 
@@ -96,8 +108,33 @@ Lessons from A03 (first use): build every pose with `P()` (a partial pose has no
 - Example of all of them in use: `studio-output/mosquito-bite-reel-v2/` (kept local).
 
 **Checks built from our mistakes (run by `ep_review.py`)**
-- `scripts/shot_scale.mjs <ws>` seeks every `frameShot` scene to mid-shot. It fails a shot whose subject covers less of the frame than its label promises (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip). Measure the render, never the intention.
+- `scripts/shot_scale.mjs <ws> [<take-id>]` seeks each shot of the chosen take to its midpoint. It reports shots without `frameShot` as unchecked and flags subjects below their framing threshold (CU 0.75, MCU 0.62, MS 0.45, TWO 0.38, WS 0.3 of frame height, head to hip).
 - `ep_review.py --ref <video> [--window T0 T1]` compares motion inside the picture, camera moves and cuts with the reference. It flags motion more than 25% below the reference; our frames have measured 2-7x stiller than every reference.
+
+## Product ads
+
+Set `"profile": "product-ad"` for a standalone ad. Use the existing
+studio precheck, take builder, reviewer and export. Fill in `ad.audience`,
+`ad.benefit` and `ad.call_to_action`. Pin `ad.identity` to a `style` asset and
+`ad.product` to a `prop` asset using `{"asset": "…", "v": 1}`. Use the same
+identity in every shot, and the same product from the reveal onward. The
+opening may show the need before the product appears.
+
+Label each shot `ad_beat` with `need`, `reveal`, `demonstration`, `payoff` or
+`brand`, in that order. A beat can have several shots. Read the asset data
+through `window.ASSETS` to keep geometry and identity consistent. A shot may
+set `paper_grain: false` for clean product illustration. Its clip key tracks
+that setting.
+
+Open the current rendered take at phone size and check the first clear view
+of the product, the action that proves the benefit, and the final brand and
+call to action. Export requires the technical review to match the selected
+take's bytes and QC to have no blocking errors. Record any review warnings,
+playback observations and owner approval separately.
+
+Use `python .claude/skills/entertainment-studio/examples/make_dial_ad.py <empty-workspace>`
+from the repo root to reproduce the original 30-second Mica Field example.
+It includes an original synthesized score and cue sounds.
 
 ## Vertical Reels and Shorts
 
@@ -111,12 +148,68 @@ every shot (example: `studio-output/half-landing-a09-reel/script/a09-directing.m
 Get better with every video: read `references/animation-craft-playbook.md` before planning or reviewing, study every
 reference the owner shares at full size, recreate a short same-brief benchmark when it helps, compare with
 `scripts/ref_compare.py <ref.mp4> <ours.mp4> <out.jpg> <times...>` at full size and measure both with
-`~/.cache/venv-rea/bin/python scripts/ref_motion.py <video> <out_dir>` (camera moves and easing, holds, motion inside the picture), fix the biggest gap, and record every
+`python scripts/ref_motion.py <video> <out_dir>` in a Python environment with OpenCV (camera moves and easing, holds, motion inside the picture), fix the biggest gap, and record every
 verified mistake and recipe with `record_lesson.py`. Update the playbook's scoreboard and push.
 
 ## Checks (`ep_check.py`)
 
 Fails when the links break: missing or changed script, duplicate or malformed asset IDs, a shot using an asset version that does not exist or whose file changed, a cue pointing at a missing shot, temporary sound without a note, a take built from an outdated shot render, a selected take without a recorded reason, or an export that is not the selected take. Temporary sound must also show in the export filename.
+
+Use the [take review template](references/take-review.template.md) to hand off a
+render or explain the selected take. Record the exact take, frame or playback
+evidence, remaining gaps, and approval status in one place.
+
+`ep_review.py --ref` uses the current Python for OpenCV, or the executable
+specified by `LEARN_CV_PYTHON`. A reference with zero measured motion
+shows the absolute readings and leaves the relative comparison unavailable.
+To continue a single-shot study, use `ep_review.py <ws> --take <take-id> --shot <shot-id> --ref <clip> --window <start> <end>`.
+The report records both measured windows and the media hashes. It also reports
+stillness shot by shot, excluding cuts. Use the numbers to locate frames to
+review, and keep intentional holds in the edit when they serve the beat.
+
+Each take's latest report and contact sheet are stored under
+`review/takes/<take-id>/`. The files under `review/` are copies of the most
+recent review. The sheet preserves the video's shape, marks the Instagram
+overlay only on vertical footage, and labels each frame with its take time.
+
+Sound review counts distinct cue timestamps. Cues authored on the same
+timestamp, as in A10's synchronized kick and chop, share one event. An onset
+in the final mix can confirm that event's timing, but playback is needed to
+check whether every layer is audible. Compare old sync counts only after
+rerunning review on the same take.
+
+For a missed event, an unused onset within 150 ms is reported as an early or
+late candidate. It still fails the 50 ms timing check. The overlap report
+estimates competing source power during the first 50 ms of a cue, accounting
+for authored gain and trim. Use it to find a moment to listen to. The estimate
+does not measure masking after compression or use a perceptual hearing model.
+The verified `mix.wav` also measures matched transient shifts through muxing.
+
+New takes record a fingerprint of the cue sheet and the exact foley files
+used. If timing, levels, or a source file changes, rebuild before review or
+export. Notes alone do not invalidate the mix. Older takes can still be
+reviewed, but their reports mark the audio inputs as unverified.
+
+New takes also verify the current picture inputs before review or export.
+The revised cache key tracks visible animatic tags, shared image references
+and the dossier image bank. The first rebuild from an older workspace uses
+new cache keys. After that, an edit limited to one shot reuses its neighbors.
+If a rebuilt take differs from the selected file, review and select it again.
+The previous export and review files stay on disk for comparison.
+
+Assembly and QC write into a staging folder. If any variant fails to build or
+QC cannot produce evidence, the previous take files and manifest stay in
+place. After all variants finish, the manifest switches to the new generation.
+Completed generations keep their MP4, mix and QC report together for review.
+Older workspaces can keep referencing their original take paths.
+
+For a local pipeline check, install FFmpeg, the Python test dependencies with
+OpenCV, and the motion skill's locked Playwright dependency with Chromium. From
+the repo root run `python .claude/skills/entertainment-studio/tests/smoke_episode.py`.
+It runs the browser precheck and renders an existing pixel storyboard fixture into a temporary directory,
+checks the encoded take, reviews it, and exports the selected take.
+
+For the original 2D Entertainment IP workflow, configure [the quality gates](references/quality-gates.md) before reviewing a new production take against its reference.
 
 ## Rules
 

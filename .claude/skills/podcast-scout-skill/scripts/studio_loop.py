@@ -370,8 +370,9 @@ def produce(run, recipe_path):
     viewer_path = run.artifact(recipe["viewer_plan"])
     viewer = read(viewer_path)
     errors = module("viewer_first_gate").validate(viewer, stage=gate_stage, base_dir=viewer_path.parent)
-    plan = read(run.artifact(recipe["shot_plan"]))
-    errors += module("creative_router").validate_plan(plan)
+    plan_path = run.artifact(recipe["shot_plan"])
+    plan = read(plan_path)
+    errors += module("creative_router").validate_plan(plan, plan_path=plan_path)
     if errors:
         raise ValueError("Production gates failed: " + "; ".join(errors))
     narration = run.artifact(recipe["narration"])

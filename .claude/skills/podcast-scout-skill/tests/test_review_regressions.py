@@ -207,6 +207,12 @@ class RecheckN1SetupCore(unittest.TestCase):
     def test_core_only_install_is_found(self):
         """Fixture: only a local playwright-core (stub with a real browser path); global root redirected to empty."""
         import os
+        bash = shutil.which("bash")
+        if sys.platform == "win32" and (git := shutil.which("git")):
+            git_bash = Path(git).resolve().parent.parent / "bin" / "bash.exe"
+            bash = str(git_bash) if git_bash.is_file() else None
+        if not bash:
+            self.skipTest("a Bash runtime with access to the installed Node is required")
         with tempfile.TemporaryDirectory() as td:
             td = Path(td); (td / "scripts").mkdir()
             core = td / "node_modules" / "playwright-core"; core.mkdir(parents=True)
@@ -214,10 +220,12 @@ class RecheckN1SetupCore(unittest.TestCase):
             (core / "index.js").write_text('module.exports = { chromium: { executablePath: () => process.execPath } };')
             src = (ROOT.parent / "motion" / "scripts" / "setup.sh").read_text()
             funcs = src[src.index("pw_node()"):src.index("install_ffmpeg()")]
-            script = f'here="{td}"\n' + funcs + '\npw_found && echo MOD\nchromium_found && echo BROWSER\n'
+            script = f'here="{td.as_posix()}"\n' + funcs + '\npw_found && echo MOD\nchromium_found && echo BROWSER\n'
             env = dict(os.environ, NPM_CONFIG_PREFIX=str(td / "emptyglobal"), npm_config_prefix=str(td / "emptyglobal"))
             env.pop("MOTION_CHROMIUM", None); env.pop("NODE_PATH", None)
-            out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=env).stdout
+            result = subprocess.run([bash, "-c", script], capture_output=True, text=True, env=env)
+            out = result.stdout
+            self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("MOD", out); self.assertIn("BROWSER", out)
 
 

@@ -9,8 +9,9 @@ spec.loader.exec_module(backend)
 
 class BackendTests(unittest.TestCase):
     def test_every_requested_tool_is_routed_without_claiming_installation(self):
-        self.assertEqual(set(backend.catalog()), {"painted-character-motion","remotion","synfig","friction","theatre","opentoonz","freemocap","effekseer","openvdb","natron"})
+        self.assertEqual(set(backend.catalog()), {"browser-three","painted-character-motion","remotion","synfig","friction","theatre","opentoonz","freemocap","effekseer","openvdb","natron"})
         self.assertEqual(backend.catalog()["opentoonz"]["status"], "optional-external")
+        self.assertEqual(backend.catalog()["browser-three"]["status"], "optional-local-package")
 
     def test_import_requires_real_media_path_and_rights(self):
         with tempfile.TemporaryDirectory() as directory:

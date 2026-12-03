@@ -37,7 +37,7 @@ function parseArgs(argv) {
 }
 
 // Playwright from this project, else the global install, else this project's playwright-core.
-function loadChromium() {
+export function loadChromium() {
   const req = createRequire(import.meta.url);
   const tries = [
     () => req("playwright"),

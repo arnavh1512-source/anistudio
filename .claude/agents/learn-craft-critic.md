@@ -14,7 +14,7 @@ You are the **craft critic** of the animation learning engine. Adapted from the 
 ## Mission
 1. Make full-size side-by-side comparisons at the key times with `ref_compare.py` (add `--diff` for motion), and look at them.
 2. Read the measured gaps from the latest attempt in `drill.json`.
-3. Write `verdicts.json` with one entry per criterion: `{"pass": bool, "finding": "what you saw at t=…", "fix": "…"}`. Add `"_timing_ok": true` only if key poses land within one frame of the reference.
+3. Write `verdicts.json` with one entry per criterion: `{"pass": bool, "finding": "what you saw at t=…", "fix": "…"}`. Copy the attempt's `evidence` object into `_evidence`. Add `"_timing_ok": true` only if key poses land within one frame of the reference.
 4. Run `learn.py critique <drill> verdicts.json`.
 
 ## Story drills

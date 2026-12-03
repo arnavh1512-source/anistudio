@@ -1052,6 +1052,35 @@
    "next_review": "2026-12-01"
   },
   {
+   "id": "cross-shot-continuity",
+   "name": "Character and prop continuity across cuts",
+   "mastery": 0,
+   "criteria": [
+    "before, action, and settled frames preserve the character's defining silhouette and materials",
+    "the outgoing and incoming frames agree about prop ownership, the support foot, and screen direction",
+    "any deliberate wardrobe or lighting change is explained by the story and reads on a phone"
+   ],
+   "prereqs": ["character-design", "camera-grammar"],
+   "refs": ["docs/CREATIVE_STUDIO_ARCHITECTURE.md"],
+   "evidence": [],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "product-reveal",
+   "name": "Product reveal through visible action",
+   "kind": "story",
+   "mastery": 0,
+   "criteria": [
+    "the opening names an audience need that is visible in the action",
+    "the reveal makes a specific product benefit clear through a cause-and-effect beat",
+    "the viewer has time to read the benefit and final brand cue at playback speed"
+   ],
+   "prereqs": ["setup-payoff", "hook-cold-open"],
+   "refs": ["docs/CREATIVE_STUDIO_ARCHITECTURE.md"],
+   "evidence": [],
+   "next_review": "2026-12-01"
+  },
+  {
    "id": "story-loop",
    "name": "Story loop: stakes, question, twist, rehook",
    "mastery": 0,

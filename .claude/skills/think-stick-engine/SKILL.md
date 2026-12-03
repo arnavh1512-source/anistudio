@@ -3,6 +3,8 @@ name: think-stick-engine
 description: The Think! channel's production stick-animation engine (canvas + measured timings), built and owner-reviewed on Night 1 Part 2. Faces with expressions and voice-driven mouths, gestures timed to stressed words, character-led action beats instead of zoom pulses, CC0 music and sound effects, a motion-score estimator, and the full narrator + ElevenLabs build. Use for every new Think! long video and Short.
 ---
 
+For FounderNotes work, use [Studio Motion](../studio-motion/SKILL.md) to select the production profile and supporting guides.
+
 # Think! stick engine
 
 The engine every Think! video is built with since Night 1 Part 2 (2026-11). It replaces the one-off `film/` folders copied between episodes. The owner reviewed each piece below; the reasons are in the "Owner rules" section, so don't undo them.

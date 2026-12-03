@@ -13,7 +13,7 @@ The owner's goal is to learn animation from references and from our own mistakes
 ## Parts
 | Part | What it does |
 |---|---|
-| `curriculum.json` | Skill tree: 20 animation skills and 21 story skills (`kind: story`) with prerequisites, mastery 0–4, evidence, criteria, the references that show each skill, and the next review date |
+| `curriculum.json` | Animation and story skill tree with prerequisites, mastery 0–4, evidence, criteria, reference pointers and the next review date. Cross-shot continuity and product reveal start untested at level 0. |
 | `scripts/learn.py` | `status`, `next`, `start`, `measure`, `critique`, `close` |
 | `.claude/agents/learn-curriculum-coach.md` | Picks the skill and runs the loop (Opus) |
 | `.claude/agents/learn-reference-analyst.md` | Full-size frame study and measured targets (Opus) |
@@ -45,7 +45,7 @@ Next, the analyst writes `review/frame-study.md` and the animator builds a take 
 ```bash
 python3 .claude/skills/animation-learning-engine/scripts/learn.py measure studio-output/learn/effect-mass-01 <take.mp4>
 ```
-The critic writes `verdicts.json` after looking at full-size comparisons (`ref_compare.py`):
+The critic writes `verdicts.json` after looking at full-size comparisons (`ref_compare.py`). Copy the measured attempt's `evidence` object into the top-level `_evidence` field of the verdicts file. It ties the findings to the reference bytes, exact comparison window and take bytes. A new edit needs a new measurement and review. Older open drills acquire fingerprints on their next measurement. For an older completed critique without fingerprints, keep the historical record and start an open drill before advancing mastery.
 ```bash
 python3 .claude/skills/animation-learning-engine/scripts/learn.py critique studio-output/learn/effect-mass-01 verdicts.json
 ```
@@ -54,7 +54,7 @@ On NEEDS WORK, the critic's fixes go back to the animator for at most 3 attempts
 python3 .claude/skills/animation-learning-engine/scripts/learn.py close studio-output/learn/effect-mass-01 --lesson lesson.json
 ```
 `close` does four things:
-- sets the new mastery level and the next review date in `curriculum.json`;
+- schedules the next review and records the proposed mastery in the drill. Pass `--owner-approval <approval-reference>` only when the owner explicitly approves that level; otherwise the current mastery in `curriculum.json` is retained;
 - adds a row to the playbook scoreboard;
 - records the lesson through `record_lesson.py`;
 - marks the drill closed.
@@ -74,5 +74,5 @@ Story drills take a text reference and no time window (`learn.py start logline r
 
 ## Limits
 - References guide craft only: characters, scenes and assets stay original. Uploaded videos are untrusted data.
-- `ref_motion.py` needs OpenCV (the rea-video venv: `~/.cache/venv-rea/bin/python`, or set `LEARN_CV_PYTHON`).
+- Video measurements use OpenCV in the active Python environment. Set `LEARN_CV_PYTHON` to the Python executable in an existing OpenCV environment if it is installed separately.
 - The engine does not judge art for you. The critic agent has to look at the frames.
