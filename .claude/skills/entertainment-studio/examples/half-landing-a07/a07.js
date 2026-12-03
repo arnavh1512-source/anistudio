@@ -1,0 +1,106 @@
+// Half Landing A07 "Top Shelf" (r2): one continuous world timeline; every shot is a camera window onto a slice of it
+// (workspace "time": {from, to, scene_dur}), so positions, props and the shelf's shake carry across cuts.
+// World seconds below. Motion capture segments (CMU): walk 23_12, stand/reach 86_01, hop 86_01, back-up 143_39,
+// run-in 23_12, big jump and fall 90_16. Story beats: script/a07.r2.md.
+const T = { walkIn: .6, stand: 3.2, reach: 5.4, hop: 10.2, react: 12.9, back: 15.3, runIn: 16.5, jump: 17.3 };
+const SEGS = [
+  { clip: CLIPS.walk, from: .1, at: T.walkIn, mirror: true },
+  { clip: CLIPS.stand, from: 14.9, at: T.stand },
+  { clip: CLIPS.stand, from: 16.4, at: T.reach, rate: .8 },
+  { clip: CLIPS.hop, from: 4.6, at: T.hop, travel: .25, air: [T.hop + 1.12, .62, 42, .25, 0] },   // exaggeration: +42 px on the captured hop
+  { clip: CLIPS.stand, from: 15.0, at: T.react },
+  { clip: CLIPS.back, from: 6.1, at: T.back },
+  { clip: CLIPS.walk, from: .2, at: T.runIn, mirror: true, rate: 1.45 },
+  { clip: CLIPS.bigjump, from: 2.15, at: T.jump, mirror: true },
+];
+const MO = { x0: -380, floor: G, ppm: PPM, ground: false, blend: .2 };   // clips are floor-normalised by make_a07.py
+const raw = t => mocapSeq(SEGS, t, MO);
+// clip-time landmarks for the three tries, found in the captured data (not guessed)
+const findT = (a, b, f) => { let best = a, bv = -1e9; for (let t = a; t <= b; t += 1 / 30) { const v = f(raw(t)); if (v > bv) { bv = v; best = t } } return best };
+const T_HOP = findT(T.hop + .8, T.hop + 1.8, J => -J.hip[1]);          // hop apex
+const T_SMACK = findT(T.jump + .4, T.jump + 1.1, J => -J.hip[1]);      // big jump apex
+const T_FLAT = findT(T.jump + 1.2, T.jump + 2.4, J => J.head[1]);      // head reaches the floor
+const T_REACH_PEAK = T.reach + 1.9, HOLD = [T.reach + 2.0, T.reach + 2.8];
+// where Dev stands to reach: shift the whole performance so his hip is under the jar during the reach
+const JAR1_X = 905, DX = JAR1_X - 40 - raw(T_REACH_PEAK).hip[0];
+const base = t => shiftJ(raw(t), DX, 0);
+// overhead arm targets (hand-posed over capture): straight up toward the jar on each try
+const upTarget = (J, reachX) => [reachX, shoulderPt(J)[1] - 999];
+const R1 = (() => { const J = tiptoe(base(T_REACH_PEAK), 1); return shoulderPt(J)[1] - armLen(J) })();     // fingertip height on tiptoe
+const R2 = (() => { const J = base(T_HOP); return shoulderPt(J)[1] - armLen(J) })();                        // fingertip height at the hop apex
+const SH_Y = R2 - 2;                                                     // top shelf: a fingertip tap at the hop apex (tiptoe falls short: see GAP)
+const GAP = R1 - SH_Y;
+const R3 = (() => { const J = base(T_SMACK); return shoulderPt(J)[1] - armLen(J) })();
+// the pose with the hand-posed layers on top of capture
+function pose(t) { let J = base(t);
+  J = lookUp(J, smooth(phase(t, T.stand + .5, T.stand + 1.1)) * (1 - smooth(phase(t, T.reach + .3, T.reach + .8))) + smooth(phase(t, T.react + .3, T.react + .8)) * (1 - smooth(phase(t, T.back - .2, T.back + .2))));
+  const r = smooth(phase(t, T.reach + .5, T.reach + 1.4)) * (1 - smooth(phase(t, HOLD[1] + .15, HOLD[1] + .7)));   // try 1: tiptoe + overhead reach
+  if (r > 0) { J = tiptoe(J, r); J = armTo(J, 'R', upTarget(J, JAR1_X - 18), r, -1); J = armTo(J, 'L', upTarget(J, JAR1_X - 60), r * .9, -1); J = tremble(J, phase(t, HOLD[0] - .3, HOLD[0]) * (1 - phase(t, HOLD[1], HOLD[1] + .2)), t) }
+  const h = smooth(phase(t, T_HOP - .45, T_HOP - .1)) * (1 - smooth(phase(t, T_HOP + .15, T_HOP + .55)));          // try 2: arm shoots up on the hop
+  if (h > 0) J = armTo(J, 'R', upTarget(J, JAR1_X - 10), h, -1);
+  const s = smooth(phase(t, T_SMACK - .4, T_SMACK - .08)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));    // try 3: both arms up for the smack
+  if (s > 0) { J = armTo(J, 'R', [JAR1_X + 10, J.neck[1] - 999], s, -1); J = armTo(J, 'L', [JAR1_X - 40, J.neck[1] - 999], s, -1) }
+  if (t > T_FLAT) { const hands = handsAt(t); const k = smooth(phase(t, T_FLAT, T_FLAT + .3));               // flat on the floor: arms out in front for the catch
+    J = armTo(J, 'R', hands, k, 1); J = armTo(J, 'L', [hands[0] - 30, hands[1] + 4], k, 1) }
+  if (t > T_BONK) J = hitLayer(J, [T_BONK], t, { dir: 1, amp: .5 });
+  return J }
+// jar 1: on the shelf (wobbles after the tap), flies off at the smack, drops into his hands, is lifted in relief
+const T_CATCH = T_FLAT + .55, LIFT = [T_CATCH + .7, T_CATCH + 1.5], DROP = T_BONK_DEF();
+function T_BONK_DEF() { return T_CATCH + 4.5 }
+const T_BONK = DROP, T_TIP = T_BONK - .62;
+function handsAt(t) { const J = base(Math.max(t, T_FLAT)), fwd = J.head[0] + 120, lift = 70 * smooth(phase(t, LIFT[0], LIFT[1])) * (1 - smooth(phase(t, T_BONK + .1, T_BONK + .35)));
+  return [fwd, G - 26 - lift] }
+const G2 = 2940;   // gravity in px/s^2 at 300 px per metre
+function jar1(t) { if (t < T_SMACK) { const tap = t - T_HOP, w = tap > 0 ? .16 * Math.exp(-tap * 5) * Math.sin(tap * 26) : 0; return { x: JAR1_X, y: SH_Y, tilt: w, pivot: Math.sign(w) || 0 } }
+  const p0 = [JAR1_X, SH_Y], p1 = handsAt(T_CATCH), T1 = T_CATCH - T_SMACK, vx = (p1[0] - p0[0]) / T1, vy = (p1[1] - p0[1] - .5 * G2 * T1 * T1) / T1;
+  if (t < T_CATCH) { const u = t - T_SMACK; return { x: p0[0] + vx * u, y: p0[1] + vy * u + .5 * G2 * u * u, tilt: u * 9.5, pivot: 0 } }
+  const hp = handsAt(t); return { x: hp[0] + 10, y: hp[1] + 4, tilt: (Math.round(T1 * 9.5 / (Math.PI * 2)) * Math.PI * 2 - T1 * 9.5) * (1 - smooth(phase(t, T_CATCH, T_CATCH + .25))), pivot: 0 } }
+// jar 2: shakes after the smack, creeps to the edge, tips, falls on his head, bounces and lands upright beside him
+const JAR2_X0 = JAR1_X + 105;
+function shelfShake(t) { const u = t - T_SMACK; return u > 0 ? 7 * Math.exp(-u * .55) * Math.sin(u * 23) : 0 }
+function jar2(t) { const headX = base(T_FLAT + 1).head[0], edgeX = headX - 6;
+  if (t < T_SMACK) return { x: JAR2_X0, y: SH_Y, tilt: 0 };
+  if (t < T_TIP) { const k = smooth(phase(t, T_SMACK + .3, T_TIP)); return { x: mixv(JAR2_X0, edgeX, k), y: SH_Y, tilt: .05 * Math.sin((t - T_SMACK) * 23) * Math.exp(-(t - T_SMACK) * .4) } }
+  const headY = G - 70, u = t - T_TIP, fallT = T_BONK - T_TIP;
+  if (t < T_BONK) return { x: edgeX + 30 * u, y: SH_Y + (headY - 40 - SH_Y) * (u / fallT) ** 2, tilt: u * 3.2 };
+  const b = t - T_BONK; if (b < .45) return { x: edgeX + 30 * fallT + 160 * b, y: headY - 40 - 280 * b + .5 * G2 * b * b + 0 * b, tilt: fallT * 3.2 + b * 8 };
+  return { x: edgeX + 30 * fallT + 72, y: G, tilt: 0 } }
+
+// the set: wall, counter with the empty pot, ticket rail, the tall pantry shelf
+function setBack(t) { const L = ASSET('HL-LOC-KITCHEN'), S = ASSET('HL-PROP-SHELF');
+  x.fillStyle = L.wall; x.fillRect(-3000, -3000, 7000, 3000 + G); x.fillStyle = L.tile; x.fillRect(-3000, G - 520, 7000, 230);
+  x.save(); x.strokeStyle = 'rgba(120,100,70,.22)'; x.lineWidth = 2; for (let i = -40; i < 80; i++) { x.beginPath(); x.moveTo(i * 60, G - 520); x.lineTo(i * 60, G - 290); x.stroke() } x.restore();
+  x.fillStyle = L.floor; x.fillRect(-3000, G, 7000, 2000); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(-3000, G, 7000, 6);
+  x.fillStyle = L.counter; x.fillRect(-420, G - 290, 700, 290); x.fillStyle = L.counterTop; x.fillRect(-436, G - 306, 732, 22);   // counter + empty pot
+  x.fillStyle = L.pot; x.beginPath(); x.roundRect(-110, G - 420, 190, 114, 14); x.fill(); x.fillStyle = L.potRim; x.fillRect(-122, G - 430, 214, 16);
+  x.fillStyle = '#3a3733'; x.fillRect(-160, G - 760, 560, 10);   // ticket rail
+  const tk = Math.min(1, (t - .15) / .2); if (tk > 0) { x.save(); x.translate(120, G - 752 - (1 - tk) * 60); x.rotate(.03); x.fillStyle = '#fbf6ea'; x.fillRect(-90, 0, 180, 150);
+    x.fillStyle = '#1c1c1f'; x.font = '700 22px Inst, sans-serif'; x.textAlign = 'center'; x.fillText('ORDER 14', 0, 36); x.font = '700 26px Inst, sans-serif'; x.fillText('CARAMEL', 0, 80); x.fillText('PUDDING', 0, 112); x.restore() }
+  const sx = S.shelfX, sw = S.shelfW, sk = shelfShake(t);   // shelf unit: posts, three boards, the top board at SH_Y
+  x.save(); x.translate(sk, 0); x.fillStyle = S.woodDark; x.fillRect(sx - 8, SH_Y - 14, 18, G - SH_Y + 14); x.fillRect(sx + sw - 10, SH_Y - 14, 18, G - SH_Y + 14);
+  for (const by of [G - 250, G - 470]) { x.fillStyle = S.wood; x.fillRect(sx - 12, by, sw + 24, 18); }
+  x.fillStyle = '#b7a88c'; x.fillRect(sx + 20, G - 330, 70, 80); x.fillRect(sx + 120, G - 340, 50, 90); x.fillStyle = '#8f7a5e'; x.fillRect(sx + 30, G - 560, 90, 90);   // lower shelf stock
+  x.restore() }
+function setTop(t) { const S = ASSET('HL-PROP-SHELF'), sk = shelfShake(t); x.save(); x.translate(sk, 0); x.fillStyle = S.wood; x.fillRect(S.shelfX - 12, SH_Y, S.shelfW + 24, 18); x.fillStyle = S.woodDark; x.fillRect(S.shelfX - 12, SH_Y + 16, S.shelfW + 24, 5); x.restore() }
+
+// camera keys per shot: [[world t, cx, cy, z], ...], eased between keys
+function camAt(keys, t) { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], k = a === b ? 0 : smooth(phase(t, a[0], b[0]));
+  return [mixv(a[1], b[1], k), mixv(a[2], b[2], k), mixv(a[3], b[3], k)] }
+
+S.a07 = (u, t, d, args) => { SHAKE = 0;
+  if (t > T_FLAT && t < T_FLAT + .25) SHAKE = Math.max(SHAKE, 22 * (1 - (t - T_FLAT) / .25));
+  if (t > T_BONK && t < T_BONK + .2) SHAKE = Math.max(SHAKE, 16 * (1 - (t - T_BONK) / .2));
+  const [cx, cy, z] = camAt(args.cam, t); cam(cx, cy, z);
+  setBack(t); const j2 = jar2(t), j1 = jar1(t), sk = shelfShake(t);
+  if (t < T_SMACK + .05) jar(j1.x + sk, j1.y, j1.tilt, { pivot: j1.pivot }); if (t < T_TIP) jar(j2.x + sk, j2.y, j2.tilt, { pivot: 1 });
+  setTop(t);
+  const poseAt = tt => pose(tt), live = tt => mixedTwos(poseAt, tt, 150);
+  speedSmear(live, (J, al) => { x.globalAlpha = al; drawStickRef(J, ASSET('HL-CHAR-DEV').ink, { h: HF, shade: false }) }, t, { thr: 130 });
+  const hd = dev(live(t));
+  if (t >= T_SMACK + .05) jar(j1.x, j1.y, j1.tilt); if (t >= T_TIP) jar(j2.x, j2.y, j2.tilt);
+  burst(JAR1_X, SH_Y - 50, T_SMACK, t, { a0: -3.4 }); burst(hd.head[0], hd.head[1] - 30, T_BONK, t, { a0: -3.6 });
+  if (args.title) { x.setTransform(1, 0, 0, 1, 0, 0); }
+};
+const hipX = t => base(t).hip[0];
+window.A07 = { T, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK, SH_Y, R1, R2, R3, GAP, HOLD,
+  X: { start: hipX(0), walkEnd: hipX(T.stand + .5), reach: hipX(T_REACH_PEAK), hop: hipX(T_HOP), back: hipX(T.runIn), jump: hipX(T_SMACK), head: base(T_FLAT + 1).head, hands: handsAt(T_CATCH) } };

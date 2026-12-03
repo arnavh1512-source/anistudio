@@ -18,7 +18,8 @@ sys.path.insert(0, str(SCRIPTS))
 from evidence_attempts import finding, record_attempt
 import quality_gates
 
-SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash"}
+SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash",
+               "tink", "smack", "thud", "catch", "bonk", "step"}   # A07 transient foley (2026-12-03): measured like the rest
 SYNC_TOLERANCE = .05
 NEARBY_TOLERANCE = .15
 
