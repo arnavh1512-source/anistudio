@@ -113,3 +113,17 @@ Material: owner-uploaded 360 x 640, 23.976 fps, 30.95 s MP4 (SHA-256 e9902e4f80e
 | Sound: a continuous music-driven mix | 0.6 onsets/s; median level -6 dB, quietest 0.1 s -20 dB | Sparse real foley (owner-approved mix C) | Not applied: the owner chose mix C |
 
 Do not take: the characters, the world, the mobs, the choreography, the shots or the music.
+
+## Frame study 2: "Mission Impossible" short (owner upload, 2026-12-03)
+
+360 x 640, 23.976 fps, 51.6 s (SHA-256 af1a6155b7655d11...), internal study only. Overview every 0.5 s and four 12-frame
+strips (about 3.75, 9.5, 11.0 and 17.2 s). Measured: 0 cuts, 50 camera re-framings, motion inside the frame 5.57 %, 15 %
+repeated frames and 13 holds over 3 frames (comic holds), against A07's 2.1-2.3 %.
+
+| What it shows | A07 | Applied in r9 |
+|---|---|---|
+| Characters fill about 60 % of the frame; the camera keeps re-framing to hold them | Wide shots at 25-35 % | S04 and S07 framed 20-25 % tighter |
+| Effort acting: a strained, held whole-body pose with tiny shuffles and shake (the heavy block) | Tiptoe reach with an arm tremble | The body stretches and shakes on the reach; feet stay planted |
+| Whole-body consequences: when the block wins, the whole body staggers and crumples | Limp after the bonk | A bigger head jolt; the legs kick up and flop; S09 wide enough to see it |
+| Comic holds and a repeated gag (the line-up) | Holds declared | Not applied: the story pass is separate |
+| Curved, bendy legs | Curved since r7 | Kept |

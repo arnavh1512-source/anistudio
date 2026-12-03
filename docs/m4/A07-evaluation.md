@@ -180,3 +180,11 @@ Render 468 s, review 75 s. Contact audit 1,432 checks, 0 failures; gate needs_re
 the new extremes and effects are brief. SHA-256 f69db7ff1f3098625ce9c307593602d1daed24c1d2ef92c7544c659ae1d2fa26. Ledger 77b5d50de0314303b9afc91035a355e2. r6C stays the approved craft reference.
 
 **Owner, 2026-12-03, on r8C:** "Muchhh betterr" (ledger ee33883af42543ca9e05246769e8d3ca). Recorded as a preference; r6C remains the approved craft reference until the owner says r8C replaces it.
+
+## r9: Alan Becker study 2 applied (2026-12-03)
+
+See `docs/ALAN_BECKER_STUDY.md` (frame study 2). Four builds: two blocked by the contact audit (the strain moved an arm into
+the head; the bigger jolt dropped the held jar), one crashed on my syntax error, the fourth clean after the audit was run on
+the scene pages before rendering. r9C: render 408 s, review 70 s, contact audit 0/1,432, gate needs_review with 0 blocking,
+stillness 8.0 %, mix C 34/35 within 50 ms, -23.3 LUFS. Motion inside the frame 2.25 % (references 4.08 and 5.57 %). SHA-256 eec8866ae8c4fd666f23882a52b3e4e9971d3e09f3ea4448bf7ae3faa6f16ef5.
+Owner rule added the same day: learn before producing (CLAUDE.md, AGENTS.md).

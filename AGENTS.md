@@ -3,6 +3,7 @@
 Use [CLAUDE.md](CLAUDE.md) for the owner's editorial and production rules.
 These instructions carry the same workflow into Codex sessions.
 
+- Learn before producing (owner rule, 2026-12-03): study the owner's reference frame by frame, write the measured lessons and practise new moves in a drill before applying them to an episode; a render is the exam, not the study.
 - Ponytail is always on (owner rule, 2026-12-03): follow [.claude/skills/ponytail/SKILL.md](.claude/skills/ponytail/SKILL.md)
   (from DietrichGebert/ponytail, MIT) on every coding task and reply, without cutting validation, security,
   research depth or anything the owner asked for.

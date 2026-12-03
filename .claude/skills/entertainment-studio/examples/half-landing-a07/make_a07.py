@@ -81,12 +81,12 @@ def main():
         ("S01", 0.0, 4.75, [[0, 120, G - 470, 1.25], [1.6, 160, G - 470, 1.25], [3.6, X["walkEnd"] - 40, G - 470, 1.25], [4.75, X["walkEnd"], sh + 160, 1.25]], "WS: the ticket, the empty pot, he walks to the shelf and looks up"),
         ("S02", 4.75, 6.35, [[4.75, jx + 52, sh - 95, 3.4], [6.35, jx + 52, sh - 95, 3.6]], "insert: the two jars on the top shelf (the second at the edge)"),
         ("S03", 6.35, A["HOLD"][1] + 1.0, [[6.35, X["reach"] - 20, (sh + G) / 2 - 20, 1.45], [A["HOLD"][1] + 1.0, X["reach"] - 20, (sh + G) / 2 - 20, 1.45]], "MS: tiptoe reach, a hand short [HOLD] (r5: camera locked at its opening framing so the foot-drift gate can measure the planted clogs)"),
-        ("S04", A["HOLD"][1] + 1.0, A["T"]["react"], [[A["HOLD"][1] + 1.0, X["hop"] - 40, (sh + G) / 2 - 30, 1.35], [A["T"]["react"], X["hop"] - 40, (sh + G) / 2 - 30, 1.38]], "WS: the hop, a fingertip tap, the jar wobbles"),
+        ("S04", A["HOLD"][1] + 1.0, A["T"]["react"], [[A["HOLD"][1] + 1.0, X["hop"] - 40, (sh + G) / 2 - 30, 1.62], [A["T"]["react"], X["hop"] - 40, (sh + G) / 2 - 30, 1.66]], "MWS: the hop, a fingertip tap, the jar wobbles (r9: framed 20 % tighter, Becker study 2)"),
         ("S05", A["T"]["react"], A["T"]["back"] + .2, [[A["T"]["react"], X["hop"] - 20, G - 360, 2.1], [A["T"]["back"] + .2, X["hop"] - 20, G - 380, 2.2]], "MS: he looks back up at the jar"),
         ("S06", A["T"]["back"] + .2, A["T_SMACK"] + .55, [[A["T"]["back"] + .2, X["hop"] - 120, (sh + G) / 2 - 60, 1.05], [A["T"]["runIn"], X["back"] + 140, (sh + G) / 2 - 60, 1.05], [A["T_SMACK"] + .55, X["jump"] + 40, (sh + G) / 2 - 80, 1.05]], "WS: backs up, runs in, leaps, smacks the jar"),
-        ("S07", A["T_SMACK"] + .55, A["T_CATCH"] + .7, [[A["T_SMACK"] + .55, X["jump"] + 40, (sh + G) / 2 - 90, 1.05], [A["T_CATCH"] + .7, (hx + X["hands"][0]) / 2, G - 420, 1.2]], "WS low: he crashes flat; the jar drops into his hands"),
+        ("S07", A["T_SMACK"] + .55, A["T_CATCH"] + .7, [[A["T_SMACK"] + .55, X["jump"] + 40, (sh + G) / 2 - 90, 1.31], [A["T_CATCH"] + .7, (hx + X["hands"][0]) / 2, G - 420, 1.5]], "MWS low: he crashes flat; the jar drops into his hands (r9: framed 25 % tighter)"),
         ("S08", A["T_CATCH"] + .7, A["T_TIP"] - .2, [[A["T_CATCH"] + .7, (hx + X["hands"][0]) / 2, G - 170, 2.3], [A["T_TIP"] - .2, (hx + X["hands"][0]) / 2, G - 180, 2.45]], "CU: relief, he lifts the jar [HOLD]"),
-        ("S09", A["T_TIP"] - .2, A["T_BONK"] + 3.6, [[A["T_TIP"] - .2, hx - 10, (sh + G) / 2 - 40, 1.3], [A["T_BONK"], hx - 30, (sh + G) / 2 + 20, 1.35], [A["T_BONK"] + 3.6, hx - 90, G - 240, 1.75]], "MS tall: the second jar tips, falls, bonk; he goes limp"),
+        ("S09", A["T_TIP"] - .2, A["T_BONK"] + 3.6, [[A["T_TIP"] - .2, hx + 40, (sh + G) / 2 - 20, 1.12], [A["T_BONK"] + .5, hx + 80, (sh + G) / 2 + 30, 1.05], [A["T_BONK"] + 3.6, hx - 90, G - 240, 1.75]], "MS tall: the second jar tips, falls, bonk; he goes limp (r9: wide enough through the bonk to see his legs kick)"),
     ]
     end = plan[-1][2]
     uses_all = [{"asset": a, "v": 1} for a, _ in ASSETS]

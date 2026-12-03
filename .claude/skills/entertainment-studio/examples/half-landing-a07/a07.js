@@ -43,6 +43,15 @@ function stretchLayer(J, k) { if (k <= 0) return J; const ys = Math.max(J.toL[1]
   for (const n in J) out[n] = /^(an|to)/.test(n) ? J[n] : [J[n][0], ys + (J[n][1] - ys) * (1 + .12 * k), J[n][2]]; return out }
 function squashLayer(J, k) { if (k <= 0) return J; const out = {}; for (const n in J) out[n] = [J[n][0], G + (J[n][1] - G) * (1 - .35 * k), J[n][2]]; return out }
 const pulse = (t, t0, up, down) => t < t0 ? 0 : t < t0 + up ? (t - t0) / up : Math.max(0, 1 - (t - t0 - up) / down);
+// r9 (Becker study 2, effort acting): reaching for all he is worth: the body stretches up and shakes; feet stay planted.
+// One shake phase for the whole body (r9 audit: per-joint phases jittered the arm into the head).
+function strain(J, k, t) { if (k <= 0) return J; const ys = Math.max(J.toL[1], J.toR[1]), out = {}, sx = Math.sin(t * 53) * 1.6 * k, sy = Math.sin(t * 41) * 1.2 * k;
+  const lift = (J.neck[1] - ys) * .05 * k;   // the legs and torso stretch; everything from the neck up rides up rigidly (r9 audit: stretching it moved the arm into the head)
+  for (const n in J) { const p = J[n];
+    if (/^(an|to)/.test(n)) out[n] = p;
+    else if (/^(neck|head|sh|el|ha)/.test(n)) out[n] = [p[0] + sx, p[1] + lift + sy, p[2]];
+    else { const f = /^(kn|hip)/.test(n) ? .4 : 1; out[n] = [p[0] + sx * f, ys + (p[1] - ys) * (1 + .05 * k) + sy * f, p[2]] } }
+  return out }
 const faceOf = J => (J.toR[0] - J.anR[0]) + (J.toL[0] - J.anL[0]) >= 0 ? 1 : -1;
 const R0 = T.react + .15, POINT = [R0 + .3, T.back - .45];   // S05: the dip, then the held point
 // body layers under the arm layers (owner: the hop read as a scramble; anticipation, a clear apex, a landing absorb)
@@ -81,7 +90,8 @@ function pose0(t) { let J = bodyLayers(base(t), t);
   const lh = smooth(phase(t, T_HOP - .6, T_HOP - .3)) * (1 - smooth(phase(t, T_HOP + .2, T_HOP + .6))), ls = smooth(phase(t, T_SMACK - .5, T_SMACK - .25)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));
   J = lookUp(J, Math.max(lk, 1.8 * lr, 1.8 * lh, 1.8 * ls));   // he looks hard up at the jar every time he goes for it
   const r = smooth(phase(t, T.reach + .5, T.reach + 1.4)) * (1 - smooth(phase(t, HOLD[1] + .15, HOLD[1] + .7)));   // try 1: tiptoe + overhead reach
-  if (r > 0) { J = tiptoe(J, r); J = armTo(J, 'R', upTarget(J, JAR1_X + 6), r, -1); J = armTo(J, 'L', upTarget(J, JAR1_X - 30), r * .9, -1); J = tremble(J, phase(t, HOLD[0] - .3, HOLD[0]) * (1 - phase(t, HOLD[1], HOLD[1] + .2)), t) }
+  if (r > 0) { J = tiptoe(J, r); J = armTo(J, 'R', upTarget(J, JAR1_X + 6), r, -1); J = armTo(J, 'L', upTarget(J, JAR1_X - 30), r * .9, -1); J = tremble(J, phase(t, HOLD[0] - .3, HOLD[0]) * (1 - phase(t, HOLD[1], HOLD[1] + .2)), t);
+    J = strain(J, r * phase(t, T.reach + 1.0, HOLD[0]) * (1 - phase(t, HOLD[1], HOLD[1] + .25)), t) }   // r9 audit: stretch the posed body, arms included (stretching under the arms closed the head gap)
   const h = smooth(phase(t, T_HOP - .45, T_HOP - .1)) * (1 - smooth(phase(t, T_HOP + .15, T_HOP + .55)));          // try 2: arm shoots up on the hop
   if (h > 0) J = armTo(J, 'R', upTarget(J, JAR1_X - 10), h, -1);
   const s = smooth(phase(t, T_SMACK - .4, T_SMACK - .08)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));    // try 3: both arms up for the smack
@@ -96,7 +106,9 @@ function pose0(t) { let J = bodyLayers(base(t), t);
   if (bs > 0) { const f = faceOf(J), S = shoulderPt(J), L = armLen(J); J = armTo(J, 'R', [S[0] - f * L * .6, S[1] + L * .75], bs, 1); J = armTo(J, 'L', [S[0] - f * L * .5, S[1] + L * .8], bs, 1) }
   if (t > T_FLAT) { const hands = handsAt(t); const k = smooth(phase(t, T_FLAT, T_FLAT + .3));               // flat on the floor: arms out in front for the catch
     J = armTo(J, 'R', hands, k, 1); J = armTo(J, 'L', [hands[0] - 30, hands[1] + 4], k, 1) }
-  if (t > T_BONK) J = hitLayer(J, [T_BONK], t, { dir: 1, amp: .5 });
+  if (t > T_BONK) { const Jh = hitLayer(J, [T_BONK], t, { dir: 1, amp: .8 }); J = hitLayer(J, [T_BONK], t, { dir: 1, amp: .5 }); J.head = Jh.head }   // r9: a bigger jolt on the head only (r9 audit: the arms dropped the held jar)
+  if (t > T_BONK && t < T_BONK + .6) { const u = t - T_BONK, k = u < .08 ? u / .08 : Math.max(0, 1 - (u - .08) / .22) * (1 + .25 * Math.sin((u - .08) * 30) * Math.exp(-(u - .08) * 9));   // legs kick up, flop, bounce once
+    for (const n of ['anL', 'toL', 'anR', 'toR']) J[n] = [J[n][0], J[n][1] - 70 * k, J[n][2]]; for (const n of ['knL', 'knR']) J[n] = [J[n][0], J[n][1] - 30 * k, J[n][2]] }
   if (t > T_BONK + .8) { const b = 3 * Math.sin((t - T_BONK) * 2 * Math.PI / 1.7) * smooth(phase(t, T_BONK + .8, T_BONK + 1.5));   // r5: he breathes while he lies there (owner: the final still)
     for (const n of ['chest', 'neck', 'head', 'shR', 'shL']) J[n] = [J[n][0], J[n][1] - b, J[n][2]] }
   return J }
