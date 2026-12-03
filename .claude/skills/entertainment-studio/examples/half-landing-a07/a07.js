@@ -23,9 +23,11 @@ const T_FLAT = findT(T.jump + 1.2, T.jump + 2.4, J => J.head[1]);      // head r
 const T_REACH_PEAK = T.reach + 1.9, HOLD = [T.reach + 2.0, T.reach + 2.8];
 // where Dev stands to reach: shift the whole performance so his hip is under the jar during the reach
 const JAR1_X = 905, DX = JAR1_X - 40 - raw(T_REACH_PEAK).hip[0];
-const base = t => shiftJ(raw(t), DX, 0);
+// contact audit: never let a foot sink below the floor (capture noise), but never pull a jump down either
+const base = t => { const J = shiftJ(raw(t), DX, 0), low = Math.max(J.toL[1], J.toR[1], J.anL[1], J.anR[1]); return low > G ? shiftJ(J, 0, G - low) : J };
 // overhead arm targets (hand-posed over capture): straight up toward the jar on each try
-const upTarget = (J, reachX) => [reachX, shoulderPt(J)[1] - 999];
+// contact audit: a hand-posed arm aims at least 95 px forward of the shoulder, so it never rises through the head
+const upTarget = (J, reachX) => [Math.max(reachX, shoulderPt(J)[0] + 95), shoulderPt(J)[1] - 999];
 const R1 = (() => { const J = tiptoe(base(T_REACH_PEAK), 1); return shoulderPt(J)[1] - armLen(J) })();     // fingertip height on tiptoe
 const R2 = (() => { const J = base(T_HOP); return shoulderPt(J)[1] - armLen(J) })();                        // fingertip height at the hop apex
 const SH_Y = R2 - 2;                                                     // top shelf: a fingertip tap at the hop apex (tiptoe falls short: see GAP)
@@ -34,14 +36,15 @@ const R3 = (() => { const J = base(T_SMACK); return shoulderPt(J)[1] - armLen(J)
 // the pose with the hand-posed layers on top of capture
 function pose(t) { let J = base(t);
   const lk = smooth(phase(t, T.stand + .5, T.stand + 1.1)) * (1 - smooth(phase(t, T.reach + .3, T.reach + .8))) + smooth(phase(t, T.react + .3, T.react + .8)) * (1 - smooth(phase(t, T.back - .2, T.back + .2)));
-  const lr = smooth(phase(t, T.reach + .5, T.reach + 1.2)) * (1 - smooth(phase(t, HOLD[1] + .15, HOLD[1] + .7)));   // r1 review: on the reach he looks hard up at the jar, so the arm clears his head
-  J = lookUp(J, Math.max(lk, 1.7 * lr));
+  const lr = smooth(phase(t, T.reach + .2, T.reach + .8)) * (1 - smooth(phase(t, HOLD[1] + .3, HOLD[1] + .8)));   // the head tilts back before the arm rises   // r1 review: on the reach he looks hard up at the jar, so the arm clears his head
+  const lh = smooth(phase(t, T_HOP - .6, T_HOP - .3)) * (1 - smooth(phase(t, T_HOP + .2, T_HOP + .6))), ls = smooth(phase(t, T_SMACK - .5, T_SMACK - .25)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));
+  J = lookUp(J, Math.max(lk, 1.8 * lr, 1.8 * lh, 1.8 * ls));   // he looks hard up at the jar every time he goes for it
   const r = smooth(phase(t, T.reach + .5, T.reach + 1.4)) * (1 - smooth(phase(t, HOLD[1] + .15, HOLD[1] + .7)));   // try 1: tiptoe + overhead reach
   if (r > 0) { J = tiptoe(J, r); J = armTo(J, 'R', upTarget(J, JAR1_X + 6), r, -1); J = armTo(J, 'L', upTarget(J, JAR1_X - 30), r * .9, -1); J = tremble(J, phase(t, HOLD[0] - .3, HOLD[0]) * (1 - phase(t, HOLD[1], HOLD[1] + .2)), t) }
   const h = smooth(phase(t, T_HOP - .45, T_HOP - .1)) * (1 - smooth(phase(t, T_HOP + .15, T_HOP + .55)));          // try 2: arm shoots up on the hop
   if (h > 0) J = armTo(J, 'R', upTarget(J, JAR1_X - 10), h, -1);
   const s = smooth(phase(t, T_SMACK - .4, T_SMACK - .08)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));    // try 3: both arms up for the smack
-  if (s > 0) { J = armTo(J, 'R', [JAR1_X + 10, J.neck[1] - 999], s, -1); J = armTo(J, 'L', [JAR1_X - 40, J.neck[1] - 999], s, -1) }
+  if (s > 0) { J = armTo(J, 'R', upTarget(J, JAR1_X + 10), s, -1); J = armTo(J, 'L', upTarget(J, JAR1_X - 40), s, -1) }
   if (t > T_FLAT) { const hands = handsAt(t); const k = smooth(phase(t, T_FLAT, T_FLAT + .3));               // flat on the floor: arms out in front for the catch
     J = armTo(J, 'R', hands, k, 1); J = armTo(J, 'L', [hands[0] - 30, hands[1] + 4], k, 1) }
   if (t > T_BONK) J = hitLayer(J, [T_BONK], t, { dir: 1, amp: .5 });
@@ -112,3 +115,16 @@ S.a07 = (u, t, d, args) => { SHAKE = 0;
 const hipX = t => base(t).hip[0];
 window.A07 = { T, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK, SH_Y, R1, R2, R3, GAP, HOLD,
   X: { start: hipX(0), walkEnd: hipX(T.stand + .5), reach: hipX(T_REACH_PEAK), hop: hipX(T_HOP), back: hipX(T.runIn), jump: hipX(T_SMACK), head: base(T_FLAT + 1).head, hands: handsAt(T_CATCH) } };
+
+// contact audit (scripts/contact_audit.py): the geometric promises this episode makes, in scene coordinates
+function headCircle(J) { const S = shoulderPt(J), hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], l = Math.hypot(hx, hy) || 1, r = HF * .105; return [S[0] + hx / l * r * 1.08, S[1] + hy / l * r * 1.08, r] }
+window.AUDIT = t => { const J = pose(t), S = shoulderPt(J), hc = headCircle(J), out = [], torso = [S, J.hip];
+  // the promise holds once a reach is in place (sweeping up past the face on the way is normal anatomy)
+  const posed = (t > T.reach + 1.4 && t < HOLD[1] + .1) || (t > T_HOP - .08 && t < T_HOP + .08) || (t > T_SMACK - .06 && t < T_SMACK + .04);
+  if (posed) for (const s of ['R', 'L']) { out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} upper arm clear of the head on a hand-posed reach`, seg: [S, J['el' + s]], circle: [hc[0], hc[1], hc[2] * .8] });
+    out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} forearm clear of the head on a hand-posed reach`, seg: [J['el' + s], J['ha' + s]], circle: [hc[0], hc[1], hc[2] * .8] }) }
+  if (t > T_CATCH + .05 && t < T_BONK + .1) { const j = jar1(t); out.push({ kind: 'attach', what: 'caught jar stays in his hand', a: [j.x, j.y], b: J.haR, max: 40 });
+    out.push({ kind: 'clear', what: 'held jar off his torso', seg: torso, circle: [j.x, j.y - 48, 26] }) }
+  if (t > T_BONK + .5) { const j = jar2(t); out.push({ kind: 'clear', what: 'second jar lands off his body', seg: torso, circle: [j.x, j.y - 48, 26] }); out.push({ kind: 'clear', what: 'second jar lands off his head', seg: [hc, hc], circle: [j.x, j.y - 48, 26 + hc[2]] }) }
+  out.push({ kind: 'floor', what: 'feet never sink into the floor', y: Math.max(J.toL[1], J.toR[1], J.anL[1], J.anR[1]), floor: G, max: 4 });
+  return out };

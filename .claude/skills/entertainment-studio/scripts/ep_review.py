@@ -17,6 +17,7 @@ from ep_build import FPS, SCRIPTS, audio_inputs, load, picture_problems, require
 sys.path.insert(0, str(SCRIPTS))
 from evidence_attempts import finding, record_attempt
 import quality_gates
+import contact_audit
 
 SHARP_KINDS = {"boom", "bass", "thunk", "splat", "snap", "plop", "ting", "pop", "ding", "boing", "squelch", "crunch", "spring", "beep", "buzz", "knock", "chop", "crash",
                "tink", "smack", "thud", "catch", "bonk", "step"}   # A07 transient foley (2026-12-03): measured like the rest
@@ -368,9 +369,17 @@ def review_take(ws, take_id=None, *, ref=None, window=None, shot_id=None):
                  reference_sha256=sha(ref), reference_window=window)
         report["motion_vs_ref"] = g
         print(motion_line(g))
+    contact, checked = contact_audit.audit(ws, m, take)   # scene-declared contacts (window.AUDIT); none declared = skipped
+    report["contact_audit"] = {"checks": checked, "failures": contact}
     if gate is not None:
         quality_gates.measure(ws, m, take, decoded, sync, gate)
+        if contact:   # a broken geometric promise is an objective failure: block like any other defect
+            gate["findings"].extend(contact); gate["status"] = "blocked"
         report["quality_gates"] = gate
+    if checked:
+        print(f"contact audit: {checked} checks, {len(contact)} failed")
+        for f in contact:
+            print(f"  {f['shot']} {f['time_s']}s: {f['problem']}")
     write_report(ws, out, report)
     sheet.save(out / "safezones.jpg", quality=88)
     shutil.copyfile(out / "safezones.jpg", ws / "review/safezones.jpg")
