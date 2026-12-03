@@ -179,3 +179,144 @@ These are the working model notes the animators were given. What we take:
 - **Rules (paraphrased):** show the expression change; don't change expression during a fast move, put it before or at
   the slow end; don't bury it under a big secondary action; stage for the expression; relate the whole head to one idea;
   "it's the change of shape that shows the character is thinking."
+
+## Chapter 15, Character Development, complete (lines 17185–19196)
+
+- **Know the character from the inside before drawing him.** The test question: **"Do you know how he feels about
+  himself?"** Without the self-image you can't say how he feels about anyone else or what he wants. Writers' questions
+  the studio used: background, temperament (angry, happy, foolish), habits, clothes, how he moves.
+  **Gap for us: Dev has a look and a costume, but no written self-image.** Proposal (for the owner to accept or change):
+  Dev thinks of himself as a serious, capable cook; underneath he's easily carried away by rhythm. That's the trait
+  that makes the L05 detour his own choice, not a random dance.
+- **A trait that's never shown in a scene doesn't exist.** (The muskrat Ellie Mae's best trait, a sweet voice that
+  suddenly shrieks, was cut with her business, leaving a flat character.) **Use:** Bass Drop must contain one moment that
+  shows "serious cook" (the ticket, the purposeful tiptoe) and one that shows "carried away" (the groove).
+- **Conflict reveals character.** Characters who all agree are dull (the three Good Fairies only worked once each had a
+  different drive). **Use:** Dev and the wall: he fights it (L03), then joins it (L05), then thanks it (L07). That arc
+  is the relationship; each beat should change it.
+- **A self-image that contradicts reality is funny** (the albatross who crash-lands on his face and calls it "one of my
+  better landings"). An idea for a reaction after the crash, noted, not added (the owner owns the story).
+- **Observe real people's mannerisms** (a pitcher adjusting his cap; an animator letting his glasses dangle from one
+  ear). A character becomes an individual through specifics. Dev could have one cook's habit (wiping hands on the apron)
+  used at a calm moment, if the owner wants it.
+- **Feelings through simple actions in a long shot** (lonely Mowgli kicking a rock aimlessly) can beat close-up acting.
+- **Music sequences: everything on the beat, even the secondary actions** (Baloo and Mowgli's song: "this always
+  conveys a happy, exuberant feeling that can be achieved in no other way"). **Use:** in the groove and the callback, the
+  arm swings and head nods land on beats too, not only the hips.
+- **Choose one in-character action, not all of them** (Baloo, struggling to tell Mowgli: he could pull his ear, rub his
+  nose, scratch his neck... "he cannot do them all"). The animator wrote down the character's feelings before animating
+  to know the main statement. **Use:** write a one-line intention per beat before posing it.
+- **Stop when the statement is made:** the director cut an extra chorus of Kaa's song, full of good ideas, because it
+  would stall the picture. **Use:** the groove ends as soon as "he forgot" has read.
+- **"If you've got good entertainment working for you, use it"** (Walt bringing Kaa back): supports the L08 callback.
+- **A funny drawing isn't always a funny action** (Kaa's knotted body worked as a sketch, not in motion; it became a
+  funny flopping action with an attitude: ruffled dignity, anger, pain).
+- **Characters without arms or shoulders** (Kaa, Sir Hiss, the geese) found substitutes: a coil cringing like an arm, a
+  tail holding glasses. Limits push invention.
+- **Costume makes the character** (Chaplin found the Tramp the moment he dressed). Dev's apron and clogs should play
+  in the action (the apron flaps on the groove; the clogs give the stomp its sound and weight).
+- **The animator's love for the character** shows on screen; it can't be written on the storyboard.
+
+## Chapter 14, Story, complete (lines 15747–17185)
+
+- **The big, simple idea first: a story you can tell in two sentences.** Bass Drop's: *A cook tries to reach a jar
+  that only the thuds from the venue next door are moving. He fights the venue, gives up and dances with it, and the
+  venue drops the jar in his pot.* It passes the test.
+- **Vary the tempo.** Their features always settled at 10–15 sequences, and films that tried continuous excitement lost
+  the audience. **Use:** in 40 s, the L06 silence is the needed change of tempo; keep it.
+- **Don't let the audience get ahead of you**, and **the story must come out of the characters**, not a plot pushing
+  them ("it doesn't feel like a story; it's just what happens when these personalities work against each other").
+- **Change the story before asking for impossible acting.** Timothy getting drunk was too subtle to animate, so the
+  story was changed: he leans over the tub, falls in, and we hear a happy yodel; next shot he's grinning on the rim.
+  A lesser animator could do it, and it played better. **Use:** if L04's "gets the idea" can't be made clear with Dev's
+  simple face, change the staging (for example, the jar twitches on each thud and he looks to the wall each time, three
+  times, so the idea is in the cutting) instead of demanding subtle acting.
+- **A character must be trying to achieve something** (the Rescuers mice were flat as a married couple with nothing to
+  gain; as strangers, everything they did was colored by each other). **And relationships should develop.** Dev wants
+  the jar (good); his relationship with the wall changes (good).
+- **Cut what delays the main problem**, however entertaining (the mice's gadget sequence was dropped).
+- **Build the big situations first, then the lead-in** (Walt on *On Ice*: "It isn't important how we lead up to them";
+  time the big gags, then go back and build the beginning). That's the order we're using: drill the groove and freeze
+  first.
+- **The Huntsman sequence:** keep only the essence; staging rather than explanation; underplay the acting; "the less
+  they were told, the more they filled in". An idea that sounded great in meetings (the stalking feet) looked clownish
+  on screen and was replaced. **Use:** the storyboard is a hypothesis; the render decides.
+- **"Anyone who simply states his feelings is not acting."** Walt left dialogue out until he saw how little was needed;
+  dialogue is a sound among others while the eyes tell the story. Supports dialogue-free.
+- **Subtle moves, powerful planning** (Penny's introduction): a simple attitude in a well-chosen staging (rear view,
+  holding off her face until it would have more impact) moved audiences more than acting could.
+
+## Chapter 13, The Uses of Live Action in Drawing Humans and Animals, complete (lines 13941–15747)
+
+- **Two uses of filmed reference:** as *resource* (the overall idea of a character, gestures and attitudes to
+  caricature: Dopey was found in a burlesque comic's routine, though nothing could be copied) and as a *model for
+  movement* studied frame by frame.
+- **Why copying fails, and what to do instead:** the camera records everything "with an impartial lack of emphasis".
+  The animator picks only the actions that serve the scene's point, **strengthens them until they dominate, and removes
+  or subordinates everything else.** **Use (the groove):** from CMU 15_04 keep only the hip drop on the beat and the
+  weight shift; make those big; drop the capture's incidental twists and arm drift.
+- **Reference must be staged for the medium,** and even then, shooting a whole film in live action first (Cinderella)
+  made the animators feel "nailed to the floor"; on Peter Pan they used film only as a starting point and restaged its
+  weaknesses, and the picture got better.
+- **Funny business from a performer can be too long** for its place; judge whether it earns its footage.
+- **"The more realistically animals are drawn, the less real they appear on the screen":** characters seem real when
+  every part of the body can move with personality. Caricature captures the essence.
+- **Study the real thing first, then be selective.** With deer, the squash and stretch wasn't where they'd looked
+  (cheeks, body) but at the ends of the legs, the haunches and shoulders. **Use:** measure where a real dancer actually
+  compresses (ankles, knees, hips), and put our squash there.
+- **Weight is the effort needed to start, stop and turn** (shown through timing, arcs and squash and stretch); a body
+  can't change direction without pushing against something; a leg goes out to take the weight.
+- **A realistically timed prop sells an impossible action** (Luke the muskrat's wild scramble works because the jug he
+  carries flies on a full, weighted arc). **Use (L07):** the jar's flip into the pot must be a true ballistic arc with
+  weight; that makes the lucky landing believable.
+- **The "rhythm walk"** (an extra bounce mid-step, on the musical beat) gave early Mickey a happy, jaunty personality.
+  Our groove is a cousin: a bounce on the beat reads as happy.
+- **Walks reveal character** (actors often start a role by finding the walk). **Breaking a natural rhythm** (mixing up
+  the leg pattern) instantly reads as sleepy or drunk.
+- **A caricatured mechanical stop** (Dopey skids in with his feet out front and a rigid vibration on the recovery)
+  adds fun without losing weight. **Use:** possible for the freeze in L06: hit, then a tiny rigid vibration, then still.
+- **Groups:** animate the group as one mass first, then break it into individuals (the dwarfs creeping with pickaxes).
+
+## Chapter 11, The Disney Sounds, complete (lines 11887–13166)
+
+- **Picture and music were planned together, beat by beat, on the bar sheet** (Wilfred Jackson's metronome method:
+  24 fps, so a tempo is a number of frames per beat). "Music as language"; matching every action to the music became
+  known as "Mickey-Mousing". **Use:** our 100 BPM grid (18 frames per beat) is the bar sheet's unit.
+- **Working to a strict beat forced the animators to find the essence of each idea:** no extra 8–10 frames to register
+  a look. "Unlimited footage nearly always lulls the animator into a slipshod performance." **Use:** let the beat grid
+  discipline the groove section.
+- **Strict beat for spirited action; free tempo for acting and mood** (most feature acting was not prescored). **Use:**
+  L05 and L08 on the grid; L06's silence is "free tempo", timed by the acting.
+- **Surprise accents go off the beat** (already in row 7): the audience is lulled by downbeats, and the surprise lands
+  mid-measure.
+- **Music can play against the picture** (Chaplin wanted grace and sentiment behind the tramp, not funny music), and
+  **music can add weight** (the Rescuers score "added a hundred pounds" to the diamond the mice were pushing).
+- **Temp tracks first:** a rough recording guides the animation and can still change; the final score comes from a
+  well-built sequence. **Use:** build the 40 s thud and bass guide track (the venue's soundcheck) **before** animating
+  r10, and animate to it. It's part of the story, so per the book it's recorded early.
+- **Sound effects:**
+  - "The sound man must think about what the sound is going to do for the picture, not just how it ought to sound."
+  - **Layer sounds:** no single recording sounded like a tomato hitting the wolf; three layered sounds did. Process
+    them (reverb, cut the lows, speed up).
+  - **Too few effects sound spotty; too many sound ridiculous:** an assistant who put a ratchet, ping or boing on every
+    move of a marching soldier made the animators fall off their chairs laughing, and the track vanished. **Use:** don't
+    foley every groove move; the bass carries it.
+  - **A sound that's part of a story idea is recorded early**, so the animator works to it.
+  - **Some sounds are a feeling more than a sound** (the giant magnet: mixed from near-inaudible hums until it was felt
+    rather than heard). **Use:** the BOOM can carry sub-bass that's felt; its loudness is still checked against our
+    true-peak and LUFS limits. Loudness is measured; whether it lands is the owner's call.
+
+## Chapter 12, The Follow-up Functions, complete (lines 13166–13941)
+
+- **Check every scene before it moves on** (the checker was created after a dish moved between departments and
+  nobody knew). That's what our gates and audits are for.
+- **The "blue sketch":** after the animation was approved, a tracing of the character's extremes, contacts and limits
+  went to layout and background so the painters kept those areas simple. **The cautionary tale:** in The Jungle Book,
+  each department added a few leaves to a bush until Mowgli's carefully studied push through the branches was
+  completely hidden, and it was left that way. **Use:** in Bass Drop, effects (dust, shelf shake, the wall pulse) and
+  set dressing must never cover a key action (the jar, his face, the feet on the beat). Our contact audit's safe band
+  checks frame edges; add a check that dust never overlaps the jar or Dev's head at the key frames.
+- **Dubbing (the mix):** balance music, voice and effects so each keeps its value; "a low whisper can't be right next
+  to a yell on the same reel". **Use:** the polite thud right after the BOOM needs a deliberate level and a gap.
+- **Test a special visual effect early** (the lab couldn't fix colors after the fact).
+- **Everyone who works on a film should feel it's their character**, or the care won't be there.
