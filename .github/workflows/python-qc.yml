@@ -28,78 +28,22 @@ jobs:
 
       - name: Install test dependencies
         run: |
-          python -m pip install -r requirements-dev.txt
+          python -m pip install -r requirements-dev.txt -r requirements.txt jsonschema==4.26.0
+          python -m pip install opencv-python-headless==4.13.0.92
 
-      - name: Run QC behavioral tests
-        run: |
-          python -m unittest discover -s tests -p "test_qc_video.py" -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-      - name: Run studio preflight, evaluation, and audio download regression tests
-        run: |
-          python -m unittest discover -s .claude/skills/think-stick-engine/tests -p "test_engine.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_narrator_cache_key.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_creative_router.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_lint_scenes.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_skill_evaluation_memory.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_fetch_sfx.py" -v
+      - name: Run the full tracked Python and Node test suite
+        run: python tools/run_full_suite.py
 
-      - name: Test original animation-styles library (592 entries) and Lemo export bridge
+      - name: Render, review and export an Entertainment Studio take
+        if: ${{ !cancelled() }}
         run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_animation_library.py" -v
-          python .claude/skills/animation-styles/scripts/animation_library.py --sources > /tmp/animation-sources.json
-          python .claude/skills/animation-styles/scripts/animation_library.py --show lemo-opuscar:visual-investigation > /tmp/animation-style.json
-
-      - name: Test optional Anatomy technical figure preview bridge (offline mocks)
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_anatomy_backend.py" -v
-
-      - name: Verify viewer-first production gate and opt-in competitor reports
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_viewer_first_gate.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_viewer_value.py" -v
-
-      - name: Test default Agent-Reach research gateway (offline mocks)
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_research_gateway.py" -v
-
-      - name: Verify writing and creator marketing skill integrations
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_integrated_writing_marketing_skills.py" -v
-
-      - name: Test optional Raea renderer and multi-speaker Voicebox casting
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_raea_backend.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_voice_cast.py" -v
-
-      - name: Verify task-based Claude model routing (no unsupported models)
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_model_routing.py" -v
-
-      - name: Verify explanation-first storyboarding and matched-audio visual trials
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_explanation_first_visual_direction.py" -v
-
-      - name: Integration smoke test for scene, narration and MP4 QC
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_production_smoke.py" -v
-
-      - name: Run assemble-to-QC pipeline and review regression tests
-        run: |
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_studio.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_review_regressions.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_channel_narrator.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_asr_skip.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_report.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_narrate_fixes.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_collage_provider.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_assemble.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_karaoke_ass.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_package_lint.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_json_shape_guards.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_vendor_chapters.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_paid_gates.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_gen_media.py" -v
-          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_youtube_scripts.py" -v
+          npm ci --prefix .claude/skills/motion --no-audit --no-fund
+          (cd .claude/skills/motion && npx playwright install --with-deps chromium)
+          python .claude/skills/entertainment-studio/tests/smoke_episode.py
 
       - name: Test real video decoding
         run: |
@@ -157,11 +101,6 @@ jobs:
 
               print("Real video QC tests passed.")
           PY
-
-      - name: Test the Pillow motion study and the legacy Obscura reader
-        run: |
-          python -m unittest discover -s tools -p "test_*.py" -v
-          node --test .claude/skills/podcast-scout-skill/scripts/obscura-research.test.mjs
 
       - name: Check Python syntax across all studio skills and tests
         run: |

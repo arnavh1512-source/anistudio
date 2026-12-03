@@ -1,0 +1,1107 @@
+{
+ "schema_version": 1,
+ "levels": {
+  "0": "not tried",
+  "1": "attempted, clear gaps",
+  "2": "timing matches the reference",
+  "3": "matches by measurement and critic",
+  "4": "used in an episode and held up on review"
+ },
+ "review_days": [
+  1,
+  1,
+  3,
+  7,
+  21
+ ],
+ "skills": [
+  {
+   "id": "timing-spacing",
+   "name": "Timing and spacing",
+   "prereqs": [],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-01"
+   ],
+   "evidence": [
+    "bench-bump v4: 10 camera moves vs 12, holds 3+ = 0",
+    "timing-spacing-01: escalated after 1 tries"
+   ],
+   "next_review": "2026-12-02",
+   "criteria": [
+    "key poses land on the same frames as the reference (within 1 frame)",
+    "no unintended holds of 3+ frames",
+    "spacing eases where the reference eases"
+   ]
+  },
+  {
+   "id": "breath-idle",
+   "name": "Breath on held poses",
+   "prereqs": [],
+   "mastery": 4,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "retrofitted in all 13 Reels; still frames 1-9%"
+   ],
+   "next_review": "2026-12-19",
+   "criteria": [
+    "every held pose moves slightly (head and lean)",
+    "still steps under 10%"
+   ]
+  },
+  {
+   "id": "boil-on-twos",
+   "name": "Line boil on twos",
+   "prereqs": [
+    "breath-idle"
+   ],
+   "mastery": 4,
+   "refs": [
+    "reference-ig-01"
+   ],
+   "evidence": [
+    "bench-bump v7, A04 rewind"
+   ],
+   "next_review": "2026-12-19",
+   "criteria": [
+    "outlines shift every 2 frames",
+    "boil never makes shapes unreadable"
+   ]
+  },
+  {
+   "id": "anticipation-follow",
+   "name": "Anticipation and follow-through",
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "bench-stick take 2"
+   ],
+   "next_review": "2026-11-29",
+   "criteria": [
+    "a readable wind-up before every main action",
+    "parts settle after the action (overshoot, then rest)",
+    "the reaction lands about 3 frames after the action"
+   ]
+  },
+  {
+   "id": "impact-anatomy",
+   "name": "Impact anatomy",
+   "prereqs": [
+    "anticipation-follow"
+   ],
+   "mastery": 4,
+   "refs": [
+    "reference-ig-03",
+    "reference-ig-04"
+   ],
+   "evidence": [
+    "bench-stick take 2-6; punch-in and 3-frame hold in A04, A09, A12"
+   ],
+   "next_review": "2026-12-19",
+   "criteria": [
+    "creep-in, smear frame, 3-frame contact hold",
+    "sparks or burst on contact",
+    "camera punch-in on the hit"
+   ]
+  },
+  {
+   "id": "smears-ghosts",
+   "name": "Smears and ghost trails",
+   "prereqs": [
+    "impact-anatomy"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "afterimages() in overlay.js",
+    "smears-ghosts-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-12-02",
+   "criteria": [
+    "fast moves (more than a body width per frame) get a smear or ghosts",
+    "ghosts fade within 3 frames"
+   ]
+  },
+  {
+   "id": "effect-mass",
+   "name": "Effect mass (zaps, bursts, dust)",
+   "prereqs": [
+    "impact-anatomy"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-04"
+   ],
+   "evidence": [
+    "bench-zap v3: timing matched, effect too thin and small",
+    "effect-mass-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "the effect covers about the same share of the frame as the reference",
+    "effect strands cluster at the source and the target",
+    "the effect is redrawn every frame",
+    "burst blocks are as large as the reference's"
+   ]
+  },
+  {
+   "id": "strike",
+   "name": "Stick strike",
+   "prereqs": [
+    "impact-anatomy"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "bench-stick take 2"
+   ],
+   "next_review": "2026-11-30",
+   "criteria": [
+    "coil, wind-up, smear, contact hold, fold",
+    "the hit victim's head snaps back first"
+   ]
+  },
+  {
+   "id": "flight-landing",
+   "name": "Flight and landing",
+   "prereqs": [
+    "strike"
+   ],
+   "mastery": 3,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "bench-stick take 3; A07 hang time"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "hang time at the top of the arc",
+    "flat landing, then bounce and dust",
+    "arms lag the body"
+   ]
+  },
+  {
+   "id": "run-cycle",
+   "name": "Run cycle",
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "mastery": 4,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "bench-stick take 6; Dev in A13"
+   ],
+   "next_review": "2026-12-19",
+   "criteria": [
+    "per-leg phase, on twos",
+    "about 45 degrees of lean",
+    "arms counter-swing"
+   ]
+  },
+  {
+   "id": "clinch",
+   "name": "Clinch and contact",
+   "prereqs": [
+    "strike"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "bench-stick take 6"
+   ],
+   "next_review": "2026-11-30",
+   "criteria": [
+    "arms aim at the contact point",
+    "silhouettes never tangle"
+   ]
+  },
+  {
+   "id": "camera-grammar",
+   "name": "Camera grammar",
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-01",
+    "reference-ig-02"
+   ],
+   "evidence": [
+    "bench-bump v4: measured moves copied",
+    "camera-grammar-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "push and pull alternate",
+    "accelerate into a transition, decelerate out",
+    "camera move count within 20% of the reference"
+   ]
+  },
+  {
+   "id": "motion-in-picture",
+   "name": "Motion inside the picture",
+   "prereqs": [
+    "boil-on-twos"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-01"
+   ],
+   "evidence": [
+    "bench-bump v7: local motion 4.6% vs reference 7.6%",
+    "motion-in-picture-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "local motion within 25% of the reference",
+    "many small independent movers, not one big one"
+   ]
+  },
+  {
+   "id": "face-forms",
+   "name": "Faces built from forms",
+   "prereqs": [],
+   "mastery": 1,
+   "refs": [
+    "reference-ig-01",
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "owner: face too generic; bench-bump v3 forms and tone planes"
+   ],
+   "next_review": "2026-11-29",
+   "criteria": [
+    "face reads at full size with forms (brow, nose, cheek, jaw)",
+    "2-4 flat tone planes",
+    "compared at full size, never from thumbnails"
+   ]
+  },
+  {
+   "id": "cel-planes",
+   "name": "Hard cel tone planes",
+   "prereqs": [
+    "face-forms"
+   ],
+   "mastery": 1,
+   "refs": [
+    "reference-ig-01"
+   ],
+   "evidence": [
+    "bench-bump v5-v6: flat planes partly"
+   ],
+   "next_review": "2026-11-29",
+   "criteria": [
+    "2-4 hard-edged tones per form",
+    "no soft gradients on characters"
+   ]
+  },
+  {
+   "id": "environment-richness",
+   "name": "Lived-in environment",
+   "prereqs": [],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-04"
+   ],
+   "evidence": [
+    "bench-zap: room sparse vs reference picture, dresser, rug, curtains, motes",
+    "environment-richness-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "3+ props that say where we are",
+    "a moving trace in the background (motes, light)",
+    "background never competes with the subject"
+   ]
+  },
+  {
+   "id": "two-character-staging",
+   "name": "Two-character staging",
+   "prereqs": [
+    "clinch"
+   ],
+   "mastery": 3,
+   "refs": [
+    "reference-ig-03",
+    "reference-ig-05"
+   ],
+   "evidence": [
+    "A11: separate silhouettes, reaction 3 frames after action"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "about a body width between characters",
+    "one character acts while the other reacts"
+   ]
+  },
+  {
+   "id": "dialogue-grammar",
+   "name": "Dialogue comedy grammar",
+   "prereqs": [
+    "two-character-staging"
+   ],
+   "mastery": 1,
+   "refs": [
+    "reference-ig-05"
+   ],
+   "evidence": [
+    "studied ig-05 only",
+    "dialogue-grammar-01: escalated after 3 tries",
+    "dialogue-grammar-02: escalated after 3 tries",
+    "dialogue-grammar-03: escalated after 3 tries",
+    "dialogue-grammar-04: escalated after 3 tries"
+   ],
+   "next_review": "2026-11-29",
+   "criteria": [
+    "establishing shot, then over-the-shoulder cuts",
+    "close-up on the punchline, then a reaction shot",
+    "a callback at the end",
+    "cuts land on the line, not after it"
+   ]
+  },
+  {
+   "id": "acting-expression",
+   "name": "Acting through expression",
+   "prereqs": [
+    "face-forms"
+   ],
+   "mastery": 0,
+   "refs": [
+    "reference-ig-05"
+   ],
+   "evidence": [],
+   "next_review": "2026-11-28",
+   "criteria": [
+    "the expression changes before the line, not on it",
+    "brows and mouth disagree when the character lies or hides",
+    "eye direction tells us who they are thinking about"
+   ]
+  },
+  {
+   "id": "secondary-overlap",
+   "name": "Secondary action and overlap",
+   "prereqs": [
+    "anticipation-follow"
+   ],
+   "mastery": 2,
+   "refs": [
+    "reference-ig-03"
+   ],
+   "evidence": [
+    "secondary-overlap-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-12-01",
+   "criteria": [
+    "loose parts (hair, cloth, props) drag 2-4 frames behind",
+    "a secondary action supports the main one without competing"
+   ]
+  },
+  {
+   "id": "logline",
+   "name": "Logline and premise",
+   "kind": "story",
+   "prereqs": [],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "logline-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "one sentence: who, wants what, what stands in the way, why it's funny or matters",
+    "the premise has an engine that can make more than one scene",
+    "an outsider can retell it after one read"
+   ]
+  },
+  {
+   "id": "want-need",
+   "name": "Character want, need and flaw",
+   "kind": "story",
+   "prereqs": [
+    "logline"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "want-need-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "each lead wants something concrete on screen",
+    "the flaw causes the trouble",
+    "the want is visible in action, not stated"
+   ]
+  },
+  {
+   "id": "setup-payoff",
+   "name": "Setup and payoff",
+   "kind": "story",
+   "prereqs": [
+    "logline"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "setup-payoff-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "every payoff was planted earlier and visible on screen",
+    "every plant pays off",
+    "the plant is disguised as something else when it appears"
+   ]
+  },
+  {
+   "id": "rule-of-three",
+   "name": "Rule of three (pattern, pattern, break)",
+   "kind": "story",
+   "prereqs": [
+    "setup-payoff"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "rule-of-three-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "two beats set a pattern",
+    "the third breaks it in a surprising but fair way",
+    "the break is the shortest beat"
+   ]
+  },
+  {
+   "id": "escalation",
+   "name": "Escalation",
+   "kind": "story",
+   "prereqs": [
+    "setup-payoff"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "escalation-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "each beat raises the stakes or absurdity over the last",
+    "no beat repeats the same level",
+    "the top is reached just before the end"
+   ]
+  },
+  {
+   "id": "reversal-twist",
+   "name": "Reversal and twist",
+   "kind": "story",
+   "prereqs": [
+    "setup-payoff"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "reversal-twist-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the twist recontextualises earlier beats",
+    "rewatching shows it was planted",
+    "the twist comes from character, not coincidence"
+   ]
+  },
+  {
+   "id": "comic-misdirection",
+   "name": "Joke craft: misdirection and the turn",
+   "kind": "story",
+   "prereqs": [
+    "rule-of-three"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "comic-misdirection-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the setup leads to an expected meaning",
+    "the punch word/image arrives last",
+    "the turn is understood in under a second"
+   ]
+  },
+  {
+   "id": "running-gag-callback",
+   "name": "Running gag and callback",
+   "kind": "story",
+   "prereqs": [
+    "setup-payoff"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "running-gag-callback-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the gag appears at least three times, changed each time",
+    "the final callback tops the earlier ones",
+    "a newcomer still gets the last one"
+   ]
+  },
+  {
+   "id": "irony-deadpan",
+   "name": "Irony, deadpan and contradiction",
+   "kind": "story",
+   "prereqs": [
+    "want-need"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "irony-deadpan-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "words and action contradict on screen",
+    "the deadpan character never signals the joke",
+    "another character or the chorus voices the reaction"
+   ]
+  },
+  {
+   "id": "subtext-dialogue",
+   "name": "Dialogue with subtext",
+   "kind": "story",
+   "prereqs": [
+    "want-need"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "subtext-dialogue-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "no line states the character's feeling directly",
+    "each line is something a real person would say",
+    "the scene works with the sound off (action carries meaning)"
+   ]
+  },
+  {
+   "id": "three-act",
+   "name": "Three-act structure (micro)",
+   "kind": "story",
+   "prereqs": [
+    "want-need"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "three-act-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "setup, confrontation, resolution are each visible",
+    "the turn into act 2 is a choice by the lead",
+    "the resolution answers the opening question"
+   ]
+  },
+  {
+   "id": "kishotenketsu",
+   "name": "Kishotenketsu (intro, development, twist, reconcile)",
+   "kind": "story",
+   "prereqs": [
+    "logline"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "kishotenketsu-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "four beats: introduce, develop, an unrelated-seeming turn, reconciliation",
+    "the story works without a villain or conflict",
+    "the reconcile links beat 3 back to beats 1-2"
+   ]
+  },
+  {
+   "id": "hook-cold-open",
+   "name": "Hook and cold open (first second)",
+   "kind": "story",
+   "prereqs": [
+    "logline"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "hook-cold-open-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-05",
+   "criteria": [
+    "something changes or is wrong in the first second",
+    "the question it raises is answered only at the end",
+    "no title, logo or setup before the hook"
+   ]
+  },
+  {
+   "id": "curiosity-mystery",
+   "name": "Curiosity gap and mystery",
+   "kind": "story",
+   "prereqs": [
+    "setup-payoff"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "curiosity-mystery-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "an open question is planted early",
+    "clues are fair and visible",
+    "the answer is surprising yet inevitable"
+   ]
+  },
+  {
+   "id": "suspense",
+   "name": "Suspense (the audience knows more)",
+   "kind": "story",
+   "prereqs": [
+    "setup-payoff"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "suspense-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the audience sees the danger the character doesn't",
+    "time pressure is visible",
+    "release comes from character action"
+   ]
+  },
+  {
+   "id": "emotional-arc",
+   "name": "Heartfelt emotional arc",
+   "kind": "story",
+   "prereqs": [
+    "want-need"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "emotional-arc-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the lead ends in a different emotional state",
+    "the change is shown in one concrete action",
+    "no music or narration tells us how to feel"
+   ]
+  },
+  {
+   "id": "horror-tension",
+   "name": "Horror-lite tension and release",
+   "kind": "story",
+   "prereqs": [
+    "suspense"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "horror-tension-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "a normal space becomes wrong in small steps",
+    "the scare is set up by silence or stillness",
+    "comedy release follows the peak (for our tone)"
+   ]
+  },
+  {
+   "id": "heros-journey",
+   "name": "Hero's journey (compressed)",
+   "kind": "story",
+   "prereqs": [
+    "three-act"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "heros-journey-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "call, refusal or doubt, threshold, ordeal, return each present",
+    "the return brings something back",
+    "fits the target length without rushing a beat"
+   ]
+  },
+  {
+   "id": "explainer-story",
+   "name": "Explainer story (Think!)",
+   "kind": "story",
+   "prereqs": [
+    "want-need",
+    "curiosity-mystery"
+   ],
+   "mastery": 1,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "explainer-story-01: escalated after 3 tries"
+   ],
+   "next_review": "2026-11-30",
+   "criteria": [
+    "opens on the viewer's problem",
+    "one mechanism explained through a concrete scene",
+    "the viewer leaves knowing what to do"
+   ]
+  },
+  {
+   "id": "series-format",
+   "name": "Series format (story on rails)",
+   "kind": "story",
+   "prereqs": [
+    "running-gag-callback"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "series-format-01: passed after 3 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the same beat grammar works for three different premises",
+    "what changes per episode is named",
+    "the format is recognisable within 2 seconds"
+   ]
+  },
+  {
+   "id": "endings-button-loop",
+   "name": "Endings: button, topper and loop",
+   "kind": "story",
+   "prereqs": [
+    "escalation"
+   ],
+   "mastery": 3,
+   "refs": [
+    "references/story-craft.md"
+   ],
+   "evidence": [
+    "endings-button-loop-01: passed after 2 tries"
+   ],
+   "next_review": "2026-12-06",
+   "criteria": [
+    "the last beat is the strongest or a quiet button after it",
+    "a loop ending flows into the first frame",
+    "nothing happens after the payoff"
+   ]
+  },
+  {
+   "id": "style-3d-dialogue",
+   "name": "3D style: dialogue scene in browser 3D (three.js)",
+   "prereqs": [],
+   "mastery": 0,
+   "refs": [
+    "reference-ig-05"
+   ],
+   "evidence": [],
+   "next_review": "2026-11-28",
+   "criteria": [
+    "each shot's framing scale matches the reference shot (two-shot waist-up, over-the-shoulder with the listener's head as a third of the frame, close-up head and shoulders)",
+    "daylight lighting reads as the reference's: warm key sun, soft fill, soft contact shadows",
+    "characters read as 3D people at a glance: proportions, silhouettes, faces that show expression and talk",
+    "cuts and lines land where the reference's do (within 0.2 s)",
+    "the background is alive but quieter than the speakers"
+   ]
+  },
+  {
+   "id": "crowd-volume",
+   "name": "Volume as a crowd (pour, pile, plug, mesh)",
+   "prereqs": [
+    "motion-in-picture"
+   ],
+   "mastery": 0,
+   "refs": [
+    "reference-ig-06"
+   ],
+   "evidence": [],
+   "next_review": "2026-11-28",
+   "criteria": [
+    "the mass is hundreds of individual particles, each moving on its own",
+    "the flow reads as a funnel or stream that is dense at the source and thins out",
+    "what lands piles up and stays (world memory)",
+    "the plug and the mesh go from messy to clean, readable at a glance"
+   ]
+  },
+  {
+   "id": "squash-stretch",
+   "name": "Squash and stretch",
+   "mastery": 0,
+   "criteria": [
+    "impacts and landings show a squash frame, fast moves a stretch",
+    "area of the deformed form stays within 10% of rest",
+    "the deformation recovers within 4-8 frames"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "staging-silhouette",
+   "name": "Staging and silhouette",
+   "mastery": 0,
+   "criteria": [
+    "every key pose reads when the subject is filled solid black",
+    "one idea per moment: only the subject that matters moves at the key",
+    "the eye is led to the subject by contrast, framing or motion"
+   ],
+   "prereqs": [
+    "camera-grammar"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "exaggeration",
+   "name": "Exaggeration",
+   "mastery": 0,
+   "criteria": [
+    "pose extremes reach the reference extremes (lean range, travel, stretch)",
+    "the push serves the idea, not decoration",
+    "no extreme is held so long it reads as a freeze"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "ripple-wave",
+   "name": "Ripple and wave action",
+   "mastery": 0,
+   "criteria": [
+    "a wave travels from base to tip of a chain (antenna, tail, cloth)",
+    "the tip lags the base by a consistent phase",
+    "the motion settles with damping, not a cut"
+   ],
+   "prereqs": [
+    "secondary-overlap"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "walk-weight",
+   "name": "Walks with weight and gait",
+   "mastery": 0,
+   "criteria": [
+    "the contact, down, passing and up positions land on beat",
+    "weight shows in the down position and the hip and head bob",
+    "six-legged subjects move in alternating tripods"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "lip-sync-visemes",
+   "name": "Lip sync with mouth shapes",
+   "mastery": 0,
+   "criteria": [
+    "mouth shapes follow phonemes from word timings, not loudness only",
+    "closed shapes (M, B, P) land on their frames",
+    "shapes lead the sound by 1-2 frames"
+   ],
+   "prereqs": [
+    "face-forms"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "multiplane-depth",
+   "name": "Multiplane depth",
+   "mastery": 0,
+   "criteria": [
+    "at least three layers move at speeds set by their depth during pushes and pans",
+    "near layers blur or darken, far layers haze",
+    "no layer slides against its own contact shadow"
+   ],
+   "prereqs": [
+    "camera-grammar"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "music-accent-sync",
+   "name": "Music and accent sync",
+   "mastery": 0,
+   "criteria": [
+    "hits land on the beat grid or a sound accent within 1 frame",
+    "holds and moves follow the phrase length",
+    "sync points are listed in the cue sheet before animating"
+   ],
+   "prereqs": [
+    "timing-spacing"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "character-design",
+   "name": "Character design and appeal",
+   "mastery": 0,
+   "criteria": [
+    "a clear shape language that matches the personality",
+    "the design reads at thumbnail size",
+    "a costume or detail that tells the role without words"
+   ],
+   "prereqs": [
+    "face-forms"
+   ],
+   "refs": [],
+   "evidence": [
+    "classical-principles audit (Walsh 2006, The Illusion of Life interactive edition), entertainment-studio/references/classical-principles.md"
+   ],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "cross-shot-continuity",
+   "name": "Character and prop continuity across cuts",
+   "mastery": 0,
+   "criteria": [
+    "before, action, and settled frames preserve the character's defining silhouette and materials",
+    "the outgoing and incoming frames agree about prop ownership, the support foot, and screen direction",
+    "any deliberate wardrobe or lighting change is explained by the story and reads on a phone"
+   ],
+   "prereqs": ["character-design", "camera-grammar"],
+   "refs": ["docs/CREATIVE_STUDIO_ARCHITECTURE.md"],
+   "evidence": [],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "product-reveal",
+   "name": "Product reveal through visible action",
+   "kind": "story",
+   "mastery": 0,
+   "criteria": [
+    "the opening names an audience need that is visible in the action",
+    "the reveal makes a specific product benefit clear through a cause-and-effect beat",
+    "the viewer has time to read the benefit and final brand cue at playback speed"
+   ],
+   "prereqs": ["setup-payoff", "hook-cold-open"],
+   "refs": ["docs/CREATIVE_STUDIO_ARCHITECTURE.md"],
+   "evidence": [],
+   "next_review": "2026-12-01"
+  },
+  {
+   "id": "story-loop",
+   "name": "Story loop: stakes, question, twist, rehook",
+   "mastery": 0,
+   "criteria": [
+    "stakes name someone to root for, what is at risk, and why it matters now, within the first 20% of the runtime",
+    "one big question is stated or unmistakable right after the stakes",
+    "the twist contradicts the honest common guess and is a verified fact",
+    "every answer is followed by a new question until the final recap",
+    "joints are marked: numbered beats or a visible progress device, and a short pause before each"
+   ],
+   "prereqs": [
+    "hook-cold-open",
+    "curiosity-mystery"
+   ],
+   "refs": [
+    "reference-ig-13"
+   ],
+   "evidence": [
+    "reference-ig-13 study 2026-11-30: transcript, beat timings, motion (1 cut in 63 s, 3.4 words/s)"
+   ],
+   "next_review": "2026-12-01"
+  }
+ ]
+}

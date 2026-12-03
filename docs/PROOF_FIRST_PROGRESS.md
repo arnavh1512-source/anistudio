@@ -1,0 +1,59 @@
+# FounderNotes proof-first progress
+
+| Milestone | State | Resume point |
+|---|---|---|
+| M0 Baseline and merge hygiene | Verified | [Full suite and render smoke](https://github.com/arnavh1512-source/foundernotes/actions/runs/46583742739) and [creative proofs](https://github.com/arnavh1512-source/foundernotes/actions/runs/46583742840) passed. |
+| M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
+| M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
+| M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
+| M4 One reference episode | Awaiting owner go | Produce and review the original 2D stick-character episode. |
+
+## M0 baseline, 2026-12-01
+
+Integration branch `codex/proof-first-integration` started at `main` (`fb0505a`). PR #21 (`fb33fd4`, 88 commits) and then PR #22 (`e1cf847`, 16 more commits) fast-forwarded in that order. Both source PRs were open at audit time. The worktree required zero conflict resolutions. The unfinished local 3D character work is outside this branch. The upgrade's hero format is original 2D stick-character Entertainment IP.
+
+The checked-in source studies contain 16 prior and 15 later repository reviews. There are 20 top-level skills. The overlap map belongs to M1. `CLAUDE.md` measured 27,410 bytes and `.claude/memory/positive_recipes.md` measured 49,375 bytes in the Windows checkout. The checked-in production and evaluation ledgers each have zero entries. No owner-approved reference episode was evidenced in the audited records.
+
+## M0 verification
+
+| Check | Result |
+|---|---|
+| `python tools/run_full_suite.py` | 478 passed, 0 failed, 0 skipped. Includes 438 unittest cases, four cutout script checks and 36 Node tests. |
+| Entertainment Studio browser smoke | 5.2-second fixture exported. 22 precheck frames, 8/8 matched cue events, and one of two picture clips reused after a shot edit. Both builds passed QC. The timed repeat took 176.3 seconds end to end and ran concurrently with the full suite. |
+| Existing extra CI checks | Real-video decode, streaming QC structure and Python compilation passed locally. |
+
+Local environment used Windows, Python 3.11.9, Node 24.14.0, FFmpeg and installed Chrome. Test dependencies enabled the optional SDK and JSON Schema cases. M0's Python QC workflow now runs the shared full suite and keeps the render smoke as a separate step. Existing proof render workflows stay in place. The local logs are `foundernotes-m0-full-suite.log` and `foundernotes-m0-render-smoke.log` in the task outputs. For hosted evidence, check the [integration branch runs](https://github.com/arnavh1512-source/foundernotes/actions?query=branch%3Acodex%2Fproof-first-integration).
+
+The smoke verifies render, review, audio-onset matching and export. Motion standards against the hero reference, review quality and owner approval are still open.
+
+## M1 consolidation, 2026-12-01
+
+[Studio Motion](../.claude/skills/studio-motion/SKILL.md) routes all six motion guides without changing their commands. Its [skill map](../.claude/skills/studio-motion/references/skill-map.md) covers 20 existing top-level skills and the new router. The [craft reference](../.claude/skills/studio-motion/references/motion-craft.md) brings together direction, acting, composition and seekable motion with source and license links.
+
+Root `CLAUDE.md` is 5,493 bytes in the Windows checkout, down from 27,410. The previous detailed rules are preserved in the linked reference. The active recipe file is 27,195 bytes, down from 49,375. All 52 original entry bodies were checked against the M0 commit. Thirty-one remain in the active file and 21 are preserved in the attempts archive. The existing lesson recorder and both production ledgers retain their current behavior.
+
+The owner approved demoting `motion-design` and `stickman-video-director`. Their full documents moved unchanged to `GUIDE.md`. The same names remain callable as explicit Claude commands that route through Studio Motion. Source notes, licenses and the four other motion skills are unchanged. The upstream tools previously documented as unavailable remain outside the repo.
+
+Local regression verification passed all 478 checks, matching M0, with zero failures or skips. All 82 local routing links resolved. M1 changed documentation and routing guidance, so it introduced no new shot render, revision or cache measurements. The branch's existing CI still runs the full suite and browser smoke.
+
+## M2 quality gates, 2026-12-01
+
+The [Entertainment IP gate plan](../.claude/skills/entertainment-studio/references/quality-gates.md) connects each shot to a hashed reference and allows per-shot overrides. Export verifies the encoded take and current plan. Declared holds go to human review.
+
+| Encoded fixture | Measured result |
+|---|---|
+| Late cue | +40 ms exceeded the 30 ms shot limit (reference default 55 ms). Blocked. |
+| Sliding support foot | 3.84 decoded pixels exceeded the 2 px limit. Blocked. |
+| Frozen, undeclared | Sustained frozen steps outside a declared hold. Blocked. |
+| Truncated video | 24 of 36 expected frames. Blocked. |
+| Identity changed mid-shot | Required character color disappeared during the visible interval. Blocked. |
+| Good take | Passed and exported. |
+| Same frozen media declared as a deliberate hold | Sent for human review and exported as an animatic. |
+
+The controlled proof also recorded a missing take, a valid hash-bound lesson, and a rejected lesson with the wrong hash. Each ledger contained the same 10 attempts. The proof did not set production approval or mastery. These fixtures verify the gate behavior. Production threshold calibration still requires the actual hero reference and shots.
+
+## M3 runtime registry, 2026-12-01
+
+Native Windows completed a 5.2-second, 1080×1920 stick-engine fixture at 30 fps. Both builds passed QC. Editing one shot reused the other clip. The first mix matched 7 of 8 foley events. The audio-only retest matched all 8 and reused both shots. A local Flite input verified the existing WAV path through narration assembly and episode export. Voicebox was unavailable locally and WSL lacked the native render dependencies. Both paths have documented local fallbacks.
+
+All 479 local regression checks passed. The runtime probe, retest, both review ledgers and temporary-audio MP4s are in the task outputs under `foundernotes-m3-*`. The runtime test made no creative or production approval. Episode-scale throughput, actual hero thresholds, and dialogue quality remain unverified. M4 waits for the next owner go.

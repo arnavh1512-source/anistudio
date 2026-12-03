@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Beat Relay</title>
+<style>html,body{margin:0;overflow:hidden;background:#152123}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas width="960" height="540" aria-label="Five lanterns pass a pulse around a broken circuit"></canvas>
+<script>
+const c = document.querySelector('canvas').getContext('2d');
+const stations = [[143,319],[282,198],[451,154],[634,208],[796,326]];
+const route = [0,1,2,3,4,3,2,1,0,1,2,3,4,4,3,2,1,0,4];
+const contacts = [1.5,3,4.5,6,7.5,9,10.5,12,13.5,15,16.5,18,19.5,21,22.5,24,25.5,27,28.5];
+const warm = '#ffca70', mint = '#8de9cd';
+function line(points, color, width) {
+  c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(...points[0]); for (const p of points.slice(1)) c.lineTo(...p); c.stroke();
+}
+function disc(x,y,r,color) {
+  c.fillStyle = color; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+}
+window.MOTION = {width:960,height:540,fps:30,duration:30};
+window.seek = t => {
+  c.fillStyle = '#152123'; c.fillRect(0,0,960,540);
+  c.fillStyle = '#dcf0e6'; c.font = '700 46px Arial'; c.fillText('Beat Relay',56,76);
+  const closed = t >= 27;
+  line(stations,'#3b5657',5);
+  const bridge = [[143,319],[323,413],[634,421],[796,326]];
+  if (closed) line(bridge,'#58b9ad',4);
+  else {
+    line(bridge.slice(0,2),'#344a4c',4); line(bridge.slice(2),'#344a4c',4);
+  }
+  const last = contacts.findLastIndex(s => s <= t);
+  const current = last < 0 ? 0 : route[last];
+  const next = Math.min(last+1,contacts.length-1);
+  const arrival = contacts[next];
+  const strength = last < 0 ? 0 : Math.max(0,1-(t-contacts[last])/.32);
+  stations.forEach(([x,y],i) => {
+    disc(x,y,37,'#263d3f');
+    disc(x,y,24,i===current ? mint : '#548680');
+    if (i===current && strength>0) {
+      c.globalAlpha = strength;
+      disc(x,y,37+16*(1-strength),warm);
+      c.globalAlpha = 1;
+      disc(x,y,18,'#f9edcb');
+    }
+  });
+  if (t >= arrival-.45 && t < arrival) {
+    const from = stations[current], to = stations[route[next]];
+    const k = (t-arrival+.45)/.45;
+    if (route[next] !== current) {
+      const arc = closed && next===18 ? 151*Math.sin(Math.PI*k) : -48*Math.sin(Math.PI*k);
+      disc(from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k+arc,10,warm);
+    }
+  }
+  c.font = '26px Arial'; c.fillStyle = '#b4d4ca';
+  c.fillText(t < 8 ? 'Send a pulse down the line.' : t < 20 ? 'The gap sends it back.' : t < 27 ? 'Try the other way.' : 'Bridge the gap. Let it through.',56,484);
+};
+window.seek(0);
+</script></html>

@@ -1,5 +1,7 @@
 # Pixel Art
 
+**Engine (use this, not the starter code):** `.claude/skills/entertainment-studio/engine/pixel.js` with `pixelStage`, palettes, dither, `P.quantize`, the pixel font and, for inside-the-body explainers, the reference look (`pxSkinSection`, cell sprites, playback chip, labels, dives that scale the pixels). Rules and measurements: `.claude/skills/entertainment-studio/references/pixel-style.md`.
+
 The look of a 16-bit console game: every shape is made of real, square pixels.
 
 ## Must have

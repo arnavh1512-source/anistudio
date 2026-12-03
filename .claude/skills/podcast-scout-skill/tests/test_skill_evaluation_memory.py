@@ -3,11 +3,13 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(BASE))
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, BASE / (name + ".py"))
