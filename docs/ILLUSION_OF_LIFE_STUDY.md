@@ -8,7 +8,7 @@ checklist), the "Disney Sounds" chapter (bar sheets, the metronome, surprise acc
 (using filmed reference), the story chapter's guidelines, the end of chapter 16 (expressions, sync, blinks) and the
 opening of chapter 17 (acting). Not read: the history chapters, character development, effects, the later films.
 
-Status: **studied, not yet tested.** Nothing below is a verified lesson until a drill shows it working, so nothing
+Status (updated after the full read below): **studied, not yet tested.** Nothing below is a verified lesson until a drill shows it working, so nothing
 went into `record_lesson.py`.
 
 ## What the book says, and what it means for Bass Drop
@@ -320,3 +320,246 @@ These are the working model notes the animators were given. What we take:
   to a yell on the same reel". **Use:** the polite thud right after the BOOM needs a deliberate level and a gap.
 - **Test a special visual effect early** (the lab couldn't fix colors after the fact).
 - **Everyone who works on a film should feel it's their character**, or the care won't be there.
+
+## Chapter 9, Our Procedures, complete (lines 7437–9760)
+
+- **A story sketch is not geography, continuity or a diagram;** it shows character, attitude, feelings and
+  entertainment. **Use:** the step-3 storyboard stills must each show Dev's attitude, not just where he stands.
+- **Layout rules** (from notes pinned to the layout men's desks, paraphrased):
+  - one quick look is all the audience gets, so each shot must read like a poster;
+  - fancy rendering can't save a poor idea;
+  - **keep screen directions clear**, "your biggest headache" (Snow White ran left while the dwarfs came downstairs
+    to the right, and the audience saw them going opposite ways);
+  - **mood comes from timing and movement:** sad or quiet = long scenes and slow moves; happy or excited = short
+    scenes, fast cuts, quicker moves.
+
+  **Use:** fix the geography once in an establishing shot (wall and venue on one side, shelf above, stove and pot on
+  the other) and keep it in every shot. L05 and L08 can cut faster; L06 holds longer.
+- **The story reel (animatic) changes everything:** adding time shows which gags are over-built and which race past
+  before anyone grasps them. **Use:** after the stills, cut them into a timed story reel on the 100 BPM guide track
+  before animating r10 (it's cheap and catches timing problems early).
+- **The pose test:** shoot only the key poses, each held 4–24 frames (24 fps), to see if the action is strong enough
+  and the timing right. A warning: Fred Moore's Dopey scene was funnier as a crisp pose test than it ever was fully
+  animated; the inbetweens took the sparkle out. **Use:** pose-test the groove before animating it fully: hand-made
+  keys snapped onto the beat. If the pose test reads, animate between the keys while keeping the snap (short
+  transitions, long holds near the keys).
+- **The work reel:** judge a scene in continuity with its neighbors; a dull scene may be exactly the quiet a moment
+  needs.
+- **"You've got to find what's working, not what you thought would work, and not what's in your heart, but what's up
+  on the screen"** (Woolie Reitherman). The Rescuers' makers expected the villains to carry it; in the first full cut,
+  the only thing anyone cared about was the little girl, so they rebuilt around her.
+- **Diagnose the real cause:** in early tests, when the characterization was weak the drawing got blamed, and when the
+  business was weak the characterization got blamed. "I can't make a drawing until I know what I'm trying to draw."
+- **Seven steps for animating a scene** (paraphrased): (1) *Think*: why is this scene in the picture, what's the
+  entertainment, and don't start until the idea is worked out; (2) *Thumbnails*: test staging and cutting (which
+  character the camera is on, two-shot or long shot or close-up, avoid too many flat-on scenes, change angle only when
+  it helps); (3) *Mechanics*: match the perspective, check scale; (4) solve special drawing problems before going on;
+  (5) double-check the layout leaves room for the action; (6) draw the keys full size; (7) then "put the juice in":
+  timing, expressions, the drawings that give life.
+- **Act it out:** directors and animators physically acted scenes out (a director boxing an animator against the
+  wall to time a horse fighting a donkey). **Use:** I can't act, but I can pose-test against the click track.
+- **Pictures were never made start to finish;** they started with the sequence that best found the characters.
+  "On every picture, you're in a learning process."
+
+## Chapter 10, How to Get It on the Screen, complete (lines 9760–11887)
+
+- **The background stages the character first;** it can be dramatic, but nothing behind the actor may distract: no
+  busy shapes, strong contrasts or competing colors where the action is. Options: design around the path of action, or
+  hold everything down so the actor works in a "pool of light". **A close-up needs a simpler background than the long
+  shot it cuts from.** **Use:** the kitchen wall behind Dev in the groove and freeze stays plain; the shelf and jar are
+  the only detail above him.
+- **Effects must stay subordinate.** An effects animator remembered "discovering water": "You guys did a wonderful job
+  on the character animation, and I came along with a splash and destroyed you!" **Use:** dust and shelf shake support
+  the thud; they must never take the eye from Dev or the jar (see the chapter 12 note).
+- **Contact shadows anchor a character;** without some contact with the ground, characters float however much weight is
+  animated. **Use:** check Dev has a ground contact cue (a shadow or the floor line) in every shot, especially the hop
+  and the groove.
+- **Speed lines drawn as after-images "looked more like spaghetti trailing the limb than a true blur".** **Use:** a
+  caution for our arc trails: keep them short, faint and only on the fastest moves.
+- **Don't move everything the same amount at the same speed** (water done that way got a mechanical rhythm that "killed
+  any feeling of realism"). **Use:** vary the dust particles, the shelf items' jolts and the jar's creep per thud.
+- **Walt noticed weight even in bubbles** ("the others look too heavy; the bubbles should be full of air").
+- **Color sets mood and personality;** **black on screen is a hole that sucks the life out of an object**, and dark
+  details vanish against dark backgrounds (Captain Hook's hair). **Use:** keep Dev's line contrast against every
+  background, including the darker venue-side wall.
+- **A repeated cycle magnifies any small error** (a walk-off made by repeating one step turned a tiny limp into a
+  character who seemed injured). **Use:** if the groove reuses a cycle, review one cycle frame by frame first; any flaw
+  repeats on every beat.
+- The rest is production history (the dwarfs' cottage model, multiplane shots, Technicolor limits, ink and paint, the
+  Xerox process), read and not applied.
+
+## Chapter 4, Discovery 1934–1936, complete (lines 2804–3919)
+
+- **"Almost all actions start with the hips,"** usually with a small drop (using gravity to get going), then a turn,
+  tilt or wind-up, then a whiplash through the rest of the body. Seen first in pitchers and golfers, then in anyone
+  starting to walk or pick something up. **Use:** the groove's drop and rise start at the hips and whip up through the
+  chest to the head (the head arrives last); the get-up starts with a hip move; the leap's wind-up starts with a hip
+  drop.
+- **Balance follows the turn** (a horse turning left is steadier leading with the left foot).
+- **Plan the layout so the action fits** (the China Shop door opened inward onto the old man's feet, and he shuffled
+  for ages to get out). **Use:** check the kitchen layout leaves room for the run-in, the crash and the pot behind him.
+- **No character in a scene without a reason; never leave a scene at the continuity level.**
+- **The first time a character "thought" on screen:** Pluto looking into the camera and snorting (1930).
+- **Don't explain; start with entertaining business** (The Band Concert has no explanation of who anyone is).
+- **"Never make a small change. When they ask for a change, they're thinking of a big one."** (Ham Luske to young
+  animators.) **This explains our groove attempts:** attempt 2 to 3 changed numbers by small amounts (7 % to 12 %
+  drop, ×1.4 pop). The next attempt must be a different approach, not a nudge.
+- **Straight-ahead without solid key drawings gives mushy, indecisive action** ("the next drawing will have it" — it
+  never does). The cure is to strengthen each key drawing before going on. **Use:** key poses first.
+- **Too many characters divides the audience's interest** and costs money. Bass Drop has three: Dev, the wall and the
+  jar. Keep it that way.
+- **Preparation in story is the cheapest place to fix things;** fixing in animation means redoing scenes.
+- **Straight voices demand straight action; there's nothing to caricature.** (Our equivalent: realistic capture motion.)
+
+## Chapter 5, Cartoon Comes of Age, complete (lines 3919–4905)
+
+- **"The mind is the pilot. We think of things before the body does them."** (Walt.) **Use:** before each try, a
+  visible thought (he sizes up the jar) and then the action.
+- **Never a complete stop** (Fergy's singing fish: when one part held, another moved). Walt: a full stop is "the worst
+  thing... your character goes dead and it looks like a drawing". Pairs with the moving hold.
+- **Sharing the reaction with the audience:** Pluto looking into the camera to show what he feels came from
+  vaudeville comics. **Option for the owner:** one glance to camera (for example after the plop) is a classic device.
+  Noted only; not added.
+- **The flypaper sequence:** each "hold expression" after a surprise action was planned to show a definite attitude,
+  and each small climax built to a better surprise. "You can take the same gag without the dog's thoughts or emotions,
+  just doing it mechanically, and it wouldn't be funny."
+- **Two working styles:** Fergy roughed fast (a circle and two lines) to test early and stay flexible; Ham planned the
+  whole scene before drawing, then pushed: **"There must be some way to exaggerate this pose,"** always one drawing
+  stronger than the story sketch asked. **Ham's penguin:** the first test had good anticipation and follow-through but
+  lacked accent; the second pushed the tail flip further and added a slide backward, and it became pert and funny.
+- **Max Hare (The Tortoise and the Hare):** zipped from pose to pose with moving holds; timing defined the personality.
+- **"Life with the dull spots cut out":** cartoon actors are more rehearsed and efficient than real people; their
+  thinking is quicker; uninteresting moves between situations are skipped. **Use:** Dev never takes a wasted step.
+- **Tell the actor what to do, not how;** when a movement is thin, invent business (the live-action Blue Fairy could
+  only lean forward and back until it got funny). **Pick reference takes for the action, not the face.**
+- **"If you are going to show something, don't do it halfway!"**
+- **Softness comes from fewer lines and fuller shapes** (the Snow White rabbits).
+- **Staggers and vibrations** (the chapter's chart): a stagger timing (frames 3-4-5, 4-5-6, 5-6-7...) gives tension
+  with progress, for pulls, pushes and the end of a strong take. A vibration uses multiple images around one position,
+  **never two in the same place on successive frames** or the eye sees a stop. Alternating two extremes (odd frames
+  one, even frames the other) gives a shimmering take. **Use:** the brace in L06 (a tension stagger), and Dev's take at
+  the BOOM.
+
+## Chapter 3, opening (lines ~1630–1700), and chapter 6, rest (lines 5340–5806)
+
+- **Rubber hose vs drawing** (ch. 3 opening): early figures had garden-hose limbs, loose and charming but not what Walt
+  wanted: "Doesn't that camel have a knee or an ankle? Get some straight lines in there... get rid of limp noodles."
+  With the assistants' "straights and curves" sheet (ch. 9): the fleshy side of a bent limb curves, the bony side
+  pulls straight. **Use:** our curved limbs should pair a curve against a straight (a straighter shin against a curved
+  calf), not curve both sides; this is the same lesson as Goofy's "breaks in the joints".
+- **Bill Tytla on Doc's pompous pose:** "His pose is a reaction to something... otherwise you are just making a
+  drawing." **Use:** every key pose of Dev is a reaction to something (the thud, the jar, the silence).
+- **The nervous half gesture** (Walt's note on Doc's "Come on, hen... men, follow me"): a broad gesture on the wrong
+  word as if it's right, a quick half gesture on the mistake, then a broad gesture on the correction. A model for small
+  hesitations: Dev's shrug in L06 could start, half-stop, then finish.
+- **Tytla animated in layers** (head, body, hands and drapery each in a different color) and only drew the full figure
+  once each part worked. That's our layered rig approach, and it confirms building the groove part by part.
+- **No stock moves:** "Stock methods of doing things are careless animation"; every character should walk and move in
+  his own way. **An animator's duty:** take a dry piece of business and make it alive. Tytla's list of components:
+  inner feeling, clear acting, personality, thought shown by expression changes, analysis, clear staging, composition,
+  timing, solid and powerful drawing, strength in movement, imagination.
+- **After a distortion, always come back to the original shape** (volume and model stay constant).
+
+## Chapter 7, Hyperion: The Explosion, complete (lines 5806–6682)
+
+- **"Life must be in every drawing. There should be no drawings that merely move the character from one spot to the
+  next."** Animation comes from *animus*, life, not from movement. The animator has to live inside the character.
+- **The gag-drawing culture trained staging:** if a gag drawing didn't read instantly, nobody laughed, a faster lesson
+  than waiting weeks for film. **Use:** every storyboard still should read in one look, like a gag cartoon.
+- **Bill Roberts' maxim: never lose the personality of the character in a long shot or a wild action.** **Use:** the
+  run-in, leap and crash keep Dev's attitude, not just mechanics.
+- The rest is studio history (the sprawl of the Hyperion buildings, practical jokes, unit managers, the bonus system
+  that rewarded speed over quality), read and not applied.
+
+## Chapter 8, Burbank and the Nine Old Men, complete (lines 6682–7437)
+
+- **One animator for all characters in a scene** made character relationships possible (Bambi and Thumper on the ice);
+  split-second reactions between characters can't be co-animated. Our single engine already works this way: Dev, the
+  jar and the wall are timed together.
+- **Changes made after living with a scene often bring it to life.**
+- **"Do not confuse action with acting"** (a panicking Pinocchio animated too violently would lose the drama) and
+  **"Do not confuse subtlety with vagueness"** (a quiet move still needs clear definition). **Use:** the freeze is
+  subtle, not vague; the BOOM reaction is acting, not just a flail.
+- **"Every drawing in the scene must show the attitude and the acting,"** not only the movement as a whole.
+- **Texture:** measured, precise steps, then an unexpected whirl and accusing point (Mr. Toad's scene). **"Don't be
+  broad when there is no reason"** (Walt), which made Madam Mim's wild outbursts stand out against her restraint.
+- **Draw the eye to the key action** (the Sheriff flips a coin before pocketing it so the audience sees it).
+- **Borrow timing from another creature** (Les Clark timed the Sugar Plum Fairies like hummingbirds).
+- **A character placed high on the screen looks big and powerful.** **Use:** keep the wall and shelf high in the frame
+  so the venue's side feels big.
+- **Look for things live action can't do** (the wizards' duel). Animation's strength is caricature and transformation.
+
+## Front matter and chapter 1, An Art Form Is Born, complete (lines 1–962)
+
+- The authors say the craft "cannot be learned by just reading a book, and not overnight". That's the owner's rule
+  (learn, then drill, then produce) in their words.
+- **The animator is the actor.** Our tools are symbols of feeling older than speech: posture, gesture, touch. Chimps
+  greet a top-ranking male by bowing or touching him with outstretched hands. **Use:** Dev's bow to the wall is one of
+  these ancient, universal signs of deference; it will read without words.
+- **Symbols are ambiguous on their own** (drooped shoulders can mean sad, tired or discouraged); the situation pins down
+  the meaning.
+- **Audience involvement:** start from something familiar; the audience then feels more than we can draw ("they will
+  make our little character sadder than we could ever draw him").
+- **Personality shows in the reaction to an unexpected change** (a golfer misses the ball: Donald rages at the ball, a
+  nervous man breaks his club, a slumping amateur is dejected). **Use:** Dev's reactions to the thud answer, the
+  silence and the BOOM are where his personality shows; plan each as *his* reaction.
+- **Make the audience feel, not just appreciate** ("not 'isn't he cute?' but really feel something of what the
+  character feels").
+
+## Chapter 2, The Early Days 1923–1933, complete (lines 962–1640)
+
+- **"Story business must call for good animation, or there will be no well-animated scenes."**
+- **The personality of the gag's victim decides how funny it is:** a dignified man slipping on a banana peel is funny;
+  a man who is down and out is not. **Use:** Dev must be a bit serious and self-important about his cooking (not
+  pathetic) so his defeat by the wall and his detour into dancing are funny rather than sad.
+- **Build on a gag and let the situation develop** instead of rushing to the next one; **what really gets the audience
+  is knowing how the character feels** (looks at the camera, the slow burn, the helpless stare).
+- **Chaplin made himself one of the audience**, sharing everything with them, from delight to distress.
+- **Flowing line:** when each drawing's lines followed through into the next, the action suddenly became smooth.
+- **Weight is not size;** it lives in the timing and in how far and how fluidly a thing moves.
+- **"Your guy just moves in and he's there... I don't see him do anything. We oughta be looking for entertaining
+  ways of doing things. We're not copying nature!"** (Walt).
+- **The signs on the walls** (paraphrased lightly): "Don't confuse them; keep it simple." **"Too much action spoils
+  the acting."** "Mushy action makes a mushy statement." **"Say something. Be brave."** "Why would anyone want to look
+  at that?" **Use (the groove):** the groove must say one thing (he's lost in it), with bold, clean beats, not a busy
+  wiggle.
+- **Rough first, clean later:** rough animation had more vitality; quick pencil tests let animators correct early.
+- **"Rolling" the drawings:** animators checked drawings 12 frames apart and felt the action in their own bodies.
+  **Use:** in frame review, compare frames one beat (18 frames) apart, not only neighbors.
+- **The preview on the sidewalk:** after each preview, the staff dissected what went over and what missed: "the
+  undeniable harshness of what was". **Use:** the owner's viewing is our preview; I report measurements, the owner
+  judges.
+- **Ripple action:** a tail follows a flowing path charted in advance (each drawing a step along the same curve).
+  **Use:** the apron and loose arms in the groove follow a charted ripple, not random springs.
+
+---
+
+## Coverage
+
+The whole OCR text (24,146 non-blank lines) has now been read: front matter, chapters 1–18 and the appendices. Pages
+that are mostly pictures came through as captions only, and the OCR mangles some margins, so a few sentences are
+partial. Nothing above has been tested yet; each item becomes a verified lesson only after a drill shows it working.
+
+## The ten changes to the Bass Drop plan, from the whole book
+
+1. **Groove: stop copying the capture.** Use it only for timing; pose the keys by hand in caricatured shapes, start
+   each move from the hips, hips and knees on every beat with arms and shoulders on every second beat (two speeds, no
+   twins), make it one clear statement ("too much action spoils the acting"), and make a big change rather than a small
+   nudge.
+2. **Pose test before animating:** shoot the hand-made keys snapped to the 100 BPM click and check they read.
+3. **Sync:** put extremes 3–4 frames (30 fps) before each thud (the studio's "picture ahead of sound"), tested
+   against on-the-beat; the owner judges.
+4. **The freeze is a moving hold:** head and torso stop dead, arms settle late, then single small changes (a blink,
+   eyes up, the brace with a tension stagger, a half-started shrug), each under ~1.7 s.
+5. **The BOOM lands off the beat**, after the silence has erased the grid. The jar flies on a real weighted arc.
+6. **"Gets the idea" (L04):** head still, jar-wall-jar in clear hops with a pause at each end, one quick change for
+   the realization, then the get-up. If it doesn't read, change the staging, not the acting demand.
+7. **Write Dev's character sheet first** (self-image: a serious, capable cook who gets carried away by rhythm), so
+   every reaction is his.
+8. **Build the 40 s thud and bass guide track first** and animate to it; storyboard stills cut into a timed story
+   reel on that track.
+9. **Staging:** one establishing geography kept in every shot (wall and shelf high on one side, stove and pot on the
+   other); plain background behind the groove; effects (dust, shake) never cover Dev or the jar; a small camera jar
+   scaled to each thud.
+10. **Review:** check frames a beat apart, check one groove cycle frame by frame (repeated cycles magnify flaws), use
+    Fred Moore's checklist, and keep "action vs acting" and "subtle vs vague" in mind.
