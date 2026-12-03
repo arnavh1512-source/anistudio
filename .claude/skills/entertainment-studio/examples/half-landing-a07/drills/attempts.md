@@ -35,3 +35,7 @@ Three rendered attempts reached: stopped for the owner's direction before attemp
 Recorded as owner feedback on the drill, not mastery or production approval. The groove's motion design (attempt 4)
 is kept as the basis for r10. Still open: which sync reads right (on the thud or 4 frames early), and my own notes
 above (profile staging, the goalkeeper silhouette, locked legs at the top of the rise), which the owner has not ruled on.
+
+**Owner choice (2026-12-03):** "I liked the mid part more than the other two", i.e. D02, **the extreme on the thud
+(lead 0)**, over the pose test and the 4-frame lead. r10 uses lead 0. Owner asked for the two small fixes (a knee bend
+kept at the top of the rise; head tipped further back): code edited, not yet rendered.

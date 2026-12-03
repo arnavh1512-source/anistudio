@@ -21,7 +21,7 @@ const HIP_H = 256, AN_H = 22, FOOT = 26, STANCE = 62;
 const beatK = t => { if (t < 0) return 0; const u = t % BEAT; return u < .033 ? u / .033 : Math.exp(-(u - .033) / .11) };   // the thud's visible jolt
 const ease = k => k * k * (3 - 2 * k);
 // one beat of the hip drop, u = time since the extreme (0 .. BEAT): 1 = all the way down, negative = up past neutral
-const DROP_KEYS = [[0, 1], [.1, .85], [.38, -.25], [.47, -.15], [.6, 1]];
+const DROP_KEYS = [[0, 1], [.1, .85], [.38, -.1], [.47, -.05], [.6, 1]];   // owner fix: a smaller overshoot, so the legs keep a bend at the top
 function dropAt(u) { u = ((u % BEAT) + BEAT) % BEAT; for (let i = 0; i < DROP_KEYS.length - 1; i++) { const [a, va] = DROP_KEYS[i], [b, vb] = DROP_KEYS[i + 1];
     if (u <= b) { const k = (u - a) / (b - a), e = i === DROP_KEYS.length - 2 ? k * k * k : ease(k); return va + (vb - va) * e } } return 1 }   // the last segment accelerates: a snap into the beat
 const dirUp = a => [Math.sin(a), -Math.cos(a)], dirDown = a => [F * Math.sin(a), Math.cos(a)];
@@ -48,14 +48,14 @@ const pmix = (a, b, k) => typeof a === 'number' ? a + (b - a) * k : Object.fromE
 // guards at the chest), one knee deeper than the other: no twins
 const GOALIE = { hx: 0, hy: 46, lean: .22, roll: -.04, bend: .05, nod: -.42, heelR: 0, heelL: 0, stanceR: 68, stanceL: -58,
   armR: { s: 1.15, e: .35 }, armL: { s: .55, e: 1.25 } };
-const LOOSE = { hx: 0, hy: 8, lean: .05, roll: 0, bend: .02, nod: -.18, heelR: 0, heelL: 0, stanceR: 68, stanceL: -58,
+const LOOSE = { hx: 0, hy: 14, lean: .05, roll: 0, bend: .02, nod: -.18, heelR: 0, heelL: 0, stanceR: 68, stanceL: -58,
   armR: { s: .25, e: .55 }, armL: { s: .15, e: 1.05 } };
 // the groove at time tt (tt = t + lead, so the extreme lands lead frames before the thud), with stage weights
 function groovePose(t, lead) { const tt = t + lead, n = Math.floor(tt / BEAT + 1e-6), u = tt - n * BEAT, ph = Math.PI * tt / BEAT;
   const sHead = ease(Math.min(1, Math.max(0, (t - T_HEAD + .15) / .3))), sSh = ease(Math.min(1, Math.max(0, (t - T_SH + .15) / .3))),
         sFull = ease(Math.min(1, Math.max(0, (t - T_FULL + .15) / .45))), base = pmix(GOALIE, LOOSE, sSh * .6 + sFull * .4);
   const p = JSON.parse(JSON.stringify(base)), d = dropAt(u), dh = dropAt(u - .1), side = Math.cos(ph);   // dh: the head's drop, 3 frames late (the whip)
-  p.nod += .26 * dh * sHead - .22 * sFull;                                       // head bob from stage 1; tipped back, lost in it, in the full groove
+  p.nod += .26 * dh * sHead - .42 * sFull;   // owner fix: tipped further back                                       // head bob from stage 1; tipped back, lost in it, in the full groove
   p.roll += -.11 * side * sSh; p.bend += .1 * dropAt(u - .05) * sSh;            // shoulders counter the hips; the chest follows the hips 1-2 frames late
   p.hy += (14 * d * sSh) + (62 * d * sFull);                                     // knees: a little with the shoulders, the full 12 % drop in the groove
   p.hx += 26 * side * sFull; p.lean += .14 * d * sFull;                           // weight side to side on the beat, through the middle on the rise (an arc)
