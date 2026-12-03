@@ -150,3 +150,5 @@ Unproven: whether the hop, the run and S05 read at full speed (frames only); whe
 smear that shows on the hop landing (10.95 s) and the S05 snap (11.9 s).
 
 **Owner, 2026-12-03:** "R6c is better" (ledger 23209f3d3aa74a1a92b273394668cd71). Recorded as a preference for r6C, not production approval. Open: whether the gag is funny; M4 approval.
+
+**Owner, 2026-12-03, on r6C:** "Its not funny but its good animation with the sounds" (ledger a692b9f69bdb4cbfb5fb54defe27546c). Story/gag: failed. Animation with sound: good. M4 is not approved.

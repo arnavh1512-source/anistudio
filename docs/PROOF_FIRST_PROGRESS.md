@@ -96,3 +96,5 @@ audit 0/1,080, gate needs_review with 0 blocking, 34/35 sounds within 50 ms, -23
 Waiting for the owner's review of r6; nothing production-approved.
 
 Owner, 2026-12-03: "R6c is better". r6C is the current best take; M4 still awaits the owner's funny verdict and approval.
+
+Owner verdict on r6C: not funny; good animation with the sounds. M4 not approved; the gag is the open problem.
