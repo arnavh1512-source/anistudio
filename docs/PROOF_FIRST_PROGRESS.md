@@ -6,7 +6,7 @@
 | M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
 | M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
 | M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
-| M4 One reference episode | Approved, craft only (owner, 2026-12-03) | Half Landing A07 "Top Shelf" r6C (SHA-256 dd6827f5f59f9680...): animation with sound approved by the owner. Story not approved: the owner found the gag not funny. Not mastered. [Evaluation](m4/A07-evaluation.md). Next: owner's go for M5 or a backlog item. |
+| M4 One reference episode | Approved, craft only (owner, 2026-12-03) | Half Landing A07 "Top Shelf" r9C (SHA-256 eec8866ae8c4fd66...): animation with sound approved by the owner (replaces r6C; Alan Becker references applied). Story not approved: not funny. Not mastered. [Evaluation](m4/A07-evaluation.md). |
 
 ## M0 baseline, 2026-12-01
 
@@ -104,3 +104,5 @@ Owner verdict on r6C: not funny; good animation with the sounds. M4 not approved
 Owner on A07 r8C (Alan Becker reference applied): "Muchhh betterr". Preference recorded; the approved craft reference is still r6C until the owner switches it.
 
 Owner on A07 r9C: "I love the animation". Recorded; the approved craft reference switches only on the owner's word.
+
+**Approved take switched, 2026-12-03:** owner: "r9C as approved take". r9C replaces r6C as the M4 craft reference (ledger 4f73a7e5b3c3438fb8617d2a2dd4f385).

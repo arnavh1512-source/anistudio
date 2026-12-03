@@ -190,3 +190,5 @@ stillness 8.0 %, mix C 34/35 within 50 ms, -23.3 LUFS. Motion inside the frame 2
 Owner rule added the same day: learn before producing (CLAUDE.md, AGENTS.md).
 
 **Owner, 2026-12-03, on r9C:** "I love the animation" (ledger 8221b07c044b4fe4bf2fba0d1993543e).
+
+**Owner, 2026-12-03:** "r9C as approved take". r9C (SHA-256 eec8866ae8c4fd666f23882a52b3e4e9971d3e09f3ea4448bf7ae3faa6f16ef5) is the approved M4 craft reference, replacing r6C. Story not approved; not mastered. Ledger 4f73a7e5b3c3438fb8617d2a2dd4f385.
