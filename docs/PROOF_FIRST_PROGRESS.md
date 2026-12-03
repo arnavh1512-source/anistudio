@@ -87,3 +87,10 @@ Real recorded CC0 foley at the measured contact frames, no synthesis; picture is
 50 ms in A and B (33/34 in C); -22.5 to -23.4 LUFS, true peak -1.9 to -2.0 dBTP; QC fails on loudness (and A on dead air by
 design). Details and hashes: [A07 evaluation](m4/A07-evaluation.md#step-1-sound-rebuild-r4-2026-12-03-awaiting-the-owners-listen).
 Waiting for the owner's reply (A, B, C or "foley is still wrong") before Step 2.
+
+### A07 Step 2 animation passes r5 and r6, 2026-12-03
+
+Owner chose mix C after Step 1. Two passes (the limit): captured run for the run-in, hop anticipation and landing absorb,
+a bigger held S05 pose, breathing and an end-card creep, locked S03 camera with the foot-drift gate running. r6: contact
+audit 0/1,080, gate needs_review with 0 blocking, 34/35 sounds within 50 ms, -23.3 LUFS. Details: [A07 evaluation](m4/A07-evaluation.md).
+Waiting for the owner's review of r6; nothing production-approved.

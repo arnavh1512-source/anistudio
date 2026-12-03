@@ -111,3 +111,40 @@ A07_top_shelf_take_r4C.mp4             30.167 s     11M  5229577c48b33799a4c99a8
 ```
 
 Unproven: whether any of it sounds right (owner is the listening gate); the loudness level for phones.
+
+## Step 1 owner result and Step 2: animation passes r5 and r6 (2026-12-03)
+
+Owner, after listening to r4: "Sounds are going good now matching the scene"; chose mix C (foley + room tone + two
+stings) at the level heard (about -23 LUFS; QC's -14 LUFS flag is an owner-accepted exception). Ledger attempts
+d57dc712..., fd6c7514.... Not production-approved.
+
+**Sources studied for animation (picked 3).**
+
+| Source | What was taken | Applied to |
+|---|---|---|
+| lemo-opuscar styles (rubber-hose, stick-explainer) | Anticipation, hold, snap; impacts absorb and spring back; held frames are acting | Hop crouch with a held beat before takeoff and a landing absorb; S05 held pose |
+| cinetic `film-grammar.md` | Clarity of action (before, during, after); nothing stops dead (landings have a tail); a held beat keeps an idle | Absorb that recovers slowly; breathing in S09; the end card's slow creep |
+| lemo-opuscar stick-explainer rig, as `engine/rig.js` springPose | Overlap: forearms arrive late, the head loosest | Follow-through on the landing, the S05 snap and the run-in |
+
+**Changes (a07.js, a07card.js, make_a07.py).** Run-in: the captured run (CMU 88_04 from 6.1 s, upright, 1.1 -> 2.7 m/s,
+the same 1.0 m as r3's walk, so the leap still starts under the jar); arms pump, then swing back before the leap and up
+into the smack. Hop: stands taller first, a 0.3 s crouch with a held beat, a landing absorb with a slow recovery; apex
+unchanged. S05: a dip, then a held pose: hands on hips, leaning back 0.26 rad, head aimed at the jar (r5 had 0.16 rad
+and read modest). Final still: measured, the only long still run in r3 was the end card (2.93 s from 27.2 s); r6 gives it a
+3.5 % creep-in (still run now 0.5 s, the creep's settle) and S09 breathes. S03: camera locked at its opening framing and a
+planted-foot window on the red clogs (shot time 1.1-1.8 s): the foot-drift gate now runs. Event times, cuts and S02 are
+unchanged; S03 loses r3's slight push-in (1.45 -> 1.52) so the gate can measure. Two attempts that failed in still checks
+before rendering: a run window that was a cartwheel (88_04 at 3.4 s), and an S05 pose that pointed back across his face
+with a guessed facing sign.
+
+| Take | Render | Contact audit | Gate | Stillness | Sync (mix C) | Loudness | File SHA-256 |
+|---|---|---|---|---|---|---|---|
+| r3 (baseline) | | 1,012 checks, 0 failed | needs_review, 0 blocking | end card 2.93 s still | n/a (failed sound) | | 2c0ade4ad84f31c4... |
+| r5 | 508 s | 1,080 checks, 0 failed | needs_review, 0 blocking; foot gate passed | 9.1 % | 34/35 within 50 ms | -23.3 LUFS, -1.9 dBTP | 3df70174681f7a3b... |
+| r6 | 512 s | 1,080 checks, 0 failed | needs_review, 0 blocking; foot gate passed | 9.0 % | 34/35 within 50 ms | -23.3 LUFS, -1.9 dBTP | dd6827f5f59f9680... |
+
+QC on r5C and r6C: fail on loudness only (owner-accepted). Review 87-90 s, mix rebuild 20-21 s per take. Same-frame
+comparisons (r3 / r5 / r6): `studio-output/half-landing-a07/r6/compare/` (hop, S05, runin, final, S03).
+
+Unproven: whether the hop, the run and S05 read at full speed (frames only); whether the gag is funny (owner); the motion
+smear that shows on the hop landing (10.95 s) and the S05 snap (11.9 s).

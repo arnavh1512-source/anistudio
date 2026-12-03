@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A07 sound rebuild (owner review of r3, 2026-12-03): real recorded foley at the measured contact frames, no synthesis.
 
-    python3 mix_a07.py <ws> <sources dir with meta.json> <out dir> <r3.mp4> <vcsl dir>
+    python3 mix_a07.py <ws> <sources dir with meta.json> <out dir> <picture.mp4> <vcsl dir> [tag r4] [mixes ABC]
 
 Audio-only: the picture is r3's video stream, copied bit for bit (no re-render). Writes to <out dir>:
   stems/foley.wav, stems/roomtone.wav, stems/stings.wav      (48 kHz stereo, 24-bit, unmastered, same timeline)
@@ -94,7 +94,7 @@ def master(stereo, out, tmp, r3, mp4, lufs=-14.0, ceiling=-1.0, max_gr=4.0):
     return loudness(out) + (got, tp)
 
 
-def main(ws, srcdir, out, r3, vcsl):
+def main(ws, srcdir, out, r3, vcsl, tag="r4", which="ABC"):
     ws, srcdir, out, vcsl = Path(ws), Path(srcdir), Path(out), Path(vcsl)
     (out / "stems").mkdir(parents=True, exist_ok=True); tmp = out / "tmp.wav"
     meta = json.loads((srcdir / "meta.json").read_text())
@@ -169,7 +169,8 @@ def main(ws, srcdir, out, r3, vcsl):
     mixes = {"A": ("mix_A_foley.wav", foley), "B": ("mix_B_foley_room.wav", foley + room), "C": ("mix_C_foley_room_stings.wav", foley + room + stings)}
     report = {"duration_s": round(dur, 3), "cues": cues, "mixes": {}, "stems": {}}
     for k, (fname, track) in mixes.items():
-        mp4 = out / f"A07_top_shelf_take_r4{k}.mp4"
+        if k not in which: continue
+        mp4 = out / f"A07_top_shelf_take_{tag}{k}.mp4"
         lufs, tp, el, etp = master(track, out / fname, tmp, r3, mp4)
         report["mixes"][k] = {"wav": fname, "wav_lufs": lufs, "wav_true_peak_dbtp": tp, "mp4": mp4.name, "mp4_lufs": el, "mp4_true_peak_dbtp": etp}
     tmp.unlink(missing_ok=True)
@@ -195,4 +196,4 @@ def main(ws, srcdir, out, r3, vcsl):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:8])

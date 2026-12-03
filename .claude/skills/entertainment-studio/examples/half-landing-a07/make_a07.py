@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 from ep_build import save, sha  # noqa: E402
 
 CLIPS = {"walk": ("23_12", 0.0, 2.5), "stand": ("86_01", 14.6, 21.2), "hop": ("86_01", 4.3, 7.4),
-         "back": ("143_39", 5.6, 8.4), "bigjump": ("90_16", 1.8, 6.0)}
+         "back": ("143_39", 5.6, 8.4), "bigjump": ("90_16", 1.8, 6.0), "run": ("88_04", 5.9, 7.3)}
 NAMES = ["hip", "chest", "neck", "head", "shR", "elR", "haR", "shL", "elL", "haL", "hipR", "knR", "anR", "toR", "hipL", "knL", "anL", "toL"]
 ASSETS = [("HL-CHAR-DEV", "character"), ("HL-WARD-DEV-APRON", "wardrobe"), ("HL-WARD-DEV-SHOES", "wardrobe"),
           ("HL-LOC-KITCHEN", "location"), ("HL-PROP-SHELF", "prop")]
@@ -80,7 +80,7 @@ def main():
     plan = [
         ("S01", 0.0, 4.75, [[0, 120, G - 470, 1.25], [1.6, 160, G - 470, 1.25], [3.6, X["walkEnd"] - 40, G - 470, 1.25], [4.75, X["walkEnd"], sh + 160, 1.25]], "WS: the ticket, the empty pot, he walks to the shelf and looks up"),
         ("S02", 4.75, 6.35, [[4.75, jx + 52, sh - 95, 3.4], [6.35, jx + 52, sh - 95, 3.6]], "insert: the two jars on the top shelf (the second at the edge)"),
-        ("S03", 6.35, A["HOLD"][1] + 1.0, [[6.35, X["reach"] - 20, (sh + G) / 2 - 20, 1.45], [A["HOLD"][1] + 1.0, X["reach"] - 20, (sh + G) / 2 - 20, 1.52]], "MS: tiptoe reach, a hand short [HOLD]"),
+        ("S03", 6.35, A["HOLD"][1] + 1.0, [[6.35, X["reach"] - 20, (sh + G) / 2 - 20, 1.45], [A["HOLD"][1] + 1.0, X["reach"] - 20, (sh + G) / 2 - 20, 1.45]], "MS: tiptoe reach, a hand short [HOLD] (r5: camera locked at its opening framing so the foot-drift gate can measure the planted clogs)"),
         ("S04", A["HOLD"][1] + 1.0, A["T"]["react"], [[A["HOLD"][1] + 1.0, X["hop"] - 40, (sh + G) / 2 - 30, 1.35], [A["T"]["react"], X["hop"] - 40, (sh + G) / 2 - 30, 1.38]], "WS: the hop, a fingertip tap, the jar wobbles"),
         ("S05", A["T"]["react"], A["T"]["back"] + .2, [[A["T"]["react"], X["hop"] - 20, G - 360, 2.1], [A["T"]["back"] + .2, X["hop"] - 20, G - 380, 2.2]], "MS: he looks back up at the jar"),
         ("S06", A["T"]["back"] + .2, A["T_SMACK"] + .55, [[A["T"]["back"] + .2, X["hop"] - 120, (sh + G) / 2 - 60, 1.05], [A["T"]["runIn"], X["back"] + 140, (sh + G) / 2 - 60, 1.05], [A["T_SMACK"] + .55, X["jump"] + 40, (sh + G) / 2 - 80, 1.05]], "WS: backs up, runs in, leaps, smacks the jar"),
@@ -124,9 +124,11 @@ def main():
              "S10": [{"from": .55, "to": 3.35, "reason": "end card: the series title holds after its fade-in"}],
              "S08": [{"from": .3, "to": round(A["T_TIP"] - .2 - start["S08"] - .2, 3), "reason": "emotional beat: relief, lying still with the jar"}]}
     ref = Path("studio-output/reference-ig-03/ref.mp4")
+    # r5 (owner): a planted-foot window on the tiptoe reach (locked camera), so the foot-drift gate measures the red clogs
+    feet = {"S03": {"foot_contacts": [{"rgb": [210, 58, 47], "from": round(A["HOLD"][0] - start["S03"] + .05, 3), "to": round(A["HOLD"][1] - start["S03"] - .05, 3)}]}}
     gates = {"references": {"ref-ig03": {"file": "references/ig03.mp4", "sha256": None,
                                          "thresholds": {"audio_ms": 55, "freeze_s": .35, "frame_delta": .06, "foot_drift_px": 3, "color_delta": 35}}},
-             "shots": {s["id"]: {"reference": "ref-ig03", **({"holds": holds[s["id"]]} if s["id"] in holds else {})} for s in shots},
+             "shots": {s["id"]: {"reference": "ref-ig03", **({"holds": holds[s["id"]]} if s["id"] in holds else {}), **feet.get(s["id"], {})} for s in shots},
              "identity": [{"asset": "HL-CHAR-DEV", "v": 1, "sha256": assets[0]["versions"][0]["sha256"], "shots": [s["id"] for s in shots if s["id"] not in ("S02", "S10")]}]}
     if ref.exists():
         dst = ws / "references/ig03.mp4"

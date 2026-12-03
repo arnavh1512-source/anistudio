@@ -1,7 +1,7 @@
 // Half Landing A07 "Top Shelf" (r2): one continuous world timeline; every shot is a camera window onto a slice of it
 // (workspace "time": {from, to, scene_dur}), so positions, props and the shelf's shake carry across cuts.
 // World seconds below. Motion capture segments (CMU): walk 23_12, stand/reach 86_01, hop 86_01, back-up 143_39,
-// run-in 23_12, big jump and fall 90_16. Story beats: script/a07.r2.md.
+// run-in 88_04 (r5), big jump and fall 90_16. Story beats: script/a07.r2.md.
 const T = { walkIn: .6, stand: 3.2, reach: 5.4, hop: 9.0, react: 11.3, back: 13.3, runIn: 14.5, jump: 15.3 };   // r1 review: no idle standing around the hop
 const SEGS = [
   { clip: CLIPS.walk, from: .1, at: T.walkIn, mirror: true },
@@ -10,7 +10,7 @@ const SEGS = [
   { clip: CLIPS.hop, from: 4.6, at: T.hop, travel: .25, air: [T.hop + 1.12, .62, 42, .25, 0] },   // exaggeration: +42 px on the captured hop
   { clip: CLIPS.stand, from: 15.0, at: T.react },
   { clip: CLIPS.back, from: 6.1, at: T.back },
-  { clip: CLIPS.walk, from: .2, at: T.runIn, mirror: true, rate: 1.45 },
+  { clip: CLIPS.run, from: 6.1, at: T.runIn, mirror: true },   // r5 (owner: 'a sped-up walk'): the captured run, upright, accelerating 1.1 -> 2.7 m/s over the same 1.0 m (3.4 s was a cartwheel)
   { clip: CLIPS.bigjump, from: 2.15, at: T.jump, mirror: true },
 ];
 const MO = { x0: -380, floor: G, ppm: PPM, ground: false, blend: .2 };   // clips are floor-normalised by make_a07.py
@@ -33,8 +33,41 @@ const R2 = (() => { const J = base(T_HOP); return shoulderPt(J)[1] - armLen(J) }
 const SH_Y = R2 - 2;                                                     // top shelf: a fingertip tap at the hop apex (tiptoe falls short: see GAP)
 const GAP = R1 - SH_Y;
 const R3 = (() => { const J = base(T_SMACK); return shoulderPt(J)[1] - armLen(J) })();
-// the pose with the hand-posed layers on top of capture
-function pose(t) { let J = base(t);
+// r5 (owner review of r3, 2026-12-03): measured hop takeoff and landing, used to time the anticipation and the absorb
+const footUp = J => Math.min(G - Math.max(J.anL[1], J.toL[1]), G - Math.max(J.anR[1], J.toR[1]));
+const T_TAKE = (() => { let last = T.hop; for (let t = T.hop; t < T_HOP; t += 1 / 120) { const h = footUp(base(t)); if (h <= 6) last = t; else if (h > 30) break } return last })();
+const T_LAND = (() => { for (let t = T_HOP; t < T_HOP + 1; t += 1 / 120) if (footUp(base(t)) <= 6) return t; return T_HOP + .3 })();
+const faceOf = J => (J.toR[0] - J.anR[0]) + (J.toL[0] - J.anL[0]) >= 0 ? 1 : -1;
+const R0 = T.react + .15, POINT = [R0 + .3, T.back - .45];   // S05: the dip, then the held point
+// body layers under the arm layers (owner: the hop read as a scramble; anticipation, a clear apex, a landing absorb)
+function bodyLayers(J, t) { const f = faceOf(J);
+  const up = smooth(phase(t, T_TAKE - .75, T_TAKE - .5)) * (1 - smooth(phase(t, T_TAKE - .05, T_TAKE + .1)));
+  if (up > 0) J = leanMore(J, 1 - .55 * up);                                   // stand taller first: the capture is hunched forward
+  const ck = coilK(t, T_TAKE - .3, T_TAKE - .1, T_TAKE - .02);                  // crouch, a beat of hold, then explode up
+  if (ck > 0) J = coilLayer(J, ck, { dir: -f, lean: -.1, drop: 30, back: 26 });
+  const u = t - T_LAND, ab = u < 0 ? 0 : u < .12 ? smooth(u / .12) : Math.exp(-(u - .12) / .18);   // knees take the weight fast, recover slowly (r5 still check: .07 s tripped the speed smear)
+  if (ab > .01) J = coilLayer(J, ab, { dir: -f, lean: -.12, drop: 30, back: 0 });
+  const dip = coilK(t, R0, R0 + .1, R0 + .12);                                  // S05: a small dip before the snap
+  if (dip > 0) J = coilLayer(J, dip, { dir: -f, lean: -.06, drop: 12, back: 0 });
+  const pk = smooth(phase(t, R0 + .12, R0 + .3)) * (1 - smooth(phase(t, T.back - .45, T.back - .05)));
+  if (pk > 0) { const A = coilLayer(J, pk, { dir: 1, lean: .26, drop: -8, back: 0 }), B = coilLayer(J, pk, { dir: -1, lean: .26, drop: -8, back: 0 });   // r6: bigger (owner: too subtle)   // ...into a lean back:
+    J = Math.abs(A.neck[0] - JAR1_X) > Math.abs(B.neck[0] - JAR1_X) ? A : B }   // whichever way moves his chest away from the jar (r5 still check: a guessed sign hunched him forward)
+  return J }
+function headToward(J, target, k) { const dx = J.head[0] - J.neck[0], dy = J.head[1] - J.neck[1], L = Math.hypot(dx, dy) || 1;
+  const want = Math.atan2(target[1] - J.neck[1], target[0] - J.neck[0]), now = Math.atan2(dy, dx); let d = want - now;
+  d = Math.atan2(Math.sin(d), Math.cos(d)); d = Math.max(-.9, Math.min(.9, d)) * k;   // never more than ~50 degrees off the neck line
+  return { ...J, head: [J.neck[0] + L * Math.cos(now + d), J.neck[1] + L * Math.sin(now + d), J.head[2]] } }
+const pointK = t => smooth(phase(t, R0 + .12, R0 + .3)) * (1 - smooth(phase(t, T.back - .45, T.back - .05)));
+// the pose with the hand-posed layers on top of capture (pose0); pose adds follow-through in three windows
+function pose(t) { const J = pose0(t), w = springW(t); if (w <= 0) return J;
+  const S = springPose(pose0, t, { pre: .35, dt: 1 / 120 }), out = {};
+  for (const n in J) out[n] = S[n] ? [J[n][0] + (S[n][0] - J[n][0]) * w, J[n][1] + (S[n][1] - J[n][1]) * w, J[n][2]] : J[n];
+  return out }
+// follow-through (engine/rig.js springPose): the landing, the S05 snap, the run-in and backswing; never in the posed reach
+// or smack windows the contact audit checks hardest
+const SPRING_WIN = [[T_LAND - .1, T.react + .2], [T.react + .1, T.back + .3], [T.runIn, T_SMACK - .45]];
+const springW = t => Math.max(0, ...SPRING_WIN.map(([a, b]) => smooth(phase(t, a, a + .15)) * (1 - smooth(phase(t, b - .15, b)))));
+function pose0(t) { let J = bodyLayers(base(t), t);
   const lk = smooth(phase(t, T.stand + .5, T.stand + 1.1)) * (1 - smooth(phase(t, T.reach + .3, T.reach + .8))) + smooth(phase(t, T.react + .3, T.react + .8)) * (1 - smooth(phase(t, T.back - .2, T.back + .2)));
   const lr = smooth(phase(t, T.reach + .2, T.reach + .8)) * (1 - smooth(phase(t, HOLD[1] + .3, HOLD[1] + .8)));   // the head tilts back before the arm rises   // r1 review: on the reach he looks hard up at the jar, so the arm clears his head
   const lh = smooth(phase(t, T_HOP - .6, T_HOP - .3)) * (1 - smooth(phase(t, T_HOP + .2, T_HOP + .6))), ls = smooth(phase(t, T_SMACK - .5, T_SMACK - .25)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));
@@ -45,9 +78,19 @@ function pose(t) { let J = base(t);
   if (h > 0) J = armTo(J, 'R', upTarget(J, JAR1_X - 10), h, -1);
   const s = smooth(phase(t, T_SMACK - .4, T_SMACK - .08)) * (1 - smooth(phase(t, T_SMACK + .1, T_SMACK + .4)));    // try 3: both arms up for the smack
   if (s > 0) { J = armTo(J, 'R', upTarget(J, JAR1_X + 10), s, -1); J = armTo(J, 'L', upTarget(J, JAR1_X - 40), s, -1) }
+  const pk = pointK(t);                                                          // S05: hands on hips, staring the jar down, held
+  if (pk > 0) { const f = faceOf(J), S = shoulderPt(J), L = armLen(J);
+    J = headToward(J, [JAR1_X, SH_Y - 40], pk);                         // he stares up at the jar (r5 still check: lookUp's side guess dropped his head)
+    J = armTo(J, 'R', [J.hip[0] + f * 10, J.hip[1] - L * .28], pk, f > 0 ? -1 : 1);   // both hands on his hips, elbows out:
+    J = armTo(J, 'L', [J.hip[0] - f * 10, J.hip[1] - L * .28], pk, f > 0 ? 1 : -1);   // a silhouette that reads in profile
+    const br = 2.2 * Math.sin((t - R0) * 2 * Math.PI / 1.3) * pk; for (const n of ['chest', 'neck', 'head', 'shR', 'shL']) J[n] = [J[n][0], J[n][1] - br, J[n][2]] }
+  const bs = smooth(phase(t, T.jump + .02, T.jump + .22)) * (1 - smooth(phase(t, T_SMACK - .62, T_SMACK - .42)));   // run-in: arms swing back before the leap
+  if (bs > 0) { const f = faceOf(J), S = shoulderPt(J), L = armLen(J); J = armTo(J, 'R', [S[0] - f * L * .6, S[1] + L * .75], bs, 1); J = armTo(J, 'L', [S[0] - f * L * .5, S[1] + L * .8], bs, 1) }
   if (t > T_FLAT) { const hands = handsAt(t); const k = smooth(phase(t, T_FLAT, T_FLAT + .3));               // flat on the floor: arms out in front for the catch
     J = armTo(J, 'R', hands, k, 1); J = armTo(J, 'L', [hands[0] - 30, hands[1] + 4], k, 1) }
   if (t > T_BONK) J = hitLayer(J, [T_BONK], t, { dir: 1, amp: .5 });
+  if (t > T_BONK + .8) { const b = 3 * Math.sin((t - T_BONK) * 2 * Math.PI / 1.7) * smooth(phase(t, T_BONK + .8, T_BONK + 1.5));   // r5: he breathes while he lies there (owner: the final still)
+    for (const n of ['chest', 'neck', 'head', 'shR', 'shL']) J[n] = [J[n][0], J[n][1] - b, J[n][2]] }
   return J }
 // jar 1: on the shelf (wobbles after the tap), flies off at the smack, drops into his hands, is lifted in relief
 const T_CATCH = T_FLAT + .55, LIFT = [T_CATCH + .7, T_CATCH + 1.5], DROP = T_BONK_DEF();
@@ -115,14 +158,14 @@ S.a07 = (u, t, d, args) => { SHAKE = 0;
   if (args.title) { x.setTransform(1, 0, 0, 1, 0, 0); }
 };
 const hipX = t => base(t).hip[0];
-window.A07 = { T, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK, SH_Y, R1, R2, R3, GAP, HOLD,
+window.A07 = { T, T_TAKE, T_LAND, T_HOP, T_SMACK, T_FLAT, T_CATCH, T_TIP, T_BONK, SH_Y, R1, R2, R3, GAP, HOLD,
   X: { start: hipX(0), walkEnd: hipX(T.stand + .5), reach: hipX(T_REACH_PEAK), hop: hipX(T_HOP), back: hipX(T.runIn), jump: hipX(T_SMACK), head: base(T_FLAT + 1).head, hands: handsAt(T_CATCH) } };
 
 // contact audit (scripts/contact_audit.py): the geometric promises this episode makes, in scene coordinates
 function headCircle(J) { const S = shoulderPt(J), hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], l = Math.hypot(hx, hy) || 1, r = HF * .105; return [S[0] + hx / l * r * 1.08, S[1] + hy / l * r * 1.08, r] }
 window.AUDIT = t => { const J = pose(t), S = shoulderPt(J), hc = headCircle(J), out = [], torso = [S, J.hip];
   // the promise holds once a reach is in place (sweeping up past the face on the way is normal anatomy)
-  const posed = (t > T.reach + 1.4 && t < HOLD[1] + .1) || (t > T_HOP - .08 && t < T_HOP + .08) || (t > T_SMACK - .06 && t < T_SMACK + .04);
+  const posed = (t > POINT[0] && t < POINT[1]) || (t > T.reach + 1.4 && t < HOLD[1] + .1) || (t > T_HOP - .08 && t < T_HOP + .08) || (t > T_SMACK - .06 && t < T_SMACK + .04);
   if (posed) for (const s of ['R', 'L']) { out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} upper arm clear of the head on a hand-posed reach`, seg: [S, J['el' + s]], circle: [hc[0], hc[1], hc[2] * .8] });
     out.push({ kind: 'clear', what: `${s === 'R' ? 'right' : 'left'} forearm clear of the head on a hand-posed reach`, seg: [J['el' + s], J['ha' + s]], circle: [hc[0], hc[1], hc[2] * .8] }) }
   if (t > T_CATCH + .05) { const j = jar1(t); out.push({ kind: 'attach', what: 'caught jar stays in his hand (its grip point)', a: j.grip || [j.x, j.y], b: J.haR, max: 40 });

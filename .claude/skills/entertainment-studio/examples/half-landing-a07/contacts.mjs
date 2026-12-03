@@ -6,7 +6,7 @@ const dir = process.argv[2], eng = path.resolve(path.dirname(new URL(import.meta
 const noop = new Proxy(function () {}, { get: (t, k) => k === 'measureText' ? () => ({ width: 0 }) : (k === 'createLinearGradient' || k === 'createRadialGradient') ? () => ({ addColorStop() {} }) : noop, set: () => true, apply: () => noop });
 const ctx = { window: {}, x: noop, W: 1080, H: 1920, G: 820, S: {}, SHAKE: 0, NOW: 0, cam() {}, Math, console, document: undefined };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of [path.join(eng, 'techniques.js'), path.join(dir, '_common.js'), path.join(dir, 'a07.js')]) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+for (const f of [path.join(eng, 'techniques.js'), path.join(eng, 'rig.js'), path.join(dir, '_common.js'), path.join(dir, 'a07.js')]) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
 const A = vm.runInContext('A07', ctx), pose = vm.runInContext('pose', ctx), G = 820, dt = 1 / 120;
 const low = (J, s) => Math.max(J['an' + s][1], J['to' + s][1]);   // the foot's lowest point (y grows downward)
 // A visible footfall is the moment a swinging foot plants: it was moving fast (swing), then it is low and nearly still.
