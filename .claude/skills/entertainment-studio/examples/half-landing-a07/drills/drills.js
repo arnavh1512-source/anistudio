@@ -118,7 +118,33 @@ function getupPose(t) { let i = 0; while (i < GU_KEYS.length - 2 && t > GU_KEYS[
   p.handR = { x: p.hx - 70, w: wh }; p.handL = { x: p.hx - 50, w: wh };                    // hands push on the floor behind him to sit up
   return build2(p) }
 
+
+// ---- Goalkeeper stance (attempt 3: hands up overhead for a high ball, the near arm nearly straight, the far arm bent by the head; low and leaning). Profile staging, so the silhouette has to say "keeper": low, wide split stance,
+// seat back, chest forward, eyes up on the jar; the arms clearly different (no twins): the near arm high and open toward
+// the shelf, the far arm low and forward. He thinks first (looks up), dips, hops and lands wide with a squash, the arms
+// arrive a beat after the hips (overlap), then a "ready" moving hold with small bounces (never a dead stop).
+const GK_KEYS = [
+  [0, { hx: FX, hh: 251, aT: .05, bend: .04, nod: .02, armR: { s: .12, e: .38 }, armL: { s: .1, e: .52 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 }, lxR: FX + 14, lxL: FX - 14, lw: 1 }],
+  [.35, { hx: FX, hh: 251, aT: .04, bend: -.02, nod: -.5, armR: { s: .12, e: .38 }, armL: { s: .1, e: .52 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 }, lxR: FX + 14, lxL: FX - 14, lw: 1 }],   // looks up at the jar first
+  [.62, { hx: FX, hh: 212, aT: .22, bend: .06, nod: -.32, armR: { s: -.55, e: .4 }, armL: { s: -.45, e: .5 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 }, lxR: FX + 14, lxL: FX - 14, lw: 1 }],  // dip, arms back (anticipation)
+  [.76, { hx: FX + 2, hh: 268, aT: .1, bend: 0, nod: -.35, armR: { s: .6, e: .3 }, armL: { s: .4, e: .4 }, legR: { t: .05, k: -.1 }, legL: { t: -.05, k: -.1 }, lxR: FX + 14, lxL: FX - 14, lw: .7 }],
+  [.84, { hx: FX + 4, hh: 285, aT: .14, bend: 0, nod: -.4, armR: { s: 1.4, e: .3 }, armL: { s: .6, e: .5 }, legR: { t: .45, k: -.8 }, legL: { t: -.25, k: -.9 }, lxR: FX + 40, lxL: FX - 30, lw: 0 }],      // in the air, legs opening
+  [.95, { hx: FX + 5, hh: 180, aT: .38, bend: .06, nod: -.48, armR: { s: 2.3, e: .25 }, armL: { s: 1.8, e: .8 }, legR: { t: .4, k: -.6 }, legL: { t: -.3, k: -.6 }, lxR: FX + 72, lxL: FX - 62, lw: 1 }],   // lands wide
+  [1.06, { hx: FX + 5, hh: 140, aT: .55, bend: .1, nod: -.58, armR: { s: 2.85, e: .15 }, armL: { s: 2.3, e: 1.0 }, legR: { t: .4, k: -.6 }, legL: { t: -.3, k: -.6 }, lxR: FX + 72, lxL: FX - 62, lw: 1 }], // squash; arms arrive
+  [1.3, { hx: FX + 5, hh: 160, aT: .46, bend: .07, nod: -.5, armR: { s: 3.0, e: .1 }, armL: { s: 2.45, e: .9 }, legR: { t: .4, k: -.6 }, legL: { t: -.3, k: -.6 }, lxR: FX + 72, lxL: FX - 62, lw: 1 }], // rebound
+  [1.55, { hx: FX + 5, hh: 153, aT: .5, bend: .08, nod: -.52, armR: { s: 2.95, e: .12 }, armL: { s: 2.4, e: .95 }, legR: { t: .4, k: -.6 }, legL: { t: -.3, k: -.6 }, lxR: FX + 72, lxL: FX - 62, lw: 1 }],
+  [3.0, { hx: FX + 3, hh: 150, aT: .52, bend: .09, nod: -.5, armR: { s: 2.93, e: .13 }, armL: { s: 2.38, e: .97 }, legR: { t: .4, k: -.6 }, legL: { t: -.3, k: -.6 }, lxR: FX + 72, lxL: FX - 62, lw: 1 }]];
+function keyed(keys, t) { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [ta, A] = keys[i], [tb, B] = keys[i + 1];
+  return pmix(A, B, ease(Math.max(0, Math.min(1, (t - ta) / (tb - ta))))) }
+function goaliePose(t) { const p = keyed(GK_KEYS, t), r = Math.max(0, t - 1.6);
+  if (r > 0) { const b = Math.sin(2 * Math.PI * r / .55); p.hh += 6 * b; p.hx += 4 * Math.sin(2 * Math.PI * r / 1.1); p.nod += .04 * Math.sin(2 * Math.PI * r / .9 + 1) }   // ready: small bounces, a weight shift, eyes tracking
+  p.lockR = { x: p.lxR, w: p.lw }; p.lockL = { x: p.lxL, w: p.lw }; return build2(p) }
+
 S.drills = (u, t, d, args) => { SHAKE = 0;
+  if (args.move === 'goalie') { const P = goaliePose(t), J = springPose(goaliePose, t, { pre: .3, dt: 1 / 120 }), out = {}, b = beatK(t);
+    for (const n in P) out[n] = /^(el|ha|head)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .45), mixv(P[n][1], J[n][1], .45), P[n][2]] : P[n];
+    cam(FX, G - 300, 1.7); drillSet(t, b); const k = Math.floor(t / BEAT + 1e-6) * BEAT; dust(FX - 60 + 120 * fxRand(k), G - 470, k, t, { n: 5, spread: .4, dur: .5 });
+    x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(out.hip[0], G + 3, 160, 12, 0, 0, 7); x.fill(); dev(out); return }
   if (args.move === 'getup') { const J = springPose(getupPose, t, { pre: .3, dt: 1 / 120 }), P = getupPose(t), out = {};
     for (const n in P) out[n] = /^(el|ha|head)/.test(n) && J[n] ? [mixv(P[n][0], J[n][0], .4), mixv(P[n][1], J[n][1], .4), P[n][2]] : P[n];
     cam(X0 - 40, G - 300, 1.45); drillSet(t, 0); x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(out.hip[0], G + 3, 190, 12, 0, 0, 7); x.fill(); dev(out); return }

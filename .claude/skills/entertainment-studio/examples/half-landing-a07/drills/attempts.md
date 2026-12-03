@@ -59,3 +59,19 @@ body still (an expression change before a move, not during it).
 | 3 | arm angles relative to the torso (get-up only; the groove is unchanged) | `D01-8aa5d0aff507` `bb62f145…` | arms lie along the body; sequence reads: lying, idea pop, hold, knees in, sit up on the hands, crouch, rise with a small stretch, settle. Weak spots: in the crouch the arms hang down rather than reaching forward for balance, and the settle is quite still (a moving hold, but small) |
 
 Three attempts reached: stopped for the owner.
+
+**Owner feedback (2026-12-03) on get-up attempt 3 (`bb62f145…`):** "Nice." Kept as the basis for r10 (not mastery or
+production approval).
+
+# Goalkeeper stance
+
+He looks up at the jar first (thought before action), dips with the arms back, hops, lands wide with a squash, the
+arms arrive after the hips, then a "ready" moving hold (small bounces, a weight shift). The bass keeps thudding.
+
+| Attempt | Change | Clip (SHA-256) | My frame review |
+|---|---|---|---|
+| 1 | near arm high, far arm low | `D01-26d5127b995b` `acf37f23…` | stance reads; one arm up and one low could read as a wave |
+| 2 | both hands up-forward at different heights; deeper; more lean | `D01-e9b45a9a2bc4` `5c28c9f4…` | reads "ready", but two arms reaching forward risks the zombie silhouette again |
+| 3 | hands overhead for a high ball: near arm nearly straight up, far arm bent by the head | `D01-1b39facd2715` `6091690b…` | distinct silhouette: low, seat back, hands up, waiting for something from above. Risks: could read as "hands up" (surrender) out of context; the eyes-up look doesn't show on the plain head. For r10: the groove's own goalkeeper stage still uses the older pose and must be switched to this one |
+
+Three attempts reached: stopped for the owner.
