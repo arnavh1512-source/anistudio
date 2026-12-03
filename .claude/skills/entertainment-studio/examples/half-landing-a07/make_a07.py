@@ -7,7 +7,8 @@ Dev's hip height), probes the scene for its solved event times, and writes works
 on one world timeline), the foley cues and the M2 quality-gate plan. Re-running keeps the workspace's takes and history.
 Motion data is read from the local mocap folder and is never committed.
 """
-import argparse, json, shutil, statistics, subprocess, sys
+import argparse, json, math, shutil, statistics, subprocess, sys, wave
+import numpy as np
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +30,27 @@ def clip_js(mocap, name, subj, a, b):
     toe0 = statistics.median(min(f["j"]["toL"][1], f["j"]["toR"][1], f["j"]["anL"][1], f["j"]["anR"][1]) for f in frames[:30])
     rows = [[round((v - (toe0 if k == 1 else 0)) * scale, 4) for n in NAMES for k, v in enumerate(f["j"][n])] for f in frames[int(a * 30):int(b * 30) + 1]]
     return f'"{name}":{{"fps":30,"t0":{a},"src":"CMU {subj}","names":{json.dumps(NAMES)},"frames":{json.dumps(rows, separators=(",", ":"))}}}'
+
+
+def make_ambience(path, dur, hits, rate=48000):
+    """Kitchen during the dinner rush, synthesised (original): extractor-fan air, a mains-hum family with harmonics above
+    150 Hz (phone rule), and the venue's sound check thumping faintly through the wall (the series motif from A03).
+    Ducked briefly under every timed hit so the bed never masks an onset (the method verified on the Arc Dial Lamp ad)."""
+    n = int(dur * rate); t = np.arange(n) / rate; rng = np.random.default_rng(7)
+    noise = rng.standard_normal(n)
+    fan = np.convolve(noise, np.ones(24) / 24, mode="same") - np.convolve(noise, np.ones(400) / 400, mode="same")   # band-limited air
+    hum = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((120, .35), (240, .5), (360, .3), (480, .18)))
+    beat = (t * 92 / 60) % 1, (t * 92 / 60) % 2
+    kick = np.exp(-beat[0] * 14) * np.sin(2 * np.pi * (70 + 120 * np.exp(-beat[0] * 30)) * t)
+    knock = np.exp(-((beat[1] - 1) % 2) * 30) * np.sin(2 * np.pi * 220 * t) * .5    # the wall knocks on the backbeat
+    bed = .55 * fan / (np.abs(fan).max() + 1e-9) + .05 * hum + .22 * kick + .12 * knock
+    gain = np.minimum(1, np.minimum(t / .6, (dur - t) / .6))
+    for h in hits:
+        d = t - h; m = (d > -.13) & (d < .48)
+        gain[m] *= .18 + .82 * np.clip(np.maximum((-d[m] - .05) / .08, (d[m] - .19) / .29), 0, 1)
+    out = (bed * gain * .32 * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as w:
+        w.setparams((1, 2, rate, 0, "NONE", "not compressed")); w.writeframes(out.tobytes())
 
 
 def main():
@@ -57,14 +79,14 @@ def main():
     X = A["X"]; hx, hy = X["head"][0], X["head"][1]
     plan = [
         ("S01", 0.0, 4.75, [[0, 120, G - 470, 1.25], [1.6, 160, G - 470, 1.25], [3.6, X["walkEnd"] - 40, G - 470, 1.25], [4.75, X["walkEnd"], sh + 160, 1.25]], "WS: the ticket, the empty pot, he walks to the shelf and looks up"),
-        ("S02", 4.75, 6.35, [[4.75, jx + 52, sh - 45, 3.0], [6.35, jx + 52, sh - 45, 3.25]], "insert: the two jars on the top shelf (the second at the edge)"),
+        ("S02", 4.75, 6.35, [[4.75, jx + 52, sh - 95, 3.4], [6.35, jx + 52, sh - 95, 3.6]], "insert: the two jars on the top shelf (the second at the edge)"),
         ("S03", 6.35, A["HOLD"][1] + 1.0, [[6.35, X["reach"] - 20, (sh + G) / 2 - 20, 1.45], [A["HOLD"][1] + 1.0, X["reach"] - 20, (sh + G) / 2 - 20, 1.52]], "MS: tiptoe reach, a hand short [HOLD]"),
         ("S04", A["HOLD"][1] + 1.0, A["T"]["react"], [[A["HOLD"][1] + 1.0, X["hop"] - 40, (sh + G) / 2 - 30, 1.35], [A["T"]["react"], X["hop"] - 40, (sh + G) / 2 - 30, 1.38]], "WS: the hop, a fingertip tap, the jar wobbles"),
         ("S05", A["T"]["react"], A["T"]["back"] + .2, [[A["T"]["react"], X["hop"] - 20, G - 360, 2.1], [A["T"]["back"] + .2, X["hop"] - 20, G - 380, 2.2]], "MS: he looks back up at the jar"),
         ("S06", A["T"]["back"] + .2, A["T_SMACK"] + .55, [[A["T"]["back"] + .2, X["back"] + 140, (sh + G) / 2 - 60, 1.05], [A["T_SMACK"] + .55, X["jump"] + 40, (sh + G) / 2 - 80, 1.05]], "WS: backs up, runs in, leaps, smacks the jar"),
         ("S07", A["T_SMACK"] + .55, A["T_CATCH"] + .7, [[A["T_SMACK"] + .55, X["jump"] + 40, (sh + G) / 2 - 90, 1.05], [A["T_CATCH"] + .7, (hx + X["hands"][0]) / 2, G - 420, 1.2]], "WS low: he crashes flat; the jar drops into his hands"),
         ("S08", A["T_CATCH"] + .7, A["T_TIP"] - .2, [[A["T_CATCH"] + .7, (hx + X["hands"][0]) / 2, G - 170, 2.3], [A["T_TIP"] - .2, (hx + X["hands"][0]) / 2, G - 180, 2.45]], "CU: relief, he lifts the jar [HOLD]"),
-        ("S09", A["T_TIP"] - .2, A["T_BONK"] + 2.9, [[A["T_TIP"] - .2, hx + 80, (sh + G) / 2 - 40, 1.3], [A["T_BONK"], hx + 60, (sh + G) / 2 + 20, 1.35], [A["T_BONK"] + 2.9, hx + 40, G - 240, 1.9]], "MS tall: the second jar tips, falls, bonk; he goes limp"),
+        ("S09", A["T_TIP"] - .2, A["T_BONK"] + 3.6, [[A["T_TIP"] - .2, hx - 10, (sh + G) / 2 - 40, 1.3], [A["T_BONK"], hx - 30, (sh + G) / 2 + 20, 1.35], [A["T_BONK"] + 3.6, hx - 90, G - 240, 1.75]], "MS tall: the second jar tips, falls, bonk; he goes limp"),
     ]
     end = plan[-1][2]
     uses_all = [{"asset": a, "v": 1} for a, _ in ASSETS]
@@ -83,12 +105,17 @@ def main():
             cue("C07", A["T_BONK"], "bonk", "the second jar bonks his head"), cue("C08", A["T_BONK"] + .45, "tink", "the second jar lands upright", .6)]
     for i, tt in enumerate([T["walkIn"] + .45, T["walkIn"] + 1.0, T["walkIn"] + 1.55, T["walkIn"] + 2.1]):
         cues.append(cue(f"F{i+1:02}", tt, "step", "footstep", .45))
+    total = sum(s["dur"] for s in shots)
+    sharp_world = [0.15, A["T_HOP"], A["T_SMACK"], A["T_FLAT"], A["T_CATCH"], A["T_BONK"], A["T_BONK"] + .45] + [T["walkIn"] + k for k in (.45, 1.0, 1.55, 2.1)]
+    make_ambience(ws / "sound/amb-kitchen.wav", total, sharp_world)   # world time = take time until the end card
+    cues.insert(0, {"id": "AMB", "shot": "S01", "t": 0, "kind": "amb", "what": "kitchen ambience bed with the sound check through the wall", "gain": 1.0})
     holds = {"S03": [{"from": round(A["HOLD"][0] - start["S03"], 3), "to": round(A["HOLD"][1] - start["S03"], 3), "reason": "comic beat: the stretch held a hand short of the jar"}],
+             "S10": [{"from": .55, "to": 3.35, "reason": "end card: the series title holds after its fade-in"}],
              "S08": [{"from": .3, "to": round(A["T_TIP"] - .2 - start["S08"] - .2, 3), "reason": "emotional beat: relief, lying still with the jar"}]}
     ref = Path("studio-output/reference-ig-03/ref.mp4")
     gates = {"references": {"ref-ig03": {"file": "references/ig03.mp4", "sha256": None,
                                          "thresholds": {"audio_ms": 55, "freeze_s": .35, "frame_delta": .06, "foot_drift_px": 3, "color_delta": 35}}},
-             "shots": {s["id"]: {"reference": "ref-ig03", **({"holds": holds[s["id"]]} if s["id"] in holds else {})} for s in shots if s["id"] != "S10"},
+             "shots": {s["id"]: {"reference": "ref-ig03", **({"holds": holds[s["id"]]} if s["id"] in holds else {})} for s in shots},
              "identity": [{"asset": "HL-CHAR-DEV", "v": 1, "sha256": assets[0]["versions"][0]["sha256"], "shots": [s["id"] for s in shots if s["id"] not in ("S02", "S10")]}]}
     if ref.exists():
         dst = ws / "references/ig03.mp4"
