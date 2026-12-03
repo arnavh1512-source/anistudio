@@ -6,7 +6,7 @@
 | M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
 | M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
 | M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
-| M4 One reference episode | Returned with owner notes (2026-12-03) | Half Landing A07 "Top Shelf" r3, 30.2 s. Owner watched and listened at full speed: animation good but can improve; sound failed (synthesised score and foley sound like gibberish); whether it is funny is not settled. r3 is kept unchanged as the baseline. [Evaluation](m4/A07-evaluation.md). Next: Step 1 sound rebuild (stems + mixes A/B/C) for the owner to listen to, then Step 2 animation. Nothing production-approved. |
+| M4 One reference episode | Approved, craft only (owner, 2026-12-03) | Half Landing A07 "Top Shelf" r6C (SHA-256 dd6827f5f59f9680...): animation with sound approved by the owner. Story not approved: the owner found the gag not funny. Not mastered. [Evaluation](m4/A07-evaluation.md). Next: owner's go for M5 or a backlog item. |
 
 ## M0 baseline, 2026-12-01
 
@@ -98,3 +98,5 @@ Waiting for the owner's review of r6; nothing production-approved.
 Owner, 2026-12-03: "R6c is better". r6C is the current best take; M4 still awaits the owner's funny verdict and approval.
 
 Owner verdict on r6C: not funny; good animation with the sounds. M4 not approved; the gag is the open problem.
+
+**M4 decision, 2026-12-03:** the owner approved A07 r6C for craft only (animation with sound); the story/gag is recorded as failed. Ledger c01769c61f1846cbba9d848d7accf6fa. Nothing is marked mastered.
