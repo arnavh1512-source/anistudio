@@ -3,10 +3,7 @@
 Source: the owner's copy, shared through Google Drive on 2026-12-03 (the PDF and its OCR text). The book stays out of the
 repo (copyright). These notes are in our own words, with page areas named by chapter so a reader can find them.
 
-What I actually read: chapter 3 (the twelve principles), chapter 6 (appeal and dynamics, including Fred Moore's
-checklist), the "Disney Sounds" chapter (bar sheets, the metronome, surprise accents), the live-action chapter
-(using filmed reference), the story chapter's guidelines, the end of chapter 16 (expressions, sync, blinks) and the
-opening of chapter 17 (acting). Not read: the history chapters, character development, effects, the later films.
+What was read: the whole book. The first pass (the table below) covered the chapters most relevant to Bass Drop; the owner then asked for all 500+ pages, and the "Full read" section further down goes through every chapter and the appendices, ending with the ten plan changes.
 
 Status (updated after the full read below): **studied, not yet tested.** Nothing below is a verified lesson until a drill shows it working, so nothing
 went into `record_lesson.py`.
