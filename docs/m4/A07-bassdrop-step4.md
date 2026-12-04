@@ -48,3 +48,8 @@ from its page, file hashes) are in `r10/provenance.json` and `r10/CREDITS.md`; e
 - The bass loop and kick are -3 dB louder than the step-3 plan said, and the room tone stays through the freeze instead of true silence
   (QC's dead-air rule); this changes the plan's "real silence" freeze to "only the kitchen hum".
 - Nothing is marked mastered or production-approved.
+
+## Owner feedback
+
+2026-12-04, on `a3f87826…`: "nicely made i like the way everything went in flow no pause it was synchronized". This is the owner's
+read on flow and sync. The take is not approved and the funny verdict is still open.
