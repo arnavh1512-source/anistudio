@@ -62,3 +62,23 @@ class ReadTime(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FeatureBox(unittest.TestCase):
+    """A same-coloured prop elsewhere in frame must not move the tracked foot (A07 r10: the jar's red lid)."""
+    def frames(self, lid_y):
+        f = np.zeros((2, 100, 100, 3), np.uint8)
+        f[:, 90:94, 40:46] = (210, 58, 47)                  # the clog, still
+        for i, y in enumerate(lid_y): f[i, y:y + 4, 10:16] = (190, 58, 42)   # the lid, moving
+        return f
+
+    def test_box_ignores_the_prop_outside_it(self):
+        fr = self.frames([10, 30]); feat = {"rgb": [210, 58, 47]}
+        a, b = list(Q.marker_positions(fr, feat, 35))
+        self.assertGreater(abs(a[1] - b[1]), 3)            # without a box the lid drags the centroid
+        a, b = list(Q.marker_positions(fr, {**feat, "box": [0, .8, 1, 1]}, 35))
+        self.assertEqual(a, b); self.assertAlmostEqual(a[1], 91.5)
+
+    def test_bad_box_rejected(self):
+        with self.assertRaises(ValueError):
+            list(Q.marker_positions(self.frames([10, 30]), {"rgb": [210, 58, 47], "box": [.5, 0, .2, 1]}, 35))

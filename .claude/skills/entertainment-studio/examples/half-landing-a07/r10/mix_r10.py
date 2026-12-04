@@ -47,7 +47,7 @@ def main(picture, srcdir, out):
         t = t0
         while t < t1:
             s = bass[:min(n, int((t1 - t) * SR))].copy(); k = min(len(s), int(.02 * SR)); s[-k:] *= np.linspace(1, 0, k)
-            i = int(t * SR); tr[i:i + len(s), 0] += s * .47; tr[i:i + len(s), 1] += s * .56;   # pass 2: +3 dB (QC loudness) t += 4.8
+            i = int(t * SR); tr[i:i + len(s), 0] += s * .47; tr[i:i + len(s), 1] += s * .56; t += 4.8   # pass 2: +3 dB (QC loudness)
         cues.append({"t": t0, "what": f"bass line through the wall, {t0}-{min(t1, END)} s (8-beat loop on the grid)", "source": "Freesound 485087"}); used.add(485087)
     room = load(f(565534)); used.add(565534)
     # pass 2 (QC: dead air): film silence keeps the room tone. The freeze loses the bass, thuds and rattles but keeps the

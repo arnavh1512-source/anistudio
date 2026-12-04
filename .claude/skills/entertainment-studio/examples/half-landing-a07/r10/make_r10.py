@@ -66,8 +66,10 @@ def main():
         "S12": [{**rel("S12", 35.65, 37.22), "reason": "three looks, each a definite held pause"}],
         "S13": [{**rel("S13", 37.6, 38.3), "reason": "the bow, held"}],
         "S15": [{"from": .55, "to": 3.35, "reason": "end card: the series title holds after its fade-in"}]}
-    feet = {"S03": {"foot_contacts": [{"rgb": [210, 58, 47], **rel("S03", 7.45, 8.15)}]},           # r9C's planted-foot window (tiptoe)
-            "S09": {"foot_contacts": [{"rgb": [210, 58, 47], **rel("S09", 24.65, 25.15)}]}}          # goalkeeper planted as the head bob starts
+    # planted-foot windows, measured in steady-camera frames: each thud jars the camera for 0.25 s (r10 pass 2: the first
+    # windows took in a thud's camera jar, which moves the whole frame, and read 5.9 / 6.0 px of "drift")
+    feet = {"S03": {"foot_contacts": [{"rgb": [210, 58, 47], "box": [0, .62, 1, .95], **rel("S03", 7.45, 7.78)}]},           # r9C's tiptoe hold, before the 7.8 s thud
+            "S09": {"foot_contacts": [{"rgb": [210, 58, 47], "box": [0, .62, 1, .95], **rel("S09", 24.87, 25.17)}]}}          # goalkeeper planted, between two thuds' camera jars
     ref = m9["quality_gates"]["references"]
     gates = {"references": ref, "shots": {s["id"]: {"reference": "ref-ig03", **({"holds": holds[s["id"]]} if s["id"] in holds else {}), **feet.get(s["id"], {})} for s in shots},
              "identity": [{"asset": "HL-CHAR-DEV", "v": 1, "sha256": assets[0]["versions"][0]["sha256"], "shots": [s["id"] for s in shots if s["id"] not in ("S02", "S15")]}]}

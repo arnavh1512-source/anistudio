@@ -50,9 +50,15 @@ def marker_positions(frames, feature, tolerance):
     if len(color) != 3 or not all(finite(value, 0, 255) for value in color):
         raise ValueError("A tracked feature needs an RGB triplet")
     color = np.asarray(color, dtype=np.int16)
+    box = feature.get("box")   # optional [x0, y0, x1, y1] as fractions of the frame: track only there (a same-coloured prop elsewhere won't count)
+    if box is not None and (len(box) != 4 or not all(finite(v, 0, 1) for v in box) or box[2] <= box[0] or box[3] <= box[1]):
+        raise ValueError("A feature box needs [x0, y0, x1, y1] fractions with x0 < x1 and y0 < y1")
     for frame in frames:
+        ox = oy = 0
+        if box is not None:
+            h, w = frame.shape[:2]; ox, oy = int(box[0] * w), int(box[1] * h); frame = frame[oy:int(box[3] * h), ox:int(box[2] * w)]
         y, x = np.nonzero((np.abs(frame.astype(np.int16) - color).max(axis=2) <= tolerance))
-        yield (float(x.mean()), float(y.mean())) if len(x) >= 4 else None
+        yield (float(x.mean()) + ox, float(y.mean()) + oy) if len(x) >= 4 else None
 
 
 def windows(items, duration):
