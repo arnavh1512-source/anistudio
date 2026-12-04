@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "viewer_need": {
+    "who": "Short-form viewers who have heard snakebites are deadly but don't know what venom actually does",
+    "struggling_with": "myths: that venom kills in seconds, that cutting, sucking or a tourniquet helps, that every bite works the same way",
+    "daily_life_situation": "Walking, farming or hiking where venomous snakes live, or helping someone who has just been bitten",
+    "why_care_now": "WHO counts about 81,000-138,000 deaths a year; most are preventable with antivenom given in time"
+  },
+  "learning_promise": {
+    "understand": "how venom moves from the bite into the body, and the two main ways it harms (blood and tissue vs nerves and muscles)",
+    "how_to": "stay still and get to a hospital with antivenom quickly, instead of traditional remedies",
+    "specific_outcome": "Explain in one sentence why moving and delay make a bite worse and why antivenom must come early"
+  },
+  "viewer_promise_sentence": "This video is for someone struggling with myths: that venom kills in seconds, that cutting, sucking or a tourniquet helps, that every bite works the same way; they'll understand how venom moves from the bite into the body, and the two main ways it harms (blood and tissue vs nerves and muscles) and leave knowing how to stay still and get to a hospital with antivenom quickly, instead of traditional remedies.",
+  "evidence_and_angle": {
+    "fresh_explanation": "A pixel-art cutaway that follows one dose of venom (always green) from fang to lymph to blood, then the antibodies (always blue) that catch it",
+    "relevant_limit": "Not first-aid training. Only WHO-supported steps are shown (stay still, get to hospital). Effects differ by species; the video shows two broad groups. Antivenom can't undo damage already done.",
+    "evidence": [
+      {
+        "id": "E1",
+        "locator": "WHO fact sheet Snakebite envenoming, 17 Sep 2026 (docs/snakebite/sources.md W1)",
+        "what_it_supports": "numbers, antivenom effect, bleeding, kidney failure, tissue damage, paralysis stopping breathing",
+        "reviewed": true
+      },
+      {
+        "id": "E2",
+        "locator": "WHO Q&A Snakebite envenoming, 20 Nov 2019 (W2)",
+        "what_it_supports": "immobilise, transport without delay, what to avoid, irreversible effects",
+        "reviewed": true
+      },
+      {
+        "id": "E3",
+        "locator": "van Helden et al. PLoS NTD 2014 and Sci Rep 2019 (P1, P2)",
+        "what_it_supports": "large toxins travel through lymph first; muscle contraction aids lymph flow; some direct entry to blood",
+        "reviewed": true
+      },
+      {
+        "id": "E4",
+        "locator": "Silva et al. PLoS NTD 2016 (P3)",
+        "what_it_supports": "descending paralysis eyes to breathing; antivenom clears venom but doesn't reverse paralysis; hours-scale onset",
+        "reviewed": true
+      },
+      {
+        "id": "E5",
+        "locator": "Senthilkumaran et al. TH Open 2023; Waiddyanatha et al. Toxins 2019 (P4, P5)",
+        "what_it_supports": "viper necrosis, swelling, consumption coagulopathy, kidney injury",
+        "reviewed": true
+      }
+    ],
+    "what_people_find_interesting": [
+      {
+        "detail": "Venom mostly rides the lymph, which muscles pump, so staying still slows it",
+        "why_this_viewer_cares": "Editorial hypothesis: it turns an instruction (stay still) into a mechanism they can see",
+        "evidence_ids": [
+          "E2",
+          "E3"
+        ]
+      },
+      {
+        "detail": "Two venoms, two attacks: one breaks clotting and tissue, the other cuts nerve-to-muscle signals",
+        "why_this_viewer_cares": "Editorial hypothesis: a clear contrast that explains different symptoms",
+        "evidence_ids": [
+          "E1",
+          "E4",
+          "E5"
+        ]
+      }
+    ]
+  },
+  "opening": {
+    "recognizable_problem": "A snake strikes a boot",
+    "curiosity_question": "What happens inside you?",
+    "early_insight": "Venom goes into the tissue, not straight into blood",
+    "first_visual": "A pixel snake strikes a boot on a dark grid",
+    "first_15_to_30_seconds": "Strike, dive under the skin, venom pooling in tissue, then the lymph carrying it toward the heart, with the still vs moving limb panel",
+    "first_insight_at_seconds": 8,
+    "evidence_ids": [
+      "E3"
+    ]
+  },
+  "chapters": [
+    {
+      "title": "Into the body",
+      "new_question": "Where does venom go first?",
+      "new_insight": "Into tissue, then mostly through lymph; moving pumps lymph",
+      "distinct_payoff": "Still vs moving limb side by side",
+      "daily_life_application_or_knowledge_gain": "Stay still after a bite",
+      "evidence_ids": [
+        "E2",
+        "E3"
+      ]
+    },
+    {
+      "title": "Two attacks",
+      "new_question": "What does venom do?",
+      "new_insight": "Vipers break tissue and clotting; cobras and kraits block nerve signals to muscles, down to breathing",
+      "distinct_payoff": "Clotting chain snaps; nerve signal stops at the gap",
+      "daily_life_application_or_knowledge_gain": "Know why a bite is an emergency even if it looks small",
+      "evidence_ids": [
+        "E1",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "title": "The cure and the clock",
+      "new_question": "What stops it?",
+      "new_insight": "Antivenom antibodies catch venom but can't undo damage; effects build over hours, so go early",
+      "distinct_payoff": "Blue antibodies latch onto green venom; clock and hospital",
+      "daily_life_application_or_knowledge_gain": "Go straight to a hospital with antivenom",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E4"
+      ]
+    }
+  ],
+  "visual_storytelling": {
+    "coherent_style": "Original pixel art on one 270x480 grid at 4x, the studio's inside-the-body look: tissue bands without outlines, actors with coloured outlines",
+    "continuity_rule": "Venom is always the same green and shape; antibodies always the same blue Y; the bite is always on the left of frame and the heart direction is up",
+    "scenes": [
+      {
+        "chapter_index": 0,
+        "visible_action": "Fangs push green venom into the tissue layer; it pools, then enters glowing lymph lines toward the heart",
+        "why_this_scene_earns_its_place": "Shows where venom goes and why stillness matters",
+        "meaningful_change": "Venom moves from a pool to a moving stream"
+      },
+      {
+        "chapter_index": 1,
+        "visible_action": "Cells burst and swell; a chain of clotting links snaps; then a nerve signal stops at the gap and eyelids, face and chest go slack",
+        "why_this_scene_earns_its_place": "Two distinct mechanisms, each visible with the sound off",
+        "meaningful_change": "Healthy function visibly stops"
+      },
+      {
+        "chapter_index": 2,
+        "visible_action": "Blue Y antibodies latch onto green venom; a clock ticks and a hospital icon appears",
+        "why_this_scene_earns_its_place": "Shows the treatment and its limit, then the action",
+        "meaningful_change": "Venom is caught; the viewer is told what to do"
+      }
+    ]
+  },
+  "narration_and_sound": {
+    "natural_phrasing": "No voice (owner brief): short burned-in captions in the pixel font, read at words / 3 + 0.5 s or longer",
+    "deliberate_emphasis": "Recorded CC0 sounds on the visible events: fang strike, venom pulse, clotting snap, blocked-nerve fizzle, antivenom chime, clock tick",
+    "comfortable_transitions": "Dives and pull-outs on whole-number zooms; one idea per beat",
+    "explain_limits_with_claims": "Caption 6 says antivenom can't undo damage already done; the end card names the sources"
+  },
+  "runtime_substance": {
+    "no_padding": true,
+    "insufficient_substance_action": "stop_and_research_or_rescope",
+    "why_this_length_is_earned": "Seven beats, one sourced idea each, at reading speed; about 60 s plus the source card",
+    "substance_per_chapter": "Into the body: injection and lymph. Two attacks: viper and elapid mechanisms. Cure and clock: antivenom and its limit, then what to do"
+  },
+  "pilot": {
+    "target_seconds": 62,
+    "review_questions": {
+      "outsider_understands_problem": true,
+      "outsider_wants_answer": true,
+      "outsider_already_learned_something": true
+    },
+    "actual_review": {
+      "status": "pending",
+      "actual_seconds": null,
+      "reviewer": "",
+      "evidence_path": "",
+      "one_insight_already_delivered": "",
+      "outsider_test": {
+        "outsider_understands_problem": false,
+        "outsider_wants_answer": false,
+        "outsider_already_learned_something": false
+      }
+    }
+  }
+}
