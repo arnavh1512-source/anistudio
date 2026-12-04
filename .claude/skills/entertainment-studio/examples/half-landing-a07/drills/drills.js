@@ -101,10 +101,10 @@ function leg2(H, A) { let dx = A[0] - H[0], dy = A[1] - H[1], d = Math.hypot(dx,
   return { kn: sc(k1) > sc(k2) ? k1 : k2, an: A } }
 const FX = X0 + 40;                                                     // where the feet plant
 const GU_KEYS = [   // [time, pose] ; arms s/e relative to the torso; legs t (thigh from hanging, + forward), k (knee)
-  [0, { hx: X0 - 70, hh: 16, aT: -1.52, bend: 0, nod: .05, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],
-  [.45, { hx: X0 - 70, hh: 16, aT: -1.52, bend: 0, nod: .05, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],
-  [.55, { hx: X0 - 70, hh: 16, aT: -1.5, bend: .5, nod: .45, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],   // the idea: head pops up, body still
-  [1.0, { hx: X0 - 70, hh: 16, aT: -1.5, bend: .46, nod: .42, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.5, k: 0 }, legL: { t: 1.45, k: -.15 } }],     // hold on the idea
+  [0, { hx: X0 - 70, hh: 16, aT: -1.52, bend: 0, nod: .05, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.55, k: 0 }, legL: { t: 1.52, k: .02 } }],
+  [.45, { hx: X0 - 70, hh: 16, aT: -1.52, bend: 0, nod: .05, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.55, k: 0 }, legL: { t: 1.52, k: .02 } }],
+  [.55, { hx: X0 - 70, hh: 16, aT: -1.5, bend: .5, nod: .45, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.55, k: 0 }, legL: { t: 1.52, k: .02 } }],   // the idea: head pops up, body still
+  [1.0, { hx: X0 - 70, hh: 16, aT: -1.5, bend: .46, nod: .42, armR: { s: .35, e: .1 }, armL: { s: .2, e: .2 }, legR: { t: 1.55, k: 0 }, legL: { t: 1.52, k: .02 } }],     // hold on the idea
   [1.3, { hx: X0 - 60, hh: 18, aT: -1.35, bend: .15, nod: .4, armR: { s: -.6, e: .3 }, armL: { s: -.5, e: .2 }, legR: { t: 2.3, k: -2.2 }, legL: { t: 2.2, k: -2.1 } }],  // hips first: knees pull in
   [1.65, { hx: X0 - 30, hh: 30, aT: -.45, bend: .2, nod: .15, armR: { s: -.9, e: .1 }, armL: { s: -.8, e: .2 }, legR: { t: 2.2, k: -2.4 }, legL: { t: 2.1, k: -2.3 } }], // sit up on the hands
   [2.0, { hx: X0 + 10, hh: 120, aT: .75, bend: .25, nod: .25, armR: { s: 1.0, e: .3 }, armL: { s: .7, e: .6 }, legR: { t: 1.9, k: -2.5 }, legL: { t: 1.8, k: -2.4 } }],   // rock forward over the feet (a deep crouch)
@@ -113,7 +113,7 @@ const GU_KEYS = [   // [time, pose] ; arms s/e relative to the torso; legs t (th
   [3.0, { hx: X0 + 38, hh: 251, aT: .05, bend: .04, nod: .02, armR: { s: .12, e: .38 }, armL: { s: .1, e: .52 }, legR: { t: 0, k: 0 }, legL: { t: 0, k: 0 } }]];      // moving hold
 function getupPose(t) { let i = 0; while (i < GU_KEYS.length - 2 && t > GU_KEYS[i + 1][0]) i++; const [ta, A] = GU_KEYS[i], [tb, B] = GU_KEYS[i + 1];
   let k = Math.max(0, Math.min(1, (t - ta) / (tb - ta))); k = i === 1 ? k * k * (3 - 2 * k) * (1 + .15 * Math.sin(Math.PI * k)) : ease(k);   // the idea pops with a small overshoot
-  const p = pmix(A, B, k), wl = ease(Math.max(0, Math.min(1, (t - 1.15) / .3)));
+  const p = pmix(A, B, k), wl = ease(Math.max(0, Math.min(1, (t - 1.0) / .12)));   // r10 audit: lock as the knees start in, so the feet slide along the floor
   p.lockR = { x: FX + 14, w: wl }; p.lockL = { x: FX - 14, w: wl };                        // feet plant as the knees come in, then stay put
   const wh = Math.max(0, Math.min(1, (t - 1.25) / .2)) * (1 - Math.max(0, Math.min(1, (t - 1.8) / .2)));
   p.handR = { x: p.hx - 70, w: wh }; p.handL = { x: p.hx - 50, w: wh };                    // hands push on the floor behind him to sit up
@@ -147,7 +147,7 @@ function goaliePose(t) { const p = keyed(GK_KEYS, t), r = Math.max(0, t - 1.6);
 // settle 3-6 frames later (follow-through 2), the pose drifts a little further over ~20 frames; then single small changes,
 // each held under 1.7 s: a wary look up (slow, ~11 frames), a brace with a tension stagger (never the same position two
 // frames running), nothing happens, a shrug that starts, half-stops and finishes (the nervous half gesture), the start of a turn away.
-const FZ_CUT = 1.2, FZ_T = 1.8, FZ_G = 4.8;                               // FZ_G: a time inside the full groove, on a beat
+const FZ_CUT = 1.2, FZ_T = 1.8, FZ_G = window.FZ_G_OVERRIDE || 4.8;                               // FZ_G: a time inside the full groove, on a beat
 const win = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a))));
 function freezeParams(t) { const FZ = (q, tt) => {                         // the frozen shape: caught mid-dance (near arm swung high, far arm back, a heel up, head back)
     const k = win(tt, FZ_T - .3, FZ_T); q.armR = { s: pmix(q.armR.s, 1.75, k), e: pmix(q.armR.e, .3, k) }; q.armL = { s: pmix(q.armL.s, -.45, k), e: pmix(q.armL.e, 1.5, k) };
