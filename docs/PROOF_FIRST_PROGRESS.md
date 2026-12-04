@@ -117,3 +117,7 @@ nothing production-approved.
 Owner on A07 r10 (`a3f87826…`), 2026-12-04: "nicely made i like the way everything went in flow no pause it was synchronized". Recorded as
 the owner's feedback on flow and sync. Not recorded as approval of the take, of the comedy or of production; the approved craft reference
 stays r9C until the owner says otherwise.
+
+**Owner verdict on A07 r10, 2026-12-04:** "its not funny a good script will make it funny which i will have to provide all you ca do is
+help me wth making the video\animation better". Comedy recorded as failed for r10. Standing division of work from now on: the owner
+writes the scripts (the comedy); Claude's job is the craft of the video and animation. Claude does not write or rewrite gags unless asked.

@@ -375,3 +375,7 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: Integrated loudness of sparse, dialogue-free foley is naturally low (~-22 LUFS unlimited); forcing -14 flattens every transient. An onset detector run on a bare clip fires on the noise at the cut; the point 6 dB under the peak sits after a clog's heel click.
 - Correction / recipe: Cap limiting at 4 dB on the loudest hit and report the loudness instead of forcing it. Place each recorded hit by its audible start (first 5 ms block within 20 dB of its peak) and trim it to start 3 ms before its main transient. Verify true peak on the encoded MP4. Keep every attempt's files so each attempt carries a hash.
 - Verification: Final r4A/B/C: 30/30 contact sounds within 50 ms in A and B (max 12-38 ms), bonk the loudest peak, MP4 true peak -1.9 to -2.0 dBTP. Measured only; the owner has not listened yet.
+
+- 2026-12-04 (A07 r10, owner): good flow and sync does not make a film funny; the owner says the comedy comes from the script, which the
+  owner writes. Don't spend passes trying to make a gag funnier through animation. Spend them on craft (posing, timing, contact,
+  sound sync, staging) and leave story and gags to the owner's script.
