@@ -1,0 +1,17 @@
+{
+ "series": "Half Landing",
+ "profile": "entertainment-ip",
+ "note": "Series design spec (studied from DESIGN.md and HyperFrames' frame.md: one locked spec, rewritten for the camera). Atoms stay fixed across episodes; composition stays free. scripts/series_check.py compares an episode workspace with it.",
+ "format": {"orientation": "vertical", "fps": 30, "runtime_s": [30, 60]},
+ "assets": {
+  "HL-CHAR-DEV": {"ink": "#1c1c1f", "hair": "#2a1d14"},
+  "HL-WARD-DEV-APRON": {"color": "#2e6e72", "trim": "#1d4a4d"},
+  "HL-WARD-DEV-SHOES": {"color": "#d23a2f"},
+  "HL-LOC-KITCHEN": {"wall": "#eadfca", "floor": "#b49b77", "caramel": "#c77d1a"}
+ },
+ "character": {"Dev": {"look": "reference stick look (drawStickRef), drawn height 520 px at 300 px per metre", "motion": "motion capture underneath; hand-posed only what capture cannot supply"}},
+ "type": {"end_card": {"background": "#16140f", "title": "HALF LANDING", "title_color": "#f3e7cf", "subtitle_color": "#c77d1a"}},
+ "sound": {"voice": "none until an original Entertainment IP voice is approved", "ambience": "kitchen bed with the venue's sound check through the wall", "music_tempo_bpm": [96, 126], "phone_rule": "energy above 150 Hz"},
+ "camera": {"scales": ["WS", "MS", "CU", "insert"], "rule": "frame on the measured character position; the floor sits in the bottom fifth of a wide shot"},
+ "editorial": ["no Think! logo or narrator", "end card on every episode", "every shot declared in the gate plan, intentional holds with reasons"]
+}

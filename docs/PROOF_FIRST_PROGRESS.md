@@ -6,7 +6,7 @@
 | M1 Consolidate | Owner approved | Two guides are references behind Studio Motion. The named commands route to the original guides. |
 | M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
 | M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
-| M4 One reference episode | Awaiting owner go | Produce and review the original 2D stick-character episode. |
+| M4 One reference episode | Approved, craft only (owner, 2026-12-03) | Half Landing A07 "Top Shelf" r9C (SHA-256 eec8866ae8c4fd66...): animation with sound approved by the owner (replaces r6C; Alan Becker references applied). Story not approved: not funny. Not mastered. [Evaluation](m4/A07-evaluation.md). |
 
 ## M0 baseline, 2026-12-01
 
@@ -57,3 +57,52 @@ The controlled proof also recorded a missing take, a valid hash-bound lesson, an
 Native Windows completed a 5.2-second, 1080×1920 stick-engine fixture at 30 fps. Both builds passed QC. Editing one shot reused the other clip. The first mix matched 7 of 8 foley events. The audio-only retest matched all 8 and reused both shots. A local Flite input verified the existing WAV path through narration assembly and episode export. Voicebox was unavailable locally and WSL lacked the native render dependencies. Both paths have documented local fallbacks.
 
 All 479 local regression checks passed. The runtime probe, retest, both review ledgers and temporary-audio MP4s are in the task outputs under `foundernotes-m3-*`. The runtime test made no creative or production approval. Episode-scale throughput, actual hero thresholds, and dialogue quality remain unverified. M4 waits for the next owner go.
+
+## M4 reference episode, 2026-12-03
+
+Half Landing A07 "Top Shelf": an original 30.2-second dialogue-free stick episode on the shared stick engine, with motion
+capture underneath. The script was evaluated before rendering, then the take was rendered and revised three times (the
+limit), using two new automatic checks studied from the source repositories: a contact and penetration audit and a cut
+join review. Final take: QC pass, 0 blocking findings, 1,012 contact checks with 0 failures, 11/11 sounds within 50 ms.
+Evaluation, evidence and what is still unproven: [m4/A07-evaluation.md](m4/A07-evaluation.md). Work stops here until
+the owner reviews the take.
+
+### Owner review of A07 r3, 2026-12-03
+
+The owner watched and listened to `A07_top_shelf_take_r3.mp4` (SHA-256 2c0ade4ad84f31c4...) at full speed.
+
+- Animation: good; it can still be improved.
+- Sound: not working; it sounds like gibberish. The synthesised score and the synthesised foley are treated as failed.
+- Whether the gag is funny: not settled; the owner will say after the next version.
+
+Recorded in both workspace ledgers as an `owner_review` attempt with outcome `returned_with_notes` (attempt
+a16d6ed96dcf4f5191f2eeac2e1571f4). Nothing is production-approved or mastered. r3 stays unchanged as the M4 baseline; new
+takes are saved as r4, r5 and compared against r3 on the same shots. The owner is the listening gate: Claude reports only
+sync and loudness measurements for sound.
+
+### A07 Step 1 sound rebuild (r4A, r4B, r4C), 2026-12-03
+
+Real recorded CC0 foley at the measured contact frames, no synthesis; picture is r3's, bit for bit. Stems and three mixes
+(A foley, B + room tone, C + two stings) delivered for the owner to listen to. Measured only: 30/30 contact sounds within
+50 ms in A and B (33/34 in C); -22.5 to -23.4 LUFS, true peak -1.9 to -2.0 dBTP; QC fails on loudness (and A on dead air by
+design). Details and hashes: [A07 evaluation](m4/A07-evaluation.md#step-1-sound-rebuild-r4-2026-12-03-awaiting-the-owners-listen).
+Waiting for the owner's reply (A, B, C or "foley is still wrong") before Step 2.
+
+### A07 Step 2 animation passes r5 and r6, 2026-12-03
+
+Owner chose mix C after Step 1. Two passes (the limit): captured run for the run-in, hop anticipation and landing absorb,
+a bigger held S05 pose, breathing and an end-card creep, locked S03 camera with the foot-drift gate running. r6: contact
+audit 0/1,080, gate needs_review with 0 blocking, 34/35 sounds within 50 ms, -23.3 LUFS. Details: [A07 evaluation](m4/A07-evaluation.md).
+Waiting for the owner's review of r6; nothing production-approved.
+
+Owner, 2026-12-03: "R6c is better". r6C is the current best take; M4 still awaits the owner's funny verdict and approval.
+
+Owner verdict on r6C: not funny; good animation with the sounds. M4 not approved; the gag is the open problem.
+
+**M4 decision, 2026-12-03:** the owner approved A07 r6C for craft only (animation with sound); the story/gag is recorded as failed. Ledger c01769c61f1846cbba9d848d7accf6fa. Nothing is marked mastered.
+
+Owner on A07 r8C (Alan Becker reference applied): "Muchhh betterr". Preference recorded; the approved craft reference is still r6C until the owner switches it.
+
+Owner on A07 r9C: "I love the animation". Recorded; the approved craft reference switches only on the owner's word.
+
+**Approved take switched, 2026-12-03:** owner: "r9C as approved take". r9C replaces r6C as the M4 craft reference (ledger 4f73a7e5b3c3438fb8617d2a2dd4f385).

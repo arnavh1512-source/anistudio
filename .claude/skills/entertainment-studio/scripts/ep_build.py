@@ -24,6 +24,7 @@ PIXEL_JS = Path(__file__).resolve().parents[1] / "engine/pixel.js"      # pixelS
 DOSSIER_JS = Path(__file__).resolve().parents[1] / "engine/dossier.js"  # the vintage scientific-dossier style kit
 ENGINE_ES = Path(__file__).resolve().parents[1] / "engine"
 GLOW_JS = Path(__file__).resolve().parents[1] / "engine/glow.js"        # code-drawn night scenes: light, depth, life
+RIG_JS = Path(__file__).resolve().parents[1] / "engine/rig.js"          # curved limbs, spring follow-through
 OVERLAY_KEYS = ("time", "ui", "labels", "fx", "hits", "light", "counter", "twos", "special", "subs")
 SFX = REPO / ".claude/skills/think-stick-engine/assets/sfx"
 FPS = 30
@@ -118,6 +119,10 @@ def uses_glow(ws, shot):
     return uses_file(ws, shot, GLOW_JS)
 
 
+def uses_rig(ws, shot):
+    return uses_file(ws, shot, RIG_JS)
+
+
 def animatic_tag(m, shot):
     if not m.get("overlay_tag", True):
         return ""
@@ -149,6 +154,8 @@ def render_key(ws, m, shot, *, version=RENDER_KEY_VERSION):
         for f in sorted((ENGINE_ES / "fonts").glob("*.ttf")): h.update(f.read_bytes())
     if uses_glow(ws, shot):
         h.update(GLOW_JS.read_bytes())
+    if uses_rig(ws, shot):
+        h.update(RIG_JS.read_bytes())
     for sp in sprite_files(ws):  # imported Aseprite sprites and palettes are loaded on every page
         h.update(sp.name.encode()); h.update(sp.read_bytes())
     images = image_files(ws)
@@ -216,6 +223,7 @@ def shot_page(ws, m, shot, key):
     shutil.copy(PIXEL_JS, film / "pixel.js")
     shutil.copy(DOSSIER_JS, film / "dossier.js")
     shutil.copy(GLOW_JS, film / "glow.js")
+    shutil.copy(RIG_JS, film / "rig.js")
     assets = {u["asset"]: json.loads(asset_file(ws, m, u["asset"], u["v"]).read_text(encoding="utf-8")) for u in shot.get("uses", [])}
     tag = animatic_tag(m, shot)
     (film / f"shot_{key}.js").write_text(f"window.SHOT={json.dumps({**shot, 'tag': tag})};window.ASSETS={json.dumps(assets)};")
@@ -235,7 +243,7 @@ def shot_page(ws, m, shot, key):
         assert dims in html and canvas in html, "engine stick.html changed: update shot_page()"
         html = html.replace(dims, "const W=1080,H=1080").replace(canvas, 'width="1080" height="1080"')
     html = html.replace(head, f'<script src="shot_{key}.js"></script>').replace(t01, "const T0=0, T1=window.SHOT.dur;").replace(logo, "")
-    scripts = ["faces.js", "overlay.js", "techniques.js", "pixel.js", "dossier.js", "glow.js", "shots.js"]
+    scripts = ["faces.js", "overlay.js", "techniques.js", "pixel.js", "dossier.js", "glow.js", "rig.js", "shots.js"]
     scripts.extend(f"../scenes/sprites/{sprite.name}" for sprite in sprite_files(ws))
     scripts.extend(("../scenes/_common.js", f"../scenes/{shot['scene']}.js"))
     tags = "".join(f'<script src="{src}"></script>' for src in scripts)

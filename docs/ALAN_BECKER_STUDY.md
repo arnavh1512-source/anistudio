@@ -92,3 +92,38 @@ No fixed cut rate, retention number, revenue estimate or guarantee of views is i
 ## Later update: direct frame access
 
 The creator's original Newgrounds upload became accessible after this document's initial research. An internal MP4 overview was inspected; precise temporal and audio review remain incomplete. See `BENCHMARK_CORRECTION_2026-11-17.md` for actual access scope, frame-supported gaps and the unrendered performance rebuild. This updates the earlier blanket statement that no finished-film frames could be accessed; it does not turn the initial research into a full viewing.
+
+## Frame study: "Trial Chamber" short (owner upload, 2026-12-03)
+
+Material: owner-uploaded 360 x 640, 23.976 fps, 30.95 s MP4 (SHA-256 e9902e4f80ed405c...), kept in ignored
+`studio-output/_references/becker/` for internal study only; nothing of it is reused. Watched as an overview sheet (every
+0.5 s) and four 12-frame strips at full size (about 5.5, 9.3, 19.5 and 23.3 s), plus a 4x crop of one stretch. Measured with
+`ref_motion.py` and the studio's onset detector. Not done: listening; reviewing every action at full speed.
+
+| What it shows | Evidence | A07 today (r6C/r7C) | Applied in r8 |
+|---|---|---|---|
+| One continuous take: the camera tracks through one world | 0 cuts, one 1,622 px pan over 30.9 s | 10 shots with cuts | Not applied: A07's editing is approved |
+| Every frame is a new drawing | 0 % repeated frames | 5.4 % repeated (twos when slow) | Kept: our twos are a style choice |
+| About twice the motion inside the frame | local motion 4.08 % vs our 2.17 % | Capture-smooth, realistic ranges | Bigger extremes and FX raise it; re-measured |
+| Extremes: a tight crouch to a full-body stretch in about 2 frames, then a settle | strip at ~5.5 s, frames 132-136 | Crouch, but takeoff eases out of capture | Deeper crouch; a 2-3 frame stretch on the hop and leap takeoffs; a squash on the crash |
+| Fast limbs read as one flowing curve | 4x crop at 5.6 s (360p: a fair read, not a measurement) | r6C straight, r7C curved | Curved limbs (r7) kept; line weight thinner (5.2 % -> 4.2 % of height) |
+| Every contact answers with debris: dust bursts on landings and hits | every strip | Lines on the smack and bonk only | Dust puffs on the hop takeoff and landing, the leap takeoff, the crash and the jar landing |
+| Fast swings leave an arc trail, not a ghost | ~9.3 s strip (blade arcs) | Ghosted body copies (speed smear) | Hand arc trails on the hop reach and the smack; the ghosting only on the very fastest frames |
+| Pose snaps, then holds | ~5.5 s, ~19.5 s | S05 eases in over 0.18 s | S05 snaps in over 0.08 s |
+| Sound: a continuous music-driven mix | 0.6 onsets/s; median level -6 dB, quietest 0.1 s -20 dB | Sparse real foley (owner-approved mix C) | Not applied: the owner chose mix C |
+
+Do not take: the characters, the world, the mobs, the choreography, the shots or the music.
+
+## Frame study 2: "Mission Impossible" short (owner upload, 2026-12-03)
+
+360 x 640, 23.976 fps, 51.6 s (SHA-256 af1a6155b7655d11...), internal study only. Overview every 0.5 s and four 12-frame
+strips (about 3.75, 9.5, 11.0 and 17.2 s). Measured: 0 cuts, 50 camera re-framings, motion inside the frame 5.57 %, 15 %
+repeated frames and 13 holds over 3 frames (comic holds), against A07's 2.1-2.3 %.
+
+| What it shows | A07 | Applied in r9 |
+|---|---|---|
+| Characters fill about 60 % of the frame; the camera keeps re-framing to hold them | Wide shots at 25-35 % | S04 and S07 framed 20-25 % tighter |
+| Effort acting: a strained, held whole-body pose with tiny shuffles and shake (the heavy block) | Tiptoe reach with an arm tremble | The body stretches and shakes on the reach; feet stay planted |
+| Whole-body consequences: when the block wins, the whole body staggers and crumples | Limp after the bonk | A bigger head jolt; the legs kick up and flop; S09 wide enough to see it |
+| Comic holds and a repeated gag (the line-up) | Holds declared | Not applied: the story pass is separate |
+| Curved, bendy legs | Curved since r7 | Kept |

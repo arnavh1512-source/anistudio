@@ -41,6 +41,28 @@ def ad_checks(m):
     return errors
 
 
+def treatment_notes(text):
+    """Warnings for the script's treatment (lemo-opuscar, cinetic: decide the story before drawing). Not a failure:
+    older episodes predate it. Expected block:
+        ## Treatment
+        Story: one sentence that uses until, then and so
+        Structures: a | b | c          (three candidates, so the first idea is not taken by habit)
+        Chosen: b, because ...
+        Benchmark: learn ...; do not take ...
+    """
+    block = re.search(r"^##\s*Treatment\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S | re.I)
+    if not block:
+        return ["no '## Treatment' block: write the story sentence, three candidate structures, the choice and the benchmark before drawing"]
+    lines = {k.lower(): v.strip() for k, v in re.findall(r"^\s*(Story|Structures|Chosen|Benchmark)\s*:\s*(.+)$", block.group(1), re.M | re.I)}
+    out = [f"treatment has no {k}: line" for k in ("story", "structures", "chosen", "benchmark") if k not in lines]
+    story = lines.get("story", "").lower()
+    if story and not all(re.search(rf"\b{w}\b", story) for w in ("until", "then", "so")):
+        out.append("story sentence lacks until / then / so: it reads as a list, not a chain of cause and effect")
+    if "structures" in lines and len([x for x in lines["structures"].split("|") if x.strip()]) < 3:
+        out.append("treatment lists fewer than three candidate structures")
+    return out
+
+
 def check(ws, *, plan_only=False):
     ws = Path(ws)
     err = []
@@ -152,6 +174,12 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     problems = check(sys.argv[1])
+    try:
+        _m = json.loads((Path(sys.argv[1]) / "workspace.json").read_text(encoding="utf-8"))
+        for w in treatment_notes((Path(sys.argv[1]) / _m["script"]["path"]).read_text(encoding="utf-8")):
+            print("WARN", w)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass   # a missing script is already a FAIL above
     for p in problems:
         print("FAIL", p)
     print("PASS: script, assets, shots, cues, takes, selection and export are linked" if not problems else f"{len(problems)} problem(s)")

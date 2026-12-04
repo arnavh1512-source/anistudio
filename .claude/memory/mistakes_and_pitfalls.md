@@ -367,3 +367,11 @@ The initial entries preserve documented observations from the 2026-11-11 study a
 - Cause / rationale: Subjects were drawn procedurally in canvas; even with halftone shading they read as simplified diagrams next to the reference's realistic illustrations.
 - Correction / recipe: Use real public-domain or CC0 images cut out with entertainment-studio/scripts/cutout.py (--js scenes/sprites; --halftone 6 for the dossier print look) and animate them with dsCut and dsPart. Keep code drawing for diagrams such as the x-ray panel. Check every licence and keep the credit.
 - Verification: Remedy rendered on R00-R02 stills and a test clip; owner review pending, so the fix is not yet verified by the owner.
+
+### half-landing-a07-r4-sound — Sparse foley forced to -14 LUFS through a limiter gets crushed; hits placed by clip onsets land off the frame
+
+- Recorded (UTC): 2026-12-03
+- Evidence: A07 r4 sound attempts 1-6 in studio-output/half-landing-a07/ws/review/ledger (audio_rebuild, failed). Attempt 4: ~8 dB of limiting on every hit, a quiet clog step 2.7 dB under the bonk, room tone dragged to -18 dBFS; attempt 2: hits up to 0.12 s off; attempt 3: steps 58-60 ms early; attempt 1: AAC raised true peak to -0.8 dBTP.
+- Cause / rationale: Integrated loudness of sparse, dialogue-free foley is naturally low (~-22 LUFS unlimited); forcing -14 flattens every transient. An onset detector run on a bare clip fires on the noise at the cut; the point 6 dB under the peak sits after a clog's heel click.
+- Correction / recipe: Cap limiting at 4 dB on the loudest hit and report the loudness instead of forcing it. Place each recorded hit by its audible start (first 5 ms block within 20 dB of its peak) and trim it to start 3 ms before its main transient. Verify true peak on the encoded MP4. Keep every attempt's files so each attempt carries a hash.
+- Verification: Final r4A/B/C: 30/30 contact sounds within 50 ms in A and B (max 12-38 ms), bonk the loudest peak, MP4 true peak -1.9 to -2.0 dBTP. Measured only; the owner has not listened yet.
