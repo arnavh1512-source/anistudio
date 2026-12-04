@@ -527,10 +527,12 @@ function drillNerve4(P, t, v) {
     pxTopBand(P, 26); pxChip(P, 'play', 'NERVE'); if (t > 2.2) pxLabel(P, 'SIGNAL', 'BLOCKED', [xEnd + 30, y - 30], [70, 80], 2.2, t);
   } else { const u = t - T_FACE; const wall = pxRamp('#6b8a8f', 6, { shift: 14 });
     P.rect(0, 26, P.w, P.h - 26, wall[2]); for (let i = 0; i < 9; i++) P.rect(i * 32, 26, 16, P.h - 26, wall[3]); P.layer(() => pxBlotches(P, 0, 26, P.w, P.h, wall[1], 111, 40));
+    pxPlanks(P, 0, 250, P.w, P.h - 250, '#8a6440'); P.rect(0, 246, P.w, 5, '#c9a46a'); P.rect(0, 246, P.w, 1, '#efd6a0');   // warm wood panelling (more hues: the 24-colour gate)
+    pxBox(P, 196, 60, 52, 64, pxRamp('#d9c9a0', 5)); P.rect(204, 70, 36, 44, '#7fa3b8'); P.rect(204, 70, 36, 10, '#a9c9da'); pxBall(P, 230, 92, 6, pxRamp('#e9c46a', 4));   // a framed picture
     const lid = ez(u / .8), slack = ez((u - .8) / .6), flat = ez((u - 1.4) / .8), breathe = (1 - flat) * (.5 + .5 * Math.sin(u * 2 * Math.PI / 1.0));
     face4(P, P.w / 2, 160, lid, slack, breathe);
-    P.rect(30, 350, 210, 50, '#101016'); P.rect(30, 350, 210, 1, '#3a3a48'); P.rect(30, 399, 210, 1, '#3a3a48');
-    for (let x = 0; x < 208; x++) { const tt = u - (208 - x) / 90, f = ez((tt - 1.4) / .8), yy = 375 - (1 - f) * 15 * Math.sin(tt * 2 * Math.PI / 1.0); P.rect(31 + x, Math.round(yy), 1, 2, x > 200 ? SF.white : '#7fd3ff') }
+    const MY = window.METER_Y || 350; P.rect(30, MY, 210, 50, '#101016'); P.rect(30, MY, 210, 1, '#3a3a48'); P.rect(30, MY + 49, 210, 1, '#3a3a48');
+    for (let x = 0; x < 208; x++) { const tt = u - (208 - x) / 90, f = ez((tt - 1.4) / .8), yy = MY + 25 - (1 - f) * 15 * Math.sin(tt * 2 * Math.PI / 1.0); P.rect(31 + x, Math.round(yy), 1, 2, x > 200 ? SF.white : '#7fd3ff') }
     P.text(u < .8 ? 'EYELIDS' : u < 1.4 ? 'FACE' : 'BREATHING', P.w / 2, 318, SF.white, { outline: SF.ink, align: 'center', scale: 2 });
     pxTopBand(P, 26); pxChip(P, 'play', 'NERVE') }
   pxMotes(P, t, 12) }
@@ -550,8 +552,8 @@ function face4(P, cx, cy, lid, slack, breathe) { const ramp = pxRamp('#e4aa91', 
   if (open > 1) { P.rect(cx - 5, my + 1, 11, Math.round(open), '#4a1f1c'); P.rect(cx - 3, my + 1, 7, 1, '#e8e2d0') } }
 function drillAntibody4(P, t, v) {
   P.begin(SF.bg); denseTissue(P, x => 26, x => P.h, 121); pxVessel(P, pxSurf(440, 2), 14, t, { speed: 10 });
-  for (let i = 0; i < 4; i++) for (let q = 0; q < 7; q++) { const a = q / 7 * 6.283 + i; pxDebris(P, 36 + i * 16 + Math.cos(a) * 13, 330 + (i % 2) * 36 + Math.sin(a) * 13, i * 7 + q, 1.3) }
-  P.text('DAMAGE STAYS', 14, 396, '#e3dde8', { outline: SF.ink });
+  for (let i = 0; i < 4; i++) for (let q = 0; q < 7; q++) { const a = q / 7 * 6.283 + i; pxDebris(P, 30 + (i % 2) * 34 + Math.cos(a) * 13, 200 + Math.floor(i / 2) * 34 + Math.sin(a) * 13, i * 7 + q, 1.3) }   // storyboard: moved above the caption band
+  P.text('DAMAGE STAYS', 10, 262, '#e3dde8', { outline: SF.ink });
   const ven = [[120, 130], [200, 200], [118, 268]];
   ven.forEach(([vx, vy], i) => { const T_LATCH = .8 + i * .6, ang0 = pxHash(i * 7) * 6.283, x = vx + 3 * Math.sin(t + i), y = vy + 3 * Math.cos(t * .8 + i), caught = t > T_LATCH;
     const c = caught ? V6.map(q => pixShade(q, -.38)) : V6, tt = caught ? T_LATCH : t;
