@@ -39,7 +39,7 @@ def main(picture, srcdir, out):
     kick = segment(load(f(375287), wall), 0, .7)
     rattle = load(f(232244)); jar_tick = segment(load(f(235496)), 0, .25)
     for t, a in SINGLE + STEADY + CALL:
-        put(t, kick, -4 + 6 * np.log10(a / 1.3) * 3, "venue kick through the wall", 375287, .35)
+        put(t, kick, -1 + 6 * np.log10(a / 1.3) * 3, "venue kick through the wall", 375287, .35)
         put(t + .01, segment(rattle, .1, .35), -22 + 4 * (a > 1), "shelf answers the thud", 232244, .2)
         if t <= 28.85: put(t + .03, jar_tick, -28, "the jar shifts", 235496, .1)
     bass = load(f(485087), "lowpass=f=260,volume=1"); n = int(4.8 * SR)
@@ -47,13 +47,14 @@ def main(picture, srcdir, out):
         t = t0
         while t < t1:
             s = bass[:min(n, int((t1 - t) * SR))].copy(); k = min(len(s), int(.02 * SR)); s[-k:] *= np.linspace(1, 0, k)
-            i = int(t * SR); tr[i:i + len(s), 0] += s * .33; tr[i:i + len(s), 1] += s * .40; t += 4.8
+            i = int(t * SR); tr[i:i + len(s), 0] += s * .47; tr[i:i + len(s), 1] += s * .56;   # pass 2: +3 dB (QC loudness) t += 4.8
         cues.append({"t": t0, "what": f"bass line through the wall, {t0}-{min(t1, END)} s (8-beat loop on the grid)", "source": "Freesound 485087"}); used.add(485087)
     room = load(f(565534)); used.add(565534)
-    for a0, a1 in ((0, 28.9), (T_BOOM, END + 1.2)):                            # no room tone in the freeze: real silence
-        s = room[:int((a1 - a0) * SR)].copy(); k = int(.08 * SR); s[:k] *= np.linspace(0, 1, k); s[-k:] *= np.linspace(1, 0, k)
-        s *= 10 ** (-38 / 20) / (np.sqrt((s ** 2).mean()) + 1e-9); i = int(a0 * SR); tr[i:i + len(s), 0] += s; tr[i:i + len(s), 1] += s
-    cues.append({"t": 0, "what": "kitchen room tone (out from 28.9 to 34.5 s: the freeze is silent)", "source": "Freesound 565534"})
+    # pass 2 (QC: dead air): film silence keeps the room tone. The freeze loses the bass, thuds and rattles but keeps the
+    # kitchen hum; the room tone also carries under the end card
+    reps = int(np.ceil(total * SR / len(room))) + 1; s = np.tile(room, reps)[:int(total * SR)].copy(); k = int(.15 * SR); s[-k:] *= np.linspace(1, 0, k)
+    s *= 10 ** (-33 / 20) / (np.sqrt((s ** 2).mean()) + 1e-9); tr[:len(s), 0] += s; tr[:len(s), 1] += s
+    cues.append({"t": 0, "what": "kitchen room tone, start to end (the freeze keeps only this hum)", "source": "Freesound 565534"})
     put(.15, segment(load(f(464302)), 0, .5), -12, "the ticket slaps onto the rail", 464302)
     put(.45, load(f(879808)), -8, "DING (service bell)", 879808)
     clog = load(f(649131)); clog_s = segment(clog, onset_in(clog) * 0 + 0, .35)
