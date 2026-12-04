@@ -19,6 +19,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "scripts")); sys.path.insert(0, str(HERE.parents[3] / ".claude/skills/podcast-scout-skill/scripts"))
 from ep_review import onsets, low_share_samples  # noqa: E402
+from hash_guard import record_before_overwrite  # noqa: E402
 
 SR = 48000
 
@@ -79,6 +80,7 @@ def master(stereo, out, tmp, r3, mp4, lufs=-14.0, ceiling=-1.0, max_gr=4.0):
     (AAC 256k) and verify the encoded file holds true peak <= ceiling. r4 attempt 4 forced -14 LUFS on sparse foley: the
     limiter took ~8 dB off every hit, a quiet clog step sat 2.7 dB under the bonk and the room tone rose to -18 dBFS.
     Sparse foley keeps its dynamics; its integrated loudness lands where it lands and is reported, not forced."""
+    record_before_overwrite(out, note="mix before master"); record_before_overwrite(mp4, note="take before master")
     write(tmp, stereo); i, tp0 = loudness(tmp)
     lim_db = ceiling - 1.0
     gain_db = min(lufs - i, lim_db - tp0 + max_gr)

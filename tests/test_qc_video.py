@@ -234,6 +234,54 @@ class AudioQCTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertIn("Dead audio air", " ".join(result["errors"]))
 
+    def test_declared_intentional_silence_passes(self):
+        result = report()
+        log = (
+            "[silencedetect] silence_start: 10.0\n"
+            "[silencedetect] silence_end: 13.0 | "
+            "silence_duration: 3.0\n"
+        )
+
+        with patch.object(
+            qc.subprocess,
+            "run",
+            return_value=self.mock_audio_result(log),
+        ):
+            qc.audit_audio_gaps_and_lufs(
+                "fake.mp4", result,
+                intentional_silences=[(9.95, 13.0, "comic freeze")],
+            )
+
+        self.assertNotIn("Dead audio air", " ".join(result["errors"]))
+        self.assertTrue(any("Declared intentional silence" in c and "comic freeze" in c
+                            for c in result["checks"]))
+
+    def test_silence_outside_declared_window_still_fails(self):
+        result = report()
+        log = (
+            "[silencedetect] silence_start: 10.0\n"
+            "[silencedetect] silence_end: 13.0 | "
+            "silence_duration: 3.0\n"
+        )
+
+        with patch.object(
+            qc.subprocess,
+            "run",
+            return_value=self.mock_audio_result(log),
+        ):
+            qc.audit_audio_gaps_and_lufs(
+                "fake.mp4", result,
+                intentional_silences=[(10.0, 12.0, "too short a window")],
+            )
+
+        self.assertIn("Dead audio air", " ".join(result["errors"]))
+
+    def test_parse_silence_requires_reason(self):
+        self.assertEqual(qc.parse_silence("29.4-34.4:comic freeze"), (29.4, 34.4, "comic freeze"))
+        for bad in ("29.4-34.4", "29.4-34.4:  ", "34-29:x", "a-b:x"):
+            with self.assertRaises(ValueError):
+                qc.parse_silence(bad)
+
     def test_trailing_silence_fails(self):
         result = report()
         log = "[silencedetect] silence_start: 7.0\n"

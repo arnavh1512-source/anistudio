@@ -584,6 +584,8 @@ def export(ws):
     label = "_TEMP-AUDIO" if any(c.get("temporary") for c in m["audio_cues"]) else ""
     out = ws / "export" / f"{m['series_slug']}-{m['episode'].lower()}-animatic{label}.mp4"
     out.parent.mkdir(exist_ok=True)
+    from hash_guard import record_before_overwrite
+    record_before_overwrite(out, note="export before overwrite")
     shutil.copy(source, out)
     m["export"] = {"file": str(out.relative_to(ws)), "from_take": take["id"], "sha256": sha(out)}
     save(ws, m)

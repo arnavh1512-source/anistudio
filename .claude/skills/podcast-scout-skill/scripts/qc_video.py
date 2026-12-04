@@ -161,7 +161,12 @@ def audit_audio_gaps_and_lufs(
     qc_report,
     max_silence_gap=1.2,
     target_lufs=-14.0,
+    intentional_silences=None,
 ):
+    # intentional_silences: [(start_s, end_s, reason)] declared by the production
+    # (e.g. a comic freeze). A long gap that lies inside one declared window
+    # (0.1 s tolerance) is reported, not failed. Undeclared gaps still fail.
+    intentional_silences = list(intentional_silences or [])
     cmd = [
         "ffmpeg",
         "-i", video_path,
@@ -314,10 +319,29 @@ def audit_audio_gaps_and_lufs(
             f"detected at: {gap_str}"
         )
 
-        if any(d > 2.5 for _, _, d in gaps):
+        def declared(s, e):
+            return next(
+                (w for w in intentional_silences
+                 if w[0] - 0.1 <= s and e <= w[1] + 0.1),
+                None,
+            )
+
+        long_gaps = [(s, e, d) for s, e, d in gaps if d > 2.5]
+        undeclared = [g for g in long_gaps if declared(g[0], g[1]) is None]
+
+        for s, e, d in long_gaps:
+            w = declared(s, e)
+            if w is not None:
+                qc_report["checks"].append(
+                    f"Declared intentional silence {s:.2f}s-{e:.2f}s "
+                    f"({d:.2f}s) inside {w[0]:.2f}-{w[1]:.2f}s: {w[2]}"
+                )
+
+        if undeclared:
             mark_failure(
                 qc_report,
-                f"Dead audio air > 2.5s detected: {gap_str}",
+                "Dead audio air > 2.5s detected: "
+                + ", ".join(f"{s:.2f}s-{e:.2f}s ({d:.2f}s)" for s, e, d in undeclared),
             )
     else:
         qc_report["checks"].append(
@@ -661,6 +685,21 @@ def run_film_gate(
         )
 
 
+def parse_silence(value):
+    """'29.4-34.4:comic freeze' -> (29.4, 34.4, 'comic freeze')."""
+    span, sep, reason = value.partition(":")
+    a, dash, b = span.partition("-")
+    try:
+        start, end = float(a), float(b)
+    except ValueError:
+        raise ValueError(f"intentional silence {value!r}: want START-END:REASON") from None
+    if not (sep and dash and reason.strip()):
+        raise ValueError(f"intentional silence {value!r}: a reason is required (START-END:REASON)")
+    if not 0 <= start < end:
+        raise ValueError(f"intentional silence {value!r}: need 0 <= START < END")
+    return (start, end, reason.strip())
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=(
@@ -717,7 +756,21 @@ def main(argv=None):
         help="Allow blue-purple palette when intentionally required",
     )
 
+    parser.add_argument(
+        "--intentional-silence",
+        action="append",
+        default=[],
+        metavar="START-END:REASON",
+        help="Declare an intentional silence window in seconds, "
+        "e.g. 29.4-34.4:comic freeze. A reason is required. Repeatable.",
+    )
+
     args = parser.parse_args(argv)
+
+    try:
+        silences = [parse_silence(v) for v in args.intentional_silence]
+    except ValueError as exc:
+        parser.error(str(exc))
 
     qc_report = {
         "status": "PASS",
@@ -1020,6 +1073,7 @@ def main(argv=None):
         audit_audio_gaps_and_lufs(
             args.video,
             qc_report,
+            intentional_silences=silences,
         )
 
     # Streaming visual inspection

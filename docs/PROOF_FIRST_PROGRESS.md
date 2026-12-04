@@ -7,6 +7,7 @@
 | M2 Quality gates | Implemented | Encoded gate fixtures and evidence ledger regression. |
 | M3 Runtime registry | Verified on native Windows | [Hero runtime registry](../.claude/skills/entertainment-studio/references/runtime-registry.md), including narration fallback and WSL limits. |
 | M4 One reference episode | Approved, craft only (owner, 2026-12-03) | Half Landing A07 "Top Shelf" r9C (SHA-256 eec8866ae8c4fd66...): animation with sound approved by the owner (replaces r6C; Alan Becker references applied). Story not approved: not funny. Not mastered. [Evaluation](m4/A07-evaluation.md). |
+| M6 Craft autonomy from the owner's script | Defined (owner, 2026-12-04) | Claude takes the owner's script and carries the whole craft (drills, storyboard, animation, sound placement, gates, passes) without the owner directing each shot. Claude does not write or rewrite gags or story; the comedy and the teaching content are the owner's. First run: the pixel educational pilot "Inside a Snakebite". |
 
 ## M0 baseline, 2026-12-01
 
