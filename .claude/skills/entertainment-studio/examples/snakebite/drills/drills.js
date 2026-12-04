@@ -446,8 +446,8 @@ function fang4(P, tx, ty, t, flow) {   // as fang3, longer (the base never shows
   for (let i = 0; i < steps; i++) { const [x, y, w] = pts[i], [x2, y2, w2] = pts[i + 1]; P.line(x - w + 1, y, x2 - w2 + 1, y2, ramp[6], 1); P.line(x + w - 1, y, x2 + w2 - 1, y2, ramp[1], 1); P.line(x + 2, y, x2 + 2, y2, '#5a4a2e', 2) }
   if (flow) for (let k = 0; k < 8; k++) { const u = (k / 8 + t * 1.6) % 1, i = Math.min(steps - 1, Math.floor(u * steps)); const [x, y] = pts[i]; P.rect(x + 1, y, 3, 3, V6[4]) } }
 function drillLymph4(P, t, v) {
-  P.begin(SF.bg);
-  if (t < 2.0) { denseTissue(P, x => 26, x => P.h, 81); pxVessel(P, pxSurf(420, 2), 14, t, { speed: 12 }); pxFat(P, x => 448, x => P.h, 3, 0, P.w, 9);
+  P.begin(SF.bg); const SPLIT = window.LYMPH_SPLIT || 2.0;   // film: the flow holds 4 s before the comparison
+  if (t < SPLIT) { denseTissue(P, x => 26, x => P.h, 81); pxVessel(P, pxSurf(420, 2), 14, t, { speed: 12 }); pxFat(P, x => 448, x => P.h, 3, 0, P.w, 9);
     const cx = P.w / 2, y0 = 26, h = 360;
     const paths = [[[30, y0 + h], [64, y0 + h * .7], [cx - 8, y0 + h * .45], [cx, y0 + h * .2], [cx, y0]], [[150, y0 + h], [146, y0 + h * .72], [cx + 2, y0 + h * .45], [cx, y0]],
       [[250, y0 + h], [214, y0 + h * .7], [cx + 10, y0 + h * .45], [cx, y0 + h * .2], [cx, y0]]];
@@ -455,7 +455,7 @@ function drillLymph4(P, t, v) {
     pxBlob(P, 140, y0 + h, 84, 16, V6[1], 5, { rough: .3 }); pxBlob(P, 140, y0 + h - 2, 70, 11, V6[3], 6, { rough: .3 }); pxBlob(P, 130, y0 + h - 5, 40, 5, V6[4], 7, { rough: .3 }); pxBlob(P, 120, y0 + h - 7, 14, 2, V6[5], 8, { rough: .3 });
     paths.forEach((p, j) => { for (let i = 0; i < 6; i++) { const [x, y] = along(p, (t * .16 + i / 6 + j * .07) % 1); venom6(P, x, y, 3.4) } });
     P.poly([[cx - 9, 50], [cx, 38], [cx + 9, 50]], SF.white); P.text('TO HEART', cx + 14, 40, SF.white, { outline: SF.ink }) }
-  else { const u = t - 2.0; denseTissue(P, x => 26, x => P.h, 83); P.layer(() => P.rect(0, 26, P.w, P.h - 26, '#2a1d22'), P.coverLayer(.5));
+  else { const u = t - SPLIT; denseTissue(P, x => 26, x => P.h, 83); P.layer(() => P.rect(0, 26, P.w, P.h - 26, '#2a1d22'), P.coverLayer(.5));
     const lx = [74, 196], hip = 96, walk = Math.max(0, Math.sin(u * 2 * Math.PI / 1.0));
     [0, 1].forEach(j => { const pts = leg4(P, lx[j], hip, 1.55, j ? walk : 0), path = [[pts[0][0] + 4, pts[0][1] - 8], [pts[1][0] + 4, pts[1][1]], [pts[2][0] + 4, pts[2][1] + 8]];
       lymphTube4(P, path, 3); const pos = j ? (u * .3 + .2 * Math.max(0, Math.sin(u * 2 * Math.PI - .6))) % 1 : (u * .07) % 1, [vx, vy] = along(path, pos); venom6(P, vx, vy, 4);
@@ -478,7 +478,8 @@ function drillViper4(P, t, v) {
     for (let x = 0; x < P.w; x++) P.rect(x, 26, 1, s0(x) - 26, SF.bg);
     denseTissue(P, s1, s2, 91); pxEpidermis(P, s0, 44, 0, P.w, 11, 10);
     const bruise = ez((tt - 1.0) / 1.8); if (bruise > 0) P.layer(() => { pxBlob(P, cx, cy, 100 * bruise + 10, 70 * bruise + 6, '#7a4470', 31, { rough: .3 }); pxBlob(P, cx + 8, cy + 4, 60 * bruise + 4, 40 * bruise + 3, '#5a2f5c', 33, { rough: .3 }); pxBlob(P, cx - 6, cy - 6, 30 * bruise + 2, 18 * bruise + 2, '#432447', 35, { rough: .3 }) }, P.coverLayer(.6 * bruise));
-    for (let i = 0; i < 40; i++) { const x = 16 + (i % 8) * 34 + (Math.floor(i / 8) % 2) * 17, y = s1(x) + 22 + Math.floor(i / 8) * 34; if (y > P.h - 14) continue;
+    const s1b = pxSurf(80, 2); // cells sit on the unswollen line so their burst times are fixed (the film's sound cues are computed from them)
+    for (let i = 0; i < 40; i++) { const x = 16 + (i % 8) * 34 + (Math.floor(i / 8) % 2) * 17, y = s1b(x) + 44 + 22 + Math.floor(i / 8) * 34; if (y > P.h - 14) continue;
       const d = Math.hypot(x - cx, (y - cy) * 1.4), hit = d < R0, tb = hit ? (d - 8) / 70 * 3.0 : 99;
       if (!hit || tt < tb + .3) cell4(P, x, y, 12, i * 5, hit ? 3 * ez((tt - tb) / .3) : 0);
       else { const u = clamp01((tt - tb - .3) / .5); for (let q = 0; q < 8; q++) { const a = q / 8 * 6.283 + i, r = 4 + 13 * ez(u); pxDebris(P, x + Math.cos(a) * r, y + Math.sin(a) * r, i * 7 + q, 1.1) } P.spark(x, y, tb + .3, tt, SF.white) } }
