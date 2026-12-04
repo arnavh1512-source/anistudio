@@ -106,3 +106,10 @@ Owner on A07 r8C (Alan Becker reference applied): "Muchhh betterr". Preference r
 Owner on A07 r9C: "I love the animation". Recorded; the approved craft reference switches only on the owner's word.
 
 **Approved take switched, 2026-12-03:** owner: "r9C as approved take". r9C replaces r6C as the M4 craft reference (ledger 4f73a7e5b3c3438fb8617d2a2dd4f385).
+
+### A07 r10 "Bass Drop" step 4, 2026-12-04
+
+Rendered from script a07.r3 with r9C's look up to the crash and then the owner-reviewed drills. Three passes (the limit): contact audit
+fix; mix and gate fixes; S02 reframe. Current take `a3f87826…`: QC PASS (-14.7 LUFS, -2.0 dBTP), gates 0 findings (holds need review),
+contact audit 0 / 1,250. Details: [A07 step 4](m4/A07-bassdrop-step4.md). Waiting for the owner's verdict on the sound and the comedy;
+nothing production-approved.

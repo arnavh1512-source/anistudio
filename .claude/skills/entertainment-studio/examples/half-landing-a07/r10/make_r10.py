@@ -39,7 +39,7 @@ def main():
     mid = (SH + G) / 2
     plan = [   # id, from, to, camera keys [world t, cx, cy, zoom], framing
         ("S01", 0.0, 4.75, cam9["S01"], "WS: ticket and DING, the empty pot, he walks to the shelf and looks up (r9C)"),
-        ("S02", 4.75, 6.35, [[4.75, 830, SH - 95, 3.4], [6.35, 830, SH - 95, 3.6]], "insert: the one jar, already overhanging the shelf edge"),
+        ("S02", 4.75, 6.35, [[4.75, 830, SH - 140, 3.4], [6.35, 830, SH - 140, 3.6]], "insert: the one jar, already overhanging the shelf edge"),   # r10 pass 3: framed 45 px higher (his head crept into the bottom corner)
         ("S03", 6.35, 9.2, cam9["S03"], "MS: tiptoe reach, a hand short; 7.8 s a THUD behind his back: dust, the jar slides (r9C reach)"),
         ("S04", 9.2, 11.3, cam9["S04"], "MWS: the hop lands on a THUD (r9C hop)"),
         ("S05", 11.3, 13.5, [[11.3, 960, G - 420, 1.3], [13.5, 975, G - 420, 1.36]], "MS: he glares at the wall; 12.6 s the wall THUDS back, he flinches"),
