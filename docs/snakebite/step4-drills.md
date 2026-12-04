@@ -50,3 +50,27 @@ the drills show small actors on wide, flat backgrounds. Side by side on the same
    again before the storyboard.
 3. **Lower the bar for this pilot** to what the drills reach (about 17-24 colours) and record it as a pilot exception. Not recommended:
    the references' richness is part of the look the owner asked for.
+
+## Detail round (attempt 4, owner: "go for the details", 2026-12-04)
+
+One round past the 3-attempt limit, with the owner's OK. Changes in every drill: framed closer so one structure fills the frame;
+6-7 tone ramps (fangs, legs, red cells, venom, antibodies, muscle, face, shirt); dense tissue with five blotch tones, fibres and two kinds
+of specks; no flat dark backdrops behind the story (the limbs sit on dimmed tissue, the face on a textured wall).
+
+| Drill | Clip SHA | Colours | Flat | Edges | Purity | vs attempt 3/2 |
+|---|---|---|---|---|---|---|
+| cutaway | be1f37f0f7a1 | 22 | 0.269 | 0.365 | 0.998 | colours -1.5, flat -0.06, edges +0.07 |
+| lymph | fd2d6ea932c5 | 23 | 0.088 | 0.651 | 0.998 | colours +11.5, flat -0.24, edges +0.37 |
+| viper | f1c8e1a4d38b | 23 | 0.406 | 0.280 | 0.993 | colours +6, flat +0.14 (the big blood area), edges -0.05 |
+| nerve | 0572129fa51f | 21.5 | 0.093 | 0.447 | 0.999 | colours +0.5, flat -0.06, edges +0.07 |
+| antibody | 73dbc48e145c | 20.5 | 0.111 | 0.438 | 0.997 | colours +2, flat -0.05, edges +0.06 |
+
+Reference ig-06 for scale: colours 71 (inflated by compression in-betweens, as `pixel_detail.py` notes), flat 0.415, edges 0.316.
+
+**Result: improved, but the 24-colour bar is still missed (20.5-23).** Flat share and edge density now match or beat the reference
+in four of five drills, so the frames are no longer plain. What's still short is the number of separate colours: the checker merges
+shades closer than 16 levels per channel, so many of the new pinks count as one. Defects seen on the frames: the nerve drill's muscle is
+still boxy and cut off at the right edge; the viper close frame is mostly blood (flat 0.41).
+
+Next options (owner): accept 20-23 for the pilot as a recorded exception; or add 2-3 clearly different hues per beat at render (for
+example cool blue-grey nerve sheath, olive fat, purple bruise, cream fibres), and gate each beat on >= 24 in step 6.

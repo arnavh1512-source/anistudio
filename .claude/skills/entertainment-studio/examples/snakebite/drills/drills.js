@@ -404,7 +404,172 @@ function drillViper3(P, t, v) {   // the tissue half as attempt 2 for 0-3 s, the
   if (u > T_SNAP + .4) pxLabel(P, 'CLOTTING', 'SNAPS', [140, vy - r - 20], [100, 80], T_SNAP + .4, u);
 }
 
+// ATTEMPT 4: DETAIL ROUND (owner, 2026-12-04: "go for the details", one round past the 3-attempt limit).
+// pixel_detail counts the colours covering 95% of art pixels (near-identical shades merged), so wide flat backgrounds in 2-3
+// tones cap it. Lesson from the references (vs_refs.png): one big structure fills the frame, drawn in 5-7 distinct tones, on
+// tissue with several blotch tones and fibres. Every drill below: framed closer, ramps of 6-7 tones, dense tissue, no flat
+// dark backgrounds behind the story (the face and limbs get warm, textured backdrops).
+const DEN = ['#ecb4ba', '#dc9aa2', '#cf8590', '#bd6f7d', '#a35a69', '#84434f'];
+function denseTissue(P, top, bot, seed, x0 = 0, x1 = P.w) {
+  for (let x = x0; x < x1; x++) P.rect(x, top(x), 1, bot(x) - top(x), DEN[1]);
+  const yt = Math.min(top(x0), top(x1 - 1)), yb = Math.max(bot(x0), bot(x1 - 1)), area = (x1 - x0) * (yb - yt);
+  P.layer(() => { pxBlotches(P, x0, yt, x1 - x0, yb - yt, DEN[2], seed, Math.round(area / 260)); pxBlotches(P, x0, yt, x1 - x0, yb - yt, DEN[3], seed + 30, Math.round(area / 700));
+    pxBlotches(P, x0, yt, x1 - x0, yb - yt, DEN[0], seed + 60, Math.round(area / 900)); pxBlotches(P, x0, yt, x1 - x0, yb - yt, DEN[4], seed + 90, Math.round(area / 2600)) },
+    lg => { const im = lg.getImageData(0, 0, P.w, P.h), d = im.data; for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (x < x0 || x >= x1 || y < top(x) || y >= bot(x)) d[(y * P.w + x) * 4 + 3] = 0; lg.putImageData(im, 0, 0) });
+  for (let i = 0; i < area / 120; i++) { const sx = x0 + pxHash(seed * 5 + i) * (x1 - x0), sy = yt + pxHash(seed * 9 + i) * (yb - yt), L = 8 + pxHash(i * 3) * 18, ph = pxHash(i * 7) * 6;
+    for (let k = 0; k < L; k++) { const xx = Math.round(sx + k), yy = Math.round(sy + 1.6 * Math.sin(k * .22 + ph)); if (xx < x1 && yy > top(xx) + 1 && yy < bot(xx) - 1) P.px(xx, yy, k % 9 < 6 ? SF.fib : DEN[0]) } }
+  pxSpecks(P, top, bot, 1 / 150, seed + 7, x0, x1, '#3e6e62'); pxSpecks(P, top, bot, 1 / 400, seed + 9, x0, x1, DEN[5]) }
+const V6 = ['#163f1f', '#1f5e2a', '#2f8f3a', '#46b548', '#5fd35a', '#a8f08e'];   // venom: the same green family, more steps
+function venom6(P, x, y, r) { pxBall(P, x, y, r, V6) }
+function drillCutaway4(P, t, v) {
+  P.begin(SF.bg); const top = 112, k2 = 2.6;
+  const s0 = pxSurf(top, 2), ed = 54, s1 = x => s0(x) + ed, vm = pxSurf(top + 210, 3), s2 = x => P.h;
+  for (let x = 0; x < P.w; x++) P.rect(x, 0, 1, s0(x), SF.bg);
+  denseTissue(P, s1, s2, 71); pxEpidermis(P, s0, ed, 0, P.w, 13, 11);
+  pxVessel(P, vm, 22, t, { speed: 14 });
+  const vTop = x => vm(x) - 26, T_IN = .35, T_STOP = 1.25, T_OUT = 3.25, T_GONE = 3.85;
+  const k = t < T_OUT ? ez((t - T_IN) / (T_STOP - T_IN)) : 1 - ez((t - T_OUT) / (T_GONE - T_OUT));
+  const stops = [[92, s1(92) + 34], [176, s1(176) + 34]];
+  for (const [sx, sy] of stops) { const ty = -10 + (sy + 10) * k; if (t < T_GONE && ty > 0) fang4(P, sx, ty, t, t > T_STOP && t < T_OUT); P.spark(sx, s0(sx), T_IN + .5, t, SF.white) }
+  const pools = stops.map(([x, y]) => [x, Math.min(y + 6, vTop(x) - 6)]);
+  for (let i = 0; i < 70; i++) { const p = pools[i % 2], born = T_STOP + .1 + pxHash(i * 3) * 1.7, u = clamp01((t - born) / .9); if (u <= 0) continue;
+    const a = pxHash(i * 7) * 6.283, d = 5 + pxHash(i * 11) * 30, x = p[0] + Math.cos(a) * d * ez(u), y0 = p[1] + Math.sin(a) * d * .5 * ez(u) + 1.5 * Math.sin(t * 2 + i) * u;
+    venom6(P, x, Math.min(y0, vTop(x)), 2.6 + pxHash(i * 13) * 1.8) }
+  window.AUDIT_PTS = pools; pxMotes(P, t, 22); pxTopBand(P, 26); pxChip(P, t < T_OUT ? 'slow' : 'play');
+  if (t > 2.0) pxLabel(P, 'VENOM', 'INTO TISSUE', [pools[1][0] + 10, pools[1][1] - 6], [150, 96], 2.0, t) }
+function fang4(P, tx, ty, t, flow) {   // as fang3, longer (the base never shows) and with a 6-tone ivory ramp
+  const ramp = pxRamp('#ece0bf', 7, { shift: 14 }), pts = [], L = 300, W = 30, steps = 20;
+  for (let i = 0; i <= steps; i++) { const u = i / steps, w = W * (1 - u) ** .8 / 2; pts.push([tx - 50 * (1 - u) ** 1.6, ty - L * (1 - u), w]) }
+  P.outline(ramp[0], () => { P.poly(pts.map(([x, y, w]) => [x - w, y]).concat(pts.map(([x, y, w]) => [x + w, y]).reverse()), ramp[3]);
+    P.poly(pts.map(([x, y, w]) => [x - w, y]).concat(pts.map(([x, y, w]) => [x - w * .35, y]).reverse()), ramp[4]);
+    P.poly(pts.map(([x, y, w]) => [x + w * .45, y]).concat(pts.map(([x, y, w]) => [x + w, y]).reverse()), ramp[2]) });
+  for (let i = 0; i < steps; i++) { const [x, y, w] = pts[i], [x2, y2, w2] = pts[i + 1]; P.line(x - w + 1, y, x2 - w2 + 1, y2, ramp[6], 1); P.line(x + w - 1, y, x2 + w2 - 1, y2, ramp[1], 1); P.line(x + 2, y, x2 + 2, y2, '#5a4a2e', 2) }
+  if (flow) for (let k = 0; k < 8; k++) { const u = (k / 8 + t * 1.6) % 1, i = Math.min(steps - 1, Math.floor(u * steps)); const [x, y] = pts[i]; P.rect(x + 1, y, 3, 3, V6[4]) } }
+function drillLymph4(P, t, v) {
+  P.begin(SF.bg);
+  if (t < 2.0) { denseTissue(P, x => 26, x => P.h, 81); pxVessel(P, pxSurf(420, 2), 14, t, { speed: 12 }); pxFat(P, x => 448, x => P.h, 3, 0, P.w, 9);
+    const cx = P.w / 2, y0 = 26, h = 360;
+    const paths = [[[30, y0 + h], [64, y0 + h * .7], [cx - 8, y0 + h * .45], [cx, y0 + h * .2], [cx, y0]], [[150, y0 + h], [146, y0 + h * .72], [cx + 2, y0 + h * .45], [cx, y0]],
+      [[250, y0 + h], [214, y0 + h * .7], [cx + 10, y0 + h * .45], [cx, y0 + h * .2], [cx, y0]]];
+    paths.forEach(p => lymphTube4(P, p, 7));
+    pxBlob(P, 140, y0 + h, 84, 16, V6[1], 5, { rough: .3 }); pxBlob(P, 140, y0 + h - 2, 70, 11, V6[3], 6, { rough: .3 }); pxBlob(P, 130, y0 + h - 5, 40, 5, V6[4], 7, { rough: .3 }); pxBlob(P, 120, y0 + h - 7, 14, 2, V6[5], 8, { rough: .3 });
+    paths.forEach((p, j) => { for (let i = 0; i < 6; i++) { const [x, y] = along(p, (t * .16 + i / 6 + j * .07) % 1); venom6(P, x, y, 3.4) } });
+    P.poly([[cx - 9, 50], [cx, 38], [cx + 9, 50]], SF.white); P.text('TO HEART', cx + 14, 40, SF.white, { outline: SF.ink }) }
+  else { const u = t - 2.0; denseTissue(P, x => 26, x => P.h, 83); P.layer(() => P.rect(0, 26, P.w, P.h - 26, '#2a1d22'), P.coverLayer(.5));
+    const lx = [74, 196], hip = 96, walk = Math.max(0, Math.sin(u * 2 * Math.PI / 1.0));
+    [0, 1].forEach(j => { const pts = leg4(P, lx[j], hip, 1.55, j ? walk : 0), path = [[pts[0][0] + 4, pts[0][1] - 8], [pts[1][0] + 4, pts[1][1]], [pts[2][0] + 4, pts[2][1] + 8]];
+      lymphTube4(P, path, 3); const pos = j ? (u * .3 + .2 * Math.max(0, Math.sin(u * 2 * Math.PI - .6))) % 1 : (u * .07) % 1, [vx, vy] = along(path, pos); venom6(P, vx, vy, 4);
+      P.text(j ? 'MOVING' : 'STILL', lx[j], 360, j ? SF.yellow : SF.white, { outline: SF.ink, align: 'center', scale: 2 }) }) }
+  pxTopBand(P, 26); pxMotes(P, t, 14); pxChip(P, 'play', v) }
+function lymphTube4(P, pts, r) { const c = ['#6f6447', '#a89a72', '#d9cfae', '#f3ecd4', '#fffaf0'];
+  const seg = (w, col, dx = 0) => { for (let i = 0; i + 1 < pts.length; i++) P.line(pts[i][0] + dx, pts[i][1], pts[i + 1][0] + dx, pts[i + 1][1], col, w) };
+  seg(2 * r + 3, c[0]); seg(2 * r + 1, c[1]); seg(Math.max(1, 2 * r - 3), c[2], -1); seg(Math.max(1, r - 1), c[3], -2); seg(1, c[4], -Math.max(2, r - 2)) }
+function leg4(P, x, y, s, bend) { const ramp = pxRamp('#e4aa91', 7, { shift: 16 }), th = 66 * s, sh = 64 * s, a1 = -.08 + .6 * bend, a2 = a1 - 1.0 * bend;
+  const knee = [x + Math.sin(a1) * th, y + Math.cos(a1) * th], ank = [knee[0] + Math.sin(a2) * sh, knee[1] + Math.cos(a2) * sh];
+  P.outline(ramp[0], () => { pxBall(P, x, y - 4 * s, 14 * s, ramp, { squash: .8, outline: false });
+    for (const [w, c, dx] of [[22, ramp[2], 0], [17, ramp[3], -1], [10, ramp[4], -3], [4, ramp[5], -6]]) { P.line(x + dx * s, y, knee[0] + dx * s, knee[1], c, Math.round(w * s)); P.line(knee[0] + dx * s, knee[1], ank[0] + dx * s, ank[1], c, Math.round(w * .72 * s)) }
+    pxBall(P, knee[0], knee[1], 9 * s, ramp, { outline: false });
+    P.poly([[ank[0] - 7 * s, ank[1] - 4 * s], [ank[0] + 22 * s, ank[1] + 2 * s], [ank[0] + 22 * s, ank[1] + 9 * s], [ank[0] - 7 * s, ank[1] + 9 * s]], ramp[3]); P.rect(ank[0] - 7 * s, ank[1] + 7 * s, 29 * s, 2 * s, ramp[1]) });
+  return [ank, knee, [x, y]] }
+function drillViper4(P, t, v) {
+  if (t < 3.0) { const tt = t; P.begin(SF.bg);
+    const R0 = 8 + 70 * ez(tt / 3.0), sw = 30 * ez((tt - .5) / 2.4), cx = 135, cy = 220;
+    const s0 = pxSurf(80, 2, x => sw * Math.exp(-(((x - cx) / 90) ** 2))), s1 = x => s0(x) + 44, s2 = x => P.h;
+    for (let x = 0; x < P.w; x++) P.rect(x, 26, 1, s0(x) - 26, SF.bg);
+    denseTissue(P, s1, s2, 91); pxEpidermis(P, s0, 44, 0, P.w, 11, 10);
+    const bruise = ez((tt - 1.0) / 1.8); if (bruise > 0) P.layer(() => { pxBlob(P, cx, cy, 100 * bruise + 10, 70 * bruise + 6, '#7a4470', 31, { rough: .3 }); pxBlob(P, cx + 8, cy + 4, 60 * bruise + 4, 40 * bruise + 3, '#5a2f5c', 33, { rough: .3 }); pxBlob(P, cx - 6, cy - 6, 30 * bruise + 2, 18 * bruise + 2, '#432447', 35, { rough: .3 }) }, P.coverLayer(.6 * bruise));
+    for (let i = 0; i < 40; i++) { const x = 16 + (i % 8) * 34 + (Math.floor(i / 8) % 2) * 17, y = s1(x) + 22 + Math.floor(i / 8) * 34; if (y > P.h - 14) continue;
+      const d = Math.hypot(x - cx, (y - cy) * 1.4), hit = d < R0, tb = hit ? (d - 8) / 70 * 3.0 : 99;
+      if (!hit || tt < tb + .3) cell4(P, x, y, 12, i * 5, hit ? 3 * ez((tt - tb) / .3) : 0);
+      else { const u = clamp01((tt - tb - .3) / .5); for (let q = 0; q < 8; q++) { const a = q / 8 * 6.283 + i, r = 4 + 13 * ez(u); pxDebris(P, x + Math.cos(a) * r, y + Math.sin(a) * r, i * 7 + q, 1.1) } P.spark(x, y, tb + .3, tt, SF.white) } }
+    for (let i = 0; i < 60; i++) { const a = pxHash(i * 3) * 6.283, d = pxHash(i * 5) * R0; venom6(P, cx + Math.cos(a) * d, cy + Math.sin(a) * d * .7, 2.6) }
+    pxTopBand(P, 26); pxChip(P, 'play', 'VIPER'); return }
+  const u = t - 3.0; P.begin(SF.bg); denseTissue(P, x => 26, x => 170, 93);
+  const vy = 340, r = 150; const wallR = pxRamp('#b3203a', 6, { shift: 16 });
+  for (let x = 0; x < P.w; x++) { P.rect(x, vy - r - 8, 1, 2 * r + 16, wallR[1]); P.rect(x, vy - r - 6, 1, 4, wallR[3]); P.rect(x, vy - r - 7, 1, 1, wallR[5]); P.rect(x, vy - r - 2, 1, 2 * r + 4, '#4a0815') }
+  P.layer(() => pxBlotches(P, 0, vy - r, P.w, 2 * r, '#5e0c1d', 97, 60));
+  const g0 = 40, g1 = 230; P.rect(g0, vy - r - 9, g1 - g0, 12, DEN[2]); P.rect(g0, vy - r - 9, g1 - g0, 3, DEN[4]);
+  const R6 = pxRamp('#c8102e', 6, { shift: 18 });
+  for (let i = 0; i < 70; i++) { const L = P.w + 30, x = -15 + ((pxHash(i * 5) * L + u * 22) % L), y = vy - r + 14 + pxHash(i * 9) * (P.h - (vy - r) - 20); pxBall(P, x, y, 8, R6, { squash: .8 + .06 * Math.sin(i + u * 3), dimple: .55 }) }
+  const beads = []; for (let i = 0; i < 30; i++) beads.push([g0 + 6 + pxHash(i * 3 + 1) * (g1 - g0 - 12), vy - r - 70 + pxHash(i * 5 + 2) * 76]);
+  const strands = []; for (let i = 0; i < beads.length; i++) for (let j = i + 1; j < beads.length; j++) { const d = Math.hypot(beads[i][0] - beads[j][0], beads[i][1] - beads[j][1]); if (d < 40) strands.push([i, j, beads[i][0] + beads[j][0]]) }
+  strands.sort((a, b) => a[2] - b[2]); const T_SNAP = 1.0, FR = ['#7d6436', '#b89a62', '#e9d6a0', '#fff3cf'];
+  strands.forEach(([i, j], n) => { const snap = T_SNAP + n * (2.0 / strands.length), a = beads[i], b = beads[j], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (u < snap) { P.line(a[0], a[1], b[0], b[1], FR[0], 4); P.line(a[0], a[1], b[0], b[1], FR[2], 2); P.line(a[0], a[1] - 1, b[0], b[1] - 1, FR[3], 1) }
+    else { const w = clamp01((u - snap) / .5), dr = 22 * w * w; P.line(a[0], a[1] + dr * .3, m[0] - 3, m[1] + dr, FR[1], 3); P.line(m[0] + 3, m[1] + dr * 1.2, b[0], b[1] + dr * .4, FR[1], 3); P.spark(m[0], m[1], snap, u, SF.yellow) } });
+  beads.forEach(([x, y]) => pxBall(P, x, y + (u > 3.0 ? 16 * ez((u - 3.0) / .6) : 0), 4, pxRamp('#e9d6a0', 5)));
+  const front = g0 + (g1 - g0) * clamp01((u - T_SNAP + .2) / 2.0);
+  for (let i = 0; i < 24; i++) { const x = g0 + pxHash(i * 3) * (front - g0), y = vy - r - 64 + pxHash(i * 7) * 70; if (front > g0 + 2) venom6(P, x, y + Math.sin(u * 3 + i) * 2, 3.2) }
+  const n = Math.round(46 * ez((u - T_SNAP - .4) / 2.2)); for (let i = 0; i < n; i++) { const w = clamp01((u - T_SNAP - .4 - i * .04) / 1.4); pxBall(P, g0 + 20 + pxHash(i) * (g1 - g0 - 40), vy - r - 10 - w * (40 + pxHash(i * 3) * 110), 7, R6, { squash: .8, dimple: .55 }) }
+  pxTopBand(P, 26); pxChip(P, 'play', 'VIPER');
+  if (u > .2 && u < T_SNAP) pxLabel(P, 'CLOTTING', 'FORMS A MESH', [130, vy - r - 50], [90, 70], .2, u);
+  if (u > T_SNAP + .4) pxLabel(P, 'CLOTTING', 'SNAPS', [140, vy - r - 40], [100, 70], T_SNAP + .4, u) }
+function cell4(P, x, y, r, seed, puff = 0) { const ramp = pxRamp('#e7a3ad', 6, { shift: 18 });
+  P.outline(ramp[0], () => { pxBlob(P, x, y, r + puff, (r + puff) * .8, ramp[2], seed, { rough: .2 }); pxBlob(P, x - 1, y - 1, (r + puff) * .7, (r + puff) * .55, ramp[3], seed + 1, { rough: .2 }); pxBlob(P, x - 3, y - 3, (r + puff) * .35, (r + puff) * .25, ramp[4], seed + 2, { rough: .2 }) });
+  pxBall(P, x + 2, y + 1, 3, pxRamp('#8a3a52', 4)); P.px(x - Math.round(r * .45), y - Math.round(r * .45), ramp[5]) }
+function drillNerve4(P, t, v) {
+  P.begin(SF.bg); const T_FACE = 3.6;
+  if (t < T_FACE) { denseTissue(P, x => 26, x => P.h, 101); const y = 220, xEnd = 128, gap = 18;
+    const M = pxRamp('#e9d3a1', 7, { shift: 12 });
+    P.rect(-4, y - 17, xEnd + 4, 35, '#3b2b25');
+    for (let x = -4; x < xEnd - 6; x += 34) { const w = Math.min(31, xEnd - x - 2);
+      for (const [dy, h, c] of [[-15, 31, M[2]], [-13, 24, M[3]], [-12, 12, M[4]], [-11, 4, M[5]], [9, 5, M[1]]]) P.rect(x + 2, y + dy, w - 4, h, c); P.rect(x + 4, y - 14, w - 10, 1, M[6]);
+      P.rect(x + w - 2, y - 17, 4, 35, '#2a8a8f'); P.rect(x + w - 1, y - 17, 2, 35, '#38c0c4') }
+    P.rect(-4, y - 2, xEnd, 4, '#6b5240'); pxBall(P, xEnd + 4, y, 20, M);
+    const blocked = ez((t - 1.3) / .6);
+    for (let i = 0; i < 16; i++) { const a = pxHash(i) * 6.283, u = clamp01((t - 1.3 - i * .04) / .5); if (u > 0) venom6(P, xEnd + 26 + gap / 2 + (1 - u) * (30 + pxHash(i * 3) * 40) * Math.cos(a), y - 30 + i * 4 - (1 - u) * 34 * Math.sin(a), 3) }
+    let twitch = 0;
+    for (let k = 0; k < 6; k++) { const t0 = k * .6, u = (t - t0) / .45; if (u < 0 || u > 1.3) continue;
+      if (u <= 1) { const x = -4 + (xEnd + 4) * u; P.rect(x - 8, y - 5, 16, 10, '#c9a92f'); P.rect(x - 6, y - 4, 12, 8, SF.yellow); P.rect(x - 3, y - 2, 6, 4, '#fffbe0'); P.rect(x - 14, y - 2, 6, 4, '#8a7420') }
+      else { const w = (u - 1) / .3, ok = t0 + .45 < 1.3; for (let q = 0; q < 6; q++) P.rect(xEnd + 26 + w * (gap + 8) * (ok ? 1 : .35), y - 14 + q * 5, 4, 4, ok ? SF.yellow : '#8a8a95');
+        if (ok) twitch = Math.max(twitch, 1 - Math.abs(w - .5) * 2); else P.spark(xEnd + 30, y - 2, t0 + .45, t, '#d0d0da') } }
+    muscle4(P, xEnd + 26 + gap + 8, y - 120, P.w - (xEnd + 30 + gap), 240, twitch, blocked * ez((t - 2.0) / 1.2));
+    pxTopBand(P, 26); pxChip(P, 'play', 'NERVE'); if (t > 2.2) pxLabel(P, 'SIGNAL', 'BLOCKED', [xEnd + 30, y - 30], [70, 80], 2.2, t);
+  } else { const u = t - T_FACE; const wall = pxRamp('#6b8a8f', 6, { shift: 14 });
+    P.rect(0, 26, P.w, P.h - 26, wall[2]); for (let i = 0; i < 9; i++) P.rect(i * 32, 26, 16, P.h - 26, wall[3]); P.layer(() => pxBlotches(P, 0, 26, P.w, P.h, wall[1], 111, 40));
+    const lid = ez(u / .8), slack = ez((u - .8) / .6), flat = ez((u - 1.4) / .8), breathe = (1 - flat) * (.5 + .5 * Math.sin(u * 2 * Math.PI / 1.0));
+    face4(P, P.w / 2, 160, lid, slack, breathe);
+    P.rect(30, 350, 210, 50, '#101016'); P.rect(30, 350, 210, 1, '#3a3a48'); P.rect(30, 399, 210, 1, '#3a3a48');
+    for (let x = 0; x < 208; x++) { const tt = u - (208 - x) / 90, f = ez((tt - 1.4) / .8), yy = 375 - (1 - f) * 15 * Math.sin(tt * 2 * Math.PI / 1.0); P.rect(31 + x, Math.round(yy), 1, 2, x > 200 ? SF.white : '#7fd3ff') }
+    P.text(u < .8 ? 'EYELIDS' : u < 1.4 ? 'FACE' : 'BREATHING', P.w / 2, 318, SF.white, { outline: SF.ink, align: 'center', scale: 2 });
+    pxTopBand(P, 26); pxChip(P, 'play', 'NERVE') }
+  pxMotes(P, t, 12) }
+function muscle4(P, x0, y0, w, h, contract, slack) { const ramp = pxRamp('#b8323f', 7, { shift: 18 }), n = 6, fh = Math.floor(h / n), ww = w - contract * 14;
+  for (let i = 0; i < n; i++) { const y = y0 + i * fh + slack * (4 + i * 4), x1 = x0 + ww;
+    P.outline(ramp[0], () => { P.rect(x0 + 3, y + 1, ww - 6, fh - 2, ramp[2]); P.rect(x0 + 3, y + 3, ww - 6, fh - 10, ramp[3]); P.rect(x0 + 3, y + 4, ww - 6, 3, ramp[4]); P.rect(x0 + 3, y + 5, ww - 6, 1, ramp[5]); P.rect(x0 + 3, y + fh - 5, ww - 6, 2, ramp[1]) });
+    for (let k = x0 + 7; k < x1 - 6; k += 6 - contract * 2) P.rect(k + slack * 2, y + 4, 1, fh - 9, ramp[2]) } }
+function face4(P, cx, cy, lid, slack, breathe) { const ramp = pxRamp('#e4aa91', 7, { shift: 16 }), sh = pxRamp('#3e6e8a', 6, { shift: 14 });
+  P.outline(sh[0], () => { const cy2 = cy + 70 - breathe * 7; P.poly([[cx - 66, cy + 160], [cx - 50, cy2], [cx + 50, cy2], [cx + 66, cy + 160]], sh[2]); P.poly([[cx - 66, cy + 160], [cx - 50, cy2], [cx - 20, cy2], [cx - 30, cy + 160]], sh[3]); P.rect(cx - 46, cy2 + 2, 92, 3, sh[4]) });
+  P.outline(ramp[0], () => P.rect(cx - 13, cy + 38, 26, 34, ramp[2])); pxBall(P, cx, cy, 48, ramp, { squash: 1.06 });
+  pxBlob(P, cx - 30, cy + 12, 7, 4, ramp[3], 5, { rough: .2 }); pxBlob(P, cx + 30, cy + 12, 7, 4, ramp[3], 6, { rough: .2 });
+  for (const sx of [-18, 18]) { const ex = cx + sx, ey = cy - 6 + slack * 3; P.rect(ex - 9, ey - 5, 19, 11, '#f4f1ea'); P.rect(ex - 9, ey + 4, 19, 1, '#cfc8bb'); pxBall(P, ex, ey, 4, pxRamp('#4a6a3a', 4)); P.rect(ex - 1, ey - 1, 2, 2, '#1a1410'); P.px(ex - 2, ey - 2, '#ffffff');
+    const lh = Math.round(lid * 11); if (lh > 0) { P.rect(ex - 10, ey - 6, 21, lh, ramp[3]); P.rect(ex - 10, ey - 6 + lh, 21, 1, ramp[1]) }
+    const by = ey - 13 + slack * 4; P.line(ex - 9, by, ex + 9, by + (sx < 0 ? slack * 3 : -slack * 0), '#4a3428', 2) }
+  P.line(cx, cy - 2, cx + 3, cy + 12, ramp[2], 2); P.px(cx - 3, cy + 13, ramp[1]);
+  const my = cy + 24 + slack * 4, open = slack * 7; P.line(cx - 12, my - 2 + slack * 5, cx, my, '#7d3b33', 2); P.line(cx, my, cx + 12, my - 2 + slack * 5, '#7d3b33', 2);
+  if (open > 1) { P.rect(cx - 5, my + 1, 11, Math.round(open), '#4a1f1c'); P.rect(cx - 3, my + 1, 7, 1, '#e8e2d0') } }
+function drillAntibody4(P, t, v) {
+  P.begin(SF.bg); denseTissue(P, x => 26, x => P.h, 121); pxVessel(P, pxSurf(440, 2), 14, t, { speed: 10 });
+  for (let i = 0; i < 4; i++) for (let q = 0; q < 7; q++) { const a = q / 7 * 6.283 + i; pxDebris(P, 36 + i * 16 + Math.cos(a) * 13, 330 + (i % 2) * 36 + Math.sin(a) * 13, i * 7 + q, 1.3) }
+  P.text('DAMAGE STAYS', 14, 396, '#e3dde8', { outline: SF.ink });
+  const ven = [[120, 130], [200, 200], [118, 268]];
+  ven.forEach(([vx, vy], i) => { const T_LATCH = .8 + i * .6, ang0 = pxHash(i * 7) * 6.283, x = vx + 3 * Math.sin(t + i), y = vy + 3 * Math.cos(t * .8 + i), caught = t > T_LATCH;
+    const c = caught ? V6.map(q => pixShade(q, -.38)) : V6, tt = caught ? T_LATCH : t;
+    for (let sI = 0; sI < 3; sI++) { const a = tt * .8 + i + sI * 2.094; P.line(x, y, x + Math.cos(a) * 18, y + Math.sin(a) * 18, c[0], 6); P.line(x, y, x + Math.cos(a) * 17, y + Math.sin(a) * 17, c[2], 3); pxBall(P, x + Math.cos(a) * 18, y + Math.sin(a) * 18, 3.6, c) }
+    pxBall(P, x, y, 11, c);
+    for (const side of [0, 1]) { const ang = ang0 + side * 2.6, start = [x + Math.cos(ang) * 190, y + Math.sin(ang) * 190], dock = [x + Math.cos(ang) * 36, y + Math.sin(ang) * 36];
+      const u = ez((t - (T_LATCH - .6 + side * .15)) / .6); if (u <= 0) continue;
+      antibody4(P, start[0] + (dock[0] - start[0]) * u, start[1] + (dock[1] - start[1]) * u, ang + Math.PI);
+      if (u >= 1) P.spark(dock[0] - Math.cos(ang) * 12, dock[1] - Math.sin(ang) * 12, T_LATCH + side * .15, t, SF.white) } });
+  pxTopBand(P, 26); pxChip(P, 'play', 'ANTIVENOM'); if (t > 1.6) pxLabel(P, 'ANTIBODY', 'LATCHES ON', [128, 118], [140, 64], 1.6, t); pxMotes(P, t, 12) }
+function antibody4(P, x, y, ang) { const A6 = ['#123a66', '#1d4f8a', '#2f74c4', '#4aa3ff', '#7fc0ff', '#b5dcff'], ux = Math.cos(ang), uy = Math.sin(ang), L = 18, A = 14;
+  const fork = [x - ux * 3, y - uy * 3], stem = [fork[0] - ux * L, fork[1] - uy * L], arm = d => [fork[0] + Math.cos(ang + d) * A, fork[1] + Math.sin(ang + d) * A];
+  P.outline(A6[0], () => { P.line(stem[0], stem[1], fork[0], fork[1], A6[2], 6); for (const d of [-.6, .6]) { const e = arm(d); P.line(fork[0], fork[1], e[0], e[1], A6[2], 5) } });
+  P.line(stem[0], stem[1], fork[0], fork[1], A6[3], 3); P.line(stem[0] - 1, stem[1], fork[0] - 1, fork[1], A6[5], 1);
+  for (const d of [-.6, .6]) { const e = arm(d); P.line(fork[0], fork[1], e[0], e[1], A6[3], 2); pxBall(P, e[0], e[1], 2.5, A6.slice(1)) } }
+
 S.snk = (u, ts, d, args) => { const P = SK, v = String(args.v || '');
+  if (v.startsWith('4')) { ({ cutaway: drillCutaway4, lymph: drillLymph4, viper: drillViper4, nerve: drillNerve4, antibody: drillAntibody4 })[args.drill](P, ts, v); pxBlitZoom(P, P.w / 2, P.h / 2, 1); return }
   const A2 = { cutaway: drillCutaway2, lymph: drillLymph2, viper: drillViper2, nerve: drillNerve2, antibody: drillAntibody2 };
   const A3 = { ...A2, cutaway: drillCutaway3, viper: drillViper3 };
   (v.startsWith('3') ? A3 : v.startsWith('2') ? A2 : { cutaway: drillCutaway, lymph: drillLymph, viper: drillViper, nerve: drillNerve, antibody: drillAntibody })[args.drill](P, ts, v);
