@@ -34,6 +34,11 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_qc_video.py" -v
 
+      - name: Test the static toolkit validator (G1; executes no toolkit code)
+        run: |
+          python -m py_compile toolkit_validate.py
+          python -m unittest discover -s tests -p "test_toolkit_validate.py" -v
+
       - name: Run studio preflight, evaluation, and audio download regression tests
         run: |
           python -m unittest discover -s .claude/skills/think-stick-engine/tests -p "test_engine.py" -v

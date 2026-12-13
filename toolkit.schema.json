@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anistudio.local/schemas/toolkit.schema.json",
+  "title": "AniStudio toolkit manifest (toolkit.json)",
+  "description": "Static contract for one toolkit, version 1. See docs/architecture/TOOLKIT_STANDARD.md. A manifest describes a toolkit; it never grants trust, maturity or permission to execute. toolkit_validate.py checks this schema plus the rules a schema cannot express (paths, symlinks, references, forbidden fields inside extension objects).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "version",
+    "kind",
+    "license",
+    "rights",
+    "dependencies",
+    "operations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_-]{0,39}$"
+    },
+    "kind": {
+      "enum": [
+        "renderable",
+        "external-provider",
+        "service",
+        "reference"
+      ]
+    },
+    "profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "owner_rules": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "date"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "date": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "description": "Extension point. Free-form description of what the toolkit can make (formats, fps, character types). Keys are not interpreted by Core in schema version 1. Security-sensitive keys (trust, maturity, permission, install, shell and similar) are rejected anywhere in it by toolkit_validate.py.",
+      "type": "object",
+      "maxProperties": 32
+    },
+    "entrypoints": {
+      "description": "Named files that must exist inside the toolkit (for example the agent instructions or the engine page). Protected: they must be regular files and not symlinks.",
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/relative_path"
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "description": "Licence of the toolkit's own code: an SPDX identifier such as MIT, or 'original' for AniStudio's own unlicensed work.",
+          "type": "string",
+          "pattern": "^(original|[A-Za-z0-9.+-]{1,64})$"
+        },
+        "notices": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/relative_path"
+          }
+        }
+      }
+    },
+    "vendored": {
+      "description": "Present only for third-party code copied into the repository.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream",
+        "author",
+        "license",
+        "integrity_manifest"
+      ],
+      "properties": {
+        "upstream": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "license": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]{1,64}$"
+        },
+        "integrity_manifest": {
+          "$ref": "#/$defs/relative_path"
+        }
+      }
+    },
+    "rights": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/rights_record"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/dependency"
+      }
+    },
+    "operations": {
+      "description": "Declared operations. Declaring an operation describes it; it never grants permission to run it. Trust and execution permission live only in the owner's allowlist, outside the toolkit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validate"
+      ],
+      "properties": {
+        "validate": {
+          "$ref": "#/$defs/validate_operation"
+        },
+        "doctor": {
+          "$ref": "#/$defs/operation"
+        },
+        "prepare": {
+          "$ref": "#/$defs/operation"
+        },
+        "render": {
+          "$ref": "#/$defs/operation"
+        },
+        "inspect": {
+          "$ref": "#/$defs/operation"
+        },
+        "report": {
+          "$ref": "#/$defs/operation"
+        },
+        "import": {
+          "$ref": "#/$defs/operation"
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "picture_only",
+        "report"
+      ],
+      "properties": {
+        "picture_only": {
+          "type": "boolean"
+        },
+        "report": {
+          "const": "render_report.json"
+        },
+        "cues": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}\\.json$"
+        }
+      }
+    },
+    "qa_profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "renderable"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "outputs"
+        ],
+        "properties": {
+          "outputs": {
+            "properties": {
+              "picture_only": {
+                "const": true
+              }
+            }
+          },
+          "operations": {
+            "required": [
+              "validate",
+              "prepare",
+              "render",
+              "inspect",
+              "report"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "external-provider"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "operations": {
+            "required": [
+              "validate",
+              "import",
+              "report"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "reference"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dependencies": {
+            "maxItems": 0
+          },
+          "operations": {
+            "propertyNames": {
+              "const": "validate"
+            },
+            "properties": {
+              "validate": {
+                "not": {
+                  "required": [
+                    "executed"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "relative_path": {
+      "description": "A path relative to the toolkit root, forward slashes only. toolkit_validate.py also rejects '..' segments, absolute paths and symlinks and resolves the path inside the root.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]*$"
+    },
+    "env_var_name": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+    },
+    "argument": {
+      "description": "One argv item. Either a whole placeholder that Core substitutes, or a plain token without shell metacharacters or whitespace.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(\\{(request|out_dir|slug|shot_id)\\}|[A-Za-z0-9._/=:@+,-]+)$"
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interpreter",
+        "entry",
+        "effects",
+        "timeout_s",
+        "network"
+      ],
+      "properties": {
+        "interpreter": {
+          "enum": [
+            "python3",
+            "node",
+            "bash",
+            "ffmpeg",
+            "ffprobe"
+          ]
+        },
+        "entry": {
+          "$ref": "#/$defs/relative_path"
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/argument"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "read-only",
+              "writes-workspace",
+              "spawns-browser",
+              "spawns-process",
+              "uses-gpu"
+            ]
+          }
+        },
+        "timeout_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7200
+        },
+        "network": {
+          "enum": [
+            "none",
+            "required"
+          ]
+        },
+        "uses": {
+          "description": "Names of dependencies this operation needs. Each must be declared in dependencies.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "validate_operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "static"
+      ],
+      "properties": {
+        "static": {
+          "description": "Fixed. The static stage is always Core's own validator, never a toolkit script.",
+          "const": "core"
+        },
+        "executed": {
+          "description": "Declares what the executed stage would run. Declaring it grants nothing: the owner's trust decision and an approved environment decide whether it may run.",
+          "$ref": "#/$defs/operation"
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "need",
+        "used_by",
+        "install"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9@][A-Za-z0-9@._/+-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "runtime",
+            "system",
+            "python",
+            "npm",
+            "browser",
+            "app",
+            "paid-api",
+            "service"
+          ]
+        },
+        "need": {
+          "enum": [
+            "required",
+            "optional"
+          ]
+        },
+        "version": {
+          "description": "Version constraint, for example '>=22', '^1.64.1' or '==2.4.4'.",
+          "type": "string",
+          "pattern": "^[0-9A-Za-z.*^~<>=!, |+-]{1,40}$"
+        },
+        "used_by": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "doctor",
+              "validate",
+              "prepare",
+              "render",
+              "inspect",
+              "report",
+              "import",
+              "external"
+            ]
+          }
+        },
+        "install": {
+          "description": "Who may install it. There is no automatic value: nothing is ever installed by an operation or by Core without the owner.",
+          "enum": [
+            "owner",
+            "owner-approval"
+          ]
+        },
+        "browser_download": {
+          "type": "boolean"
+        },
+        "network": {
+          "type": "boolean"
+        },
+        "cost": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "credential": {
+          "$ref": "#/$defs/env_var_name"
+        },
+        "use": {
+          "enum": [
+            "free",
+            "owner-approval-per-run"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "paid-api"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "cost",
+              "network",
+              "use"
+            ],
+            "properties": {
+              "network": {
+                "const": true
+              },
+              "use": {
+                "const": "owner-approval-per-run"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cost"
+            ]
+          },
+          "then": {
+            "required": [
+              "use"
+            ],
+            "properties": {
+              "use": {
+                "const": "owner-approval-per-run"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "credential"
+            ]
+          },
+          "then": {
+            "required": [
+              "use"
+            ],
+            "properties": {
+              "use": {
+                "const": "owner-approval-per-run"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "network": {
+                "const": true
+              }
+            },
+            "required": [
+              "network"
+            ]
+          },
+          "then": {
+            "required": [
+              "use"
+            ],
+            "properties": {
+              "use": {
+                "const": "owner-approval-per-run"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "browser_download": {
+                "const": true
+              }
+            },
+            "required": [
+              "browser_download"
+            ]
+          },
+          "then": {
+            "properties": {
+              "install": {
+                "const": "owner-approval"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rights_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paths",
+        "source",
+        "owner",
+        "permission_basis",
+        "allowed_use",
+        "status"
+      ],
+      "properties": {
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/relative_path"
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "permission_basis": {
+          "enum": [
+            "own-work",
+            "licence",
+            "written-permission",
+            "public-domain",
+            "unresolved"
+          ]
+        },
+        "licence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "permission_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "allowed_use": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "study-only",
+              "development",
+              "production",
+              "distribution"
+            ]
+          }
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "unresolved"
+          ]
+        },
+        "recorded": {
+          "$ref": "#/$defs/date"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "permission_basis": {
+                "const": "licence"
+              }
+            },
+            "required": [
+              "permission_basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "licence"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "permission_basis": {
+                "const": "written-permission"
+              }
+            },
+            "required": [
+              "permission_basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "permission_ref"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
