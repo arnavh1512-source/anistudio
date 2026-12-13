@@ -527,6 +527,214 @@ class SafetyTests(ToolkitCase):
             self.assertNotIn(forbidden, source, "validator must not use %s" % forbidden)
 
 
+def _set_at(manifest, path, value):
+    target = manifest
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+
+
+def _all_paths(value, prefix=()):
+    """Every key/index path inside a JSON value, depth first."""
+    paths = []
+    if isinstance(value, dict):
+        items = value.items()
+    elif isinstance(value, list):
+        items = enumerate(value)
+    else:
+        return paths
+    for key, sub in items:
+        here = prefix + (key,)
+        paths.append(here)
+        paths += _all_paths(sub, here)
+    return paths
+
+
+def _json_kind(value):
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    return type(value).__name__
+
+
+class MalformedManifestTests(ToolkitCase):
+    """Finding 1: malformed structures give a structured FAIL, never a crash."""
+
+    CASES = [
+        # (path, malformed value, error fragment that must appear)
+        (("dependencies",), 5, "$.dependencies: expected array"),
+        (("dependencies",), [1, 2], "$.dependencies[0]: expected object"),
+        (("dependencies", 0, "name"), ["python3"], "$.dependencies[0].name: expected string"),
+        (("dependencies", 0, "used_by"), 4, "$.dependencies[0].used_by: expected array"),
+        (("dependencies", 0, "used_by"), [["x"]], "$.dependencies[0].used_by[0]"),
+        (("operations",), ["render"], "$.operations: expected object"),
+        (("operations", "render", "effects"), 3, "$.operations.render.effects: expected array"),
+        (("operations", "render", "effects"), [{"a": 1}], "$.operations.render.effects[0]"),
+        (("operations", "render", "uses"), 9, "$.operations.render.uses: expected array"),
+        (("operations", "render", "uses"), "python3", "$.operations.render.uses: expected array"),
+        (("operations", "render", "uses"), [{"a": 1}], "$.operations.render.uses[0]: expected string"),
+        (("operations", "render", "uses"), [["python3"]], "$.operations.render.uses[0]: expected string"),
+        (("operations", "render", "args"), "render", "$.operations.render.args"),
+        (("operations", "render", "entry"), 5, "$.operations.render.entry: expected string"),
+        (("operations", "render", "interpreter"), ["python3"], "$.operations.render.interpreter"),
+        (("operations", "validate", "executed"), 1, "$.operations.validate.executed: expected object"),
+        (("rights",), "all mine", "$.rights: expected array"),
+        (("rights",), 3, "$.rights: expected array"),
+        (("rights",), {"paths": []}, "$.rights: expected array"),
+        (("rights", 0), "x", "$.rights[0]: expected object"),
+        (("rights", 0, "allowed_use"), 7, "$.rights[0].allowed_use: expected array"),
+        (("rights", 0, "allowed_use"), [["production"]], "$.rights[0].allowed_use[0]"),
+        (("rights", 0, "allowed_use"), "production", "$.rights[0].allowed_use: expected array"),
+        (("rights", 0, "paths"), 1, "$.rights[0].paths: expected array"),
+        (("rights", 0, "paths"), [1], "$.rights[0].paths[0]"),
+        (("license", "notices"), 5, "$.license.notices: expected array"),
+        (("entrypoints",), ["AGENTS.md"], "$.entrypoints: expected object"),
+        (("entrypoints", "agent-guide"), 5, '$.entrypoints["agent-guide"]'),
+    ]
+
+    def test_32_malformed_values_fail_cleanly_with_json_paths(self):
+        for path, value, fragment in self.CASES:
+            with self.subTest(path=path, value=value):
+                manifest = valid_manifest()
+                _set_at(manifest, path, value)
+                result = self.run_validator(manifest)
+                self.assertStatic(result)
+                self.assertFailsWith(result, fragment)
+                self.assertEqual(set(result["sections"]),
+                                 {"manifest", "filesystem", "operations", "rights"})
+
+    def test_33_unresolved_rights_with_malformed_allowed_use_still_fail(self):
+        manifest = valid_manifest()
+        manifest["rights"][0].update(permission_basis="unresolved", status="unresolved",
+                                     allowed_use=[["production"]])
+        result = self.run_validator(manifest)
+        self.assertFailsWith(result, "$.rights[0].allowed_use[0]")
+        self.assertTrue(any("UNRESOLVED rights" in w for w in self.all_warnings(result)))
+
+    def test_34_every_field_with_every_wrong_type_never_crashes(self):
+        # Replace every value at every depth with each JSON type in turn.
+        # The validator must return a structured result every time; a value
+        # of a different JSON type from the valid one must FAIL. Nothing is
+        # coerced into a valid value.
+        replacements = [0, -1, 1.5, True, None, "", "x", [], [0], [[]], [{}], {}, {"x": []}]
+        base = valid_manifest()
+        for path in _all_paths(base):
+            original = base
+            for key in path:
+                original = original[key]
+            for value in replacements:
+                with self.subTest(path=path, value=value):
+                    manifest = valid_manifest()
+                    _set_at(manifest, path, copy.deepcopy(value))
+                    result = self.run_validator(manifest)
+                    self.assertIn(result["result"], ("PASS", "FAIL"))
+                    self.assertEqual(result["error_count"], len(self.all_errors(result)))
+                    self.assertStatic(result)
+                    if _json_kind(value) != _json_kind(original) and path[0] != "capabilities":
+                        self.assertEqual(result["result"], "FAIL", path)
+
+    def test_35_unrelated_sections_still_run_when_one_part_is_malformed(self):
+        manifest = valid_manifest()
+        manifest["operations"] = ["render"]                 # cannot be checked
+        manifest["rights"][0]["paths"] = ["assets/missing.png"]
+        manifest["entrypoints"]["agent-guide"] = "../escape.md"
+        result = self.run_validator(manifest)
+        self.assertFailsWith(result, "$.operations: expected object", section="manifest")
+        self.assertFailsWith(result, "$.rights[0].paths[0]", "$.entrypoints[\"agent-guide\"]",
+                             section="filesystem")
+
+        manifest = valid_manifest()
+        manifest["dependencies"] = 5                         # cannot be checked
+        manifest["operations"]["render"]["args"] = ["-c", "print(1)"]
+        manifest["operations"]["inspect"]["network"] = "required"
+        manifest["rights"][0]["allowed_use"] = 7
+        result = self.run_validator(manifest)
+        self.assertFailsWith(result, "inline execution flag", section="operations")
+        self.assertFailsWith(result, "$.rights[0].allowed_use: expected array", section="manifest")
+
+    def test_36_cli_reports_fail_for_malformed_manifest(self):
+        manifest = valid_manifest()
+        manifest["dependencies"] = 5
+        manifest["operations"]["render"]["effects"] = 3
+        self.save(manifest)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = tv.main([self.root, "--schema", SCHEMA_PATH, "--json"])
+        self.assertEqual(code, 1)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["result"], "FAIL")
+        self.assertFalse(report["executed_toolkit_code"])
+
+
+class DuplicateDependencyTests(ToolkitCase):
+    """Finding 2: duplicate dependency names are reported, never overwritten."""
+
+    def with_duplicate(self, **changes):
+        manifest = valid_manifest()
+        duplicate = copy.deepcopy(manifest["dependencies"][0])
+        duplicate.update(changes)
+        manifest["dependencies"].append(duplicate)
+        return manifest
+
+    DUPLICATE = "$.dependencies[2].name: duplicate dependency name 'python3' (first declared at $.dependencies[0])"
+
+    def test_37_duplicates_disagreeing_on_kind_fail(self):
+        result = self.run_validator(self.with_duplicate(kind="system"))
+        self.assertFailsWith(result, self.DUPLICATE, section="operations")
+
+    def test_38_duplicates_disagreeing_on_version_fail(self):
+        result = self.run_validator(self.with_duplicate(version="==2.7", need="optional"))
+        self.assertFailsWith(result, self.DUPLICATE, section="operations")
+
+    def test_39_exact_duplicates_fail(self):
+        result = self.run_validator(self.with_duplicate())
+        self.assertFailsWith(result, self.DUPLICATE, section="operations")
+
+    def test_40_later_networked_duplicate_is_not_lost(self):
+        result = self.run_validator(self.with_duplicate(network=True,
+                                                   use="owner-approval-per-run"))
+        self.assertFailsWith(result, self.DUPLICATE,
+                             "$.operations.render.network: uses a networked dependency",
+                             section="operations")
+
+    def test_41_earlier_networked_duplicate_is_not_overwritten(self):
+        # The dangerous order: a later, quieter record must not hide that an
+        # earlier one with the same name needs the network.
+        manifest = valid_manifest()
+        manifest["dependencies"][0].update(network=True, use="owner-approval-per-run")
+        quiet = copy.deepcopy(manifest["dependencies"][0])
+        quiet.pop("network")
+        quiet.pop("use")
+        manifest["dependencies"].append(quiet)
+        result = self.run_validator(manifest)
+        self.assertFailsWith(result, self.DUPLICATE,
+                             "$.operations.render.network: uses a networked dependency",
+                             section="operations")
+
+    def test_42_every_extra_copy_is_reported(self):
+        manifest = self.with_duplicate(kind="system")
+        manifest["dependencies"].append(copy.deepcopy(manifest["dependencies"][0]))
+        result = self.run_validator(manifest)
+        errors = [e for e in result["sections"]["operations"]["errors"] if "duplicate" in e]
+        self.assertEqual(len(errors), 2, errors)
+        self.assertTrue(errors[1].startswith("$.dependencies[3].name"))
+
+    def test_43_distinct_dependencies_still_cross_checked(self):
+        manifest = valid_manifest()
+        manifest["dependencies"].append({"name": "fetcher", "kind": "python",
+                                         "need": "required", "used_by": ["prepare"],
+                                         "network": True, "use": "owner-approval-per-run",
+                                         "install": "owner"})
+        manifest["operations"]["prepare"]["uses"] = ["python3", "fetcher"]
+        result = self.run_validator(manifest)
+        self.assertFailsWith(result, "$.operations.prepare.network", section="operations")
+        self.assertFalse(any("duplicate" in e for e in self.all_errors(result)))
+        manifest["operations"]["prepare"]["network"] = "required"
+        result = self.run_validator(manifest)
+        self.assertEqual(result["result"], "PASS", self.all_errors(result))
+
+
 class SchemaTests(unittest.TestCase):
 
     def test_30_schema_is_valid_json_and_fully_supported(self):

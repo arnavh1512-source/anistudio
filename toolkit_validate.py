@@ -424,10 +424,46 @@ def iter_operations(manifest):
             yield name, op
 
 
+def _string_list(value):
+    """Return `value` when it is a list of strings, else None.
+
+    Used before set conversion, membership tests and iteration, so a
+    malformed manifest value is skipped here (the schema check reports it
+    with its JSON path) instead of crashing or being coerced into a valid one.
+    """
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        return value
+    return None
+
+
+def index_dependencies(section, manifest):
+    """Map each dependency name to every record that declares it.
+
+    Duplicate names are reported before the map is used, and no record
+    replaces another: a name declared twice keeps both records, so the
+    checks that follow see all of them.
+    """
+    index = {}
+    deps = manifest.get("dependencies")
+    if not isinstance(deps, list):
+        return index
+    for i, dep in enumerate(deps):
+        if not isinstance(dep, dict) or not isinstance(dep.get("name"), str):
+            continue
+        name = dep["name"]
+        if name in index:
+            section.error("$.dependencies[%d].name" % i,
+                          "duplicate dependency name %r (first declared at "
+                          "$.dependencies[%d]); each dependency must be declared once"
+                          % (name, index[name][0][0]))
+        index.setdefault(name, []).append((i, dep))
+    return index
+
+
 def check_operations(section, manifest, real_root):
-    deps = {d.get("name"): d for d in manifest.get("dependencies", [])
-            if isinstance(d, dict)}
-    declared_ops = set((manifest.get("operations") or {}).keys())
+    deps = index_dependencies(section, manifest)
+    operations = manifest.get("operations")
+    declared_ops = set(operations) if isinstance(operations, dict) else None
 
     for name, op in iter_operations(manifest):
         where = "$.operations." + name
@@ -467,22 +503,28 @@ def check_operations(section, manifest, real_root):
                 and TIMEOUT_MIN <= timeout <= TIMEOUT_MAX):
             section.error(where + ".timeout_s", "must be a whole number of seconds from %d to %d"
                           % (TIMEOUT_MIN, TIMEOUT_MAX))
-        effects = op.get("effects") or []
-        if "read-only" in effects and len(effects) > 1:
+        effects = op.get("effects")
+        if isinstance(effects, list) and "read-only" in effects and len(effects) > 1:
             section.error(where + ".effects", "'read-only' cannot be combined with other effects")
         uses = op.get("uses", [])
         needs_network = False
         for dep_name in uses if isinstance(uses, list) else []:
-            dep = deps.get(dep_name)
-            if dep is None:
+            if not isinstance(dep_name, str):
+                continue  # reported by the schema check with its path
+            records = deps.get(dep_name)
+            if not records:
                 section.error(where + ".uses", "dependency %r is not declared" % dep_name)
                 continue
-            if dep.get("network") is True:
-                needs_network = True
             op_key = name.split(".")[0]
-            if op_key not in (dep.get("used_by") or []):
-                section.warn(where + ".uses", "dependency %r does not list %r in used_by"
-                             % (dep_name, op_key))
+            # A duplicated name keeps every record; each is checked, so the
+            # stricter declaration (for example a networked one) always counts.
+            for _, dep in records:
+                if dep.get("network") is True:
+                    needs_network = True
+                used_by = _string_list(dep.get("used_by"))
+                if used_by is not None and op_key not in used_by:
+                    section.warn(where + ".uses", "dependency %r does not list %r in used_by"
+                                 % (dep_name, op_key))
         network = op.get("network")
         if needs_network and network != "required":
             section.error(where + ".network", "uses a networked dependency but declares "
@@ -494,10 +536,18 @@ def check_operations(section, manifest, real_root):
             section.warn(where + ".network", "executed validation that needs the network can "
                                              "never run for an untrusted toolkit")
 
-    for i, dep in enumerate(manifest.get("dependencies", [])):
+    dependencies = manifest.get("dependencies")
+    if declared_ops is None or not isinstance(dependencies, list):
+        return  # cross-reference cannot be checked; the schema reports the type
+    for i, dep in enumerate(dependencies):
         if not isinstance(dep, dict):
             continue
-        for op_name in dep.get("used_by") or []:
+        used_by = dep.get("used_by")
+        if not isinstance(used_by, list):
+            continue
+        for op_name in used_by:
+            if not isinstance(op_name, str):
+                continue
             if op_name != "external" and op_name not in declared_ops:
                 section.error("$.dependencies[%d].used_by" % i,
                               "names operation %r, which is not declared" % op_name)
@@ -552,22 +602,25 @@ def check_rights(section, manifest, real_root, fs_section):
                 section.error(where, "missing %s" % field)
         basis = rec.get("permission_basis")
         status = rec.get("status")
-        uses = set(rec.get("allowed_use") or [])
+        allowed = _string_list(rec.get("allowed_use"))
+        uses = set(allowed) if allowed is not None else None
+        paths = rec.get("paths")
+        paths = paths if isinstance(paths, list) else []
         unresolved = basis == "unresolved" or status == "unresolved"
         if basis == "unresolved" and status == "resolved":
             section.error(where, "status is 'resolved' but the permission basis is 'unresolved'")
-        if "study-only" in uses and len(uses) > 1:
+        if uses is not None and "study-only" in uses and len(uses) > 1:
             section.error(where + ".allowed_use", "'study-only' cannot be combined with other uses")
         if unresolved:
-            conflict = sorted(uses & USES_THAT_CONFLICT_WITH_UNRESOLVED)
+            conflict = sorted(uses & USES_THAT_CONFLICT_WITH_UNRESOLVED) if uses else []
             if conflict:
                 section.error(where + ".allowed_use",
                               "rights are unresolved but allowed use includes %s"
                               % ", ".join(conflict))
             section.warn(where, "UNRESOLVED rights: %s. Flagged as not for production or "
                                 "distribution (no legal conclusion is drawn)"
-                         % ", ".join(rec.get("paths") or []))
-        for j, rel in enumerate(rec.get("paths") or []):
+                         % ", ".join(p if isinstance(p, str) else repr(p) for p in paths))
+        for j, rel in enumerate(paths):
             check_declared_path(fs_section, "%s.paths[%d]" % (where, j), rel, real_root, want="any")
 
 
@@ -578,7 +631,8 @@ def check_filesystem(section, manifest, real_root):
             check_declared_path(section, _child("$.entrypoints", name), rel, real_root)
     license_block = manifest.get("license")
     if isinstance(license_block, dict):
-        for i, rel in enumerate(license_block.get("notices") or []):
+        notices = license_block.get("notices")
+        for i, rel in enumerate(notices if isinstance(notices, list) else []):
             check_declared_path(section, "$.license.notices[%d]" % i, rel, real_root)
     vendored = manifest.get("vendored")
     if isinstance(vendored, dict) and "integrity_manifest" in vendored:
