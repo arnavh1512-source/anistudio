@@ -162,6 +162,7 @@ To use the optional character cast, first copy the [sample JSON](.claude/skills/
 | [`agency-production-system.md`](.claude/skills/podcast-scout-skill/references/agency-production-system.md) | Stage gates, handoffs and approval requirements |
 | [`voice-casting.md`](.claude/skills/podcast-scout-skill/references/voice-casting.md) | Voice profiles, dialogue format and local setup |
 | [`animation-styles/SKILL.md`](.claude/skills/animation-styles/SKILL.md) | Original animation skill with 592-entry catalog |
+| [`ricksclips-style/SKILL.md`](.claude/skills/ricksclips-style/SKILL.md) | Vendored Ricks Clips Style Kit: 3D-world character Shorts, rulebook and motion gate |
 | [`community-animation-integration.md`](.claude/skills/animation-styles/references/community-animation-integration.md) | Upstream libraries, Lemo renderer bridge and source-rights gates |
 | [`.claude/memory/`](.claude/memory/) | Verified lessons, production history and evaluations |
 | [`docs/`](docs/) | Extended architecture and engineering reports |
@@ -192,6 +193,10 @@ Use [.claude/skills/podcast-scout-skill/references/creative-production-loop.md](
 ## VoiceStudio dialogue and original character animation
 
 The optional [VoiceStudio dialogue adapter](.claude/skills/podcast-scout-skill/references/voicestudio-dialogue.md) connects approved local profiles to the existing narration assembler. The [original character SVG kit](.claude/skills/painted-character-motion/SKILL.md) consumes measured timings and uses the existing HTML renderer. Both feed the normal assembly/QC/approval workflow. VoiceStudio must be installed separately; offline fixtures and render smoke tests are not voice or art approval.
+
+## Ricks Clips Style Kit
+
+The [Ricks Clips Style Kit](.claude/skills/ricksclips-style/SKILL.md) (MIT, @caesarscales) is vendored whole: its rulebook, style and script guides, measured motion study, locked character renderer, three.js and Blender stages, voice, timing, caption and render tools, the `qa_motion.py` motion gate and the original cartoon-short-kit. It makes vertical character Shorts and is registered as a `render-import` animation backend. `scripts/check_kit.py --syntax` checks every file against `KIT_MANIFEST.json`. Third-party study frames and transcripts are kept out of this public repo and restored locally from the original zip with `scripts/restore_local_reference.py`. Channel rules (narrator, branding, length, QC) take precedence over the kit's own.
 
 ## Optional ElevenLabs character dialogue
 

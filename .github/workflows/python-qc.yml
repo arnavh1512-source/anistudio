@@ -53,6 +53,12 @@ jobs:
         run: |
           python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_anatomy_backend.py" -v
 
+      - name: Check the vendored Ricks Clips style kit (integrity, syntax, wiring; nothing from the kit is run)
+        run: |
+          python -m unittest discover -s .claude/skills/ricksclips-style/tests -p "test_ricksclips_kit.py" -v
+          python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_animation_backends.py" -v
+          python .claude/skills/ricksclips-style/scripts/check_kit.py --syntax
+
       - name: Verify viewer-first production gate and opt-in competitor reports
         run: |
           python -m unittest discover -s .claude/skills/podcast-scout-skill/tests -p "test_viewer_first_gate.py" -v

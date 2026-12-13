@@ -127,3 +127,5 @@ Use `docs/ANIMATION_STYLES_AUDIT.md` as the style inventory and known limitation
 ## Optional original character scenes
 
 For a coherent two-character 16:9 SVG treatment, read `../painted-character-motion/SKILL.md`. Its five scene types consume measured narration timings and render via the existing motion renderer. Use only when they explain the script; this does not expand the style catalog counts or imply hand-painted footage/lip sync.
+
+For vertical Shorts with 2D characters acting in an inked 3D world, read `../ricksclips-style/SKILL.md` (the vendored Ricks Clips Style Kit). It is an opt-in look with its own rulebook and motion gate; it does not expand the catalog counts either.
