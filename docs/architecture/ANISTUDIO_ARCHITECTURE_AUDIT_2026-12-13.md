@@ -17,6 +17,15 @@ This is a research and design document only. It changes no production file, move
 
 The architecture, comparisons, PR #25 analysis and roadmap are unchanged except where these findings required a correction. Every new statement that could not be checked from this container is labelled **UNVERIFIED**.
 
+**Revision 3 (2026-12-13), final security clarification.** Narrowly scoped; revision 2's six corrections stand unchanged.
+
+| # | Finding | Where it is addressed |
+|---|---|---|
+| R7 | `validate` was described as running unit tests, while F.7 said untrusted toolkits may only be validated "with nothing executed" | New F.4a (two validation stages: static by default, executed only on an explicit trust decision in an approved environment); F.1, F.3 example, F.4, F.5 L2, F.7 and G3 aligned with it |
+| R8 | Network blocking for untrusted toolkits was described as "enforced by review" where the host cannot enforce it | New F.7a (network states and the isolation requirement: no enforceable isolation means no execution); F.7 network row and closing paragraph, I.1 and I.2 aligned with it |
+
+Everything in F.4a, F.7 and F.7a is an **architectural requirement**. None of it exists in AniStudio today: there is no runner, no allowlist, no static validator, no isolated environment and no network control. Today the owner and the host AI run each skill's own scripts directly.
+
 ## How this audit was done
 
 | Item | Value |
@@ -444,10 +453,10 @@ Only a clip that passes V1–V11 enters assembly or the proof ledger. A failed c
 
 | Kind | Meaning | Required operations |
 |---|---|---|
-| `renderable` | Makes original pictures locally from a shot spec | `doctor`, `validate`, `prepare`, `render`, `inspect`, `report` |
+| `renderable` | Makes original pictures locally from a shot spec | `doctor`, `validate`, `prepare`, `render`, `inspect`, `report` (`validate` means the static stage by default, F.4a) |
 | `external-provider` | Pictures made by a separately installed app or paid cloud service | `doctor`, `validate`, `import`, `report`; `render` only if the provider has a local CLI |
 | `service` | Shared capability used by Core or toolkits (renderer, voice, assembly, measurement) | `doctor`, `validate`, plus its own commands |
-| `reference` | Rules, catalogues, research; no runtime | `validate` only (integrity and links) |
+| `reference` | Rules, catalogues, research; no runtime | `validate` only, static stage (integrity and links); nothing to execute |
 
 ### F.2 Standard layout
 
@@ -498,8 +507,9 @@ Applies to new toolkits. Existing toolkits keep their current layout and **map**
   "operations": {
     "doctor":   {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["doctor"],
                  "effects": ["read-only"], "timeout_s": 60},
-    "validate": {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["validate"],
-                 "effects": ["read-only"], "timeout_s": 300},
+    "validate": {"static": "core",
+                 "executed": {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["test"],
+                              "effects": ["read-only"], "network": "none", "timeout_s": 300}},
     "prepare":  {"interpreter": "bash", "entry": "new_episode.sh", "args": ["{slug}"],
                  "effects": ["writes-workspace"], "timeout_s": 120},
     "render":   {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["render", "{request}"],
@@ -513,6 +523,8 @@ Applies to new toolkits. Existing toolkits keep their current layout and **map**
   "qa_profiles": ["think-stick"]
 }
 ```
+
+In `validate`, `"static": "core"` is fixed: the static stage is always performed by Core's own validator and never by a toolkit script (F.4a). The `executed` block only *declares* what the executed stage would run; declaring it grants nothing, because whether it may run is decided by the owner's trust decision and the environment (F.7, F.7a), never by the manifest. A manifest has no field that can set its trust level or permit its own execution, and the validator rejects any such field.
 
 Two deliberate omissions: the manifest does **not** declare its own maturity (Core computes it from the proof ledger, F.5), and it does **not** say whether a dependency is installed (that is a fact about a host, which only `doctor` reports, F.3a). The example above is illustrative; the entrypoint `scripts/toolkit_adapter.py` does not exist today.
 
@@ -550,15 +562,36 @@ Revision 1 used a single `approval_required` flag and marked Node and FFmpeg as 
 
 | Operation | Contract | Must never |
 |---|---|---|
-| `doctor` | Read-only environment check: which declared dependencies are present and at what version, whether a GPU and browser are found, which credential variables are set (names only). Reports the F.3a states. Exit 0 = ready, 2 = optional missing, 1 = required missing. Writes only its own report to the runner's log directory. | Install, upgrade, download, reach the network, call a paid API, sign in, read or print a credential value, start a render |
-| `validate` | Static checks: manifest schema, file integrity (if `MANIFEST.json`), syntax, unit tests, wiring. | Execute engine code that renders or calls the network |
+| `doctor` | Read-only environment check: which declared dependencies are present and at what version, whether a GPU and browser are found, which credential variables are set (names only). Reports the F.3a states. Exit 0 = ready, 2 = optional missing, 1 = required missing. Writes only its own report to the runner's log directory. Core performs these checks itself from the manifest's dependency list (for example `node --version`); a toolkit's own doctor script, if declared, is toolkit code and runs only where F.7 permits execution. | Install, upgrade, download, reach the network, call a paid API, sign in, read or print a credential value, start a render |
+| `validate` | Default: the **static** stage (F.4a), performed by Core and safe for any toolkit, including untrusted ones. With an explicit `--execute`: the **executed** stage, which runs the toolkit's declared tests and checks, only when F.7 and F.7a allow. The result always names the stage that ran. | In the static stage: execute anything the toolkit provides. In either stage: install, download, use the network or a credential without approval, or present a static pass as proof that execution is safe |
 | `prepare` | Scaffold the toolkit's per-shot or per-episode working files from a render request. Idempotent. | Overwrite existing work |
 | `render` | Produce `picture.mp4` for the request's range, plus `render_report.json`. Deterministic for identical inputs where the engine allows. | Burn captions, mix final audio, publish |
 | `inspect` | Stills, contact sheets, and the toolkit's own QA (for example `qa_motion.py` with its profile). | Claim artistic approval |
 | `report` | Write `render_report.json`, hashing every output. The report is a claim; Core verifies it (E.5). | Invent fields not measured; mark its own output as passed |
 | `import` (providers) | Validate an externally made picture and its provenance. | Accept a file without rights provenance |
 
-Core implements these once as a small runner (`toolkit_run.py <id> <operation> [args]`, proposed, not built) that reads `toolkit.json`, runs the operation and records the result. Because a manifest names programs to run, the runner is a security boundary; F.7 sets out its trust model and safeguards. Most toolkits need only a short adapter script; existing entrypoints (`new_episode.sh`, `precheck.sh`, `check_kit.py`) are reused as-is where F.7 allows.
+Core implements these once as a small runner (`toolkit_run.py <id> <operation> [args]`, proposed, not built) that reads `toolkit.json`, runs the operation and records the result. Because a manifest names programs to run, the runner is a security boundary; F.7 sets out its trust model and safeguards, and F.7a its network rules. Every operation except static `validate` and Core's own `doctor` probes executes toolkit code, so `prepare`, `render`, `inspect`, `report`, `import` adapters and executed `validate` are all subject to the same trust decision. Most toolkits need only a short adapter script; existing entrypoints (`new_episode.sh`, `precheck.sh`, `check_kit.py`) are reused as-is where F.7 allows.
+
+### F.4a Validation stages (proposed, not built)
+
+`validate` has two stages. They are never merged into one result.
+
+| | A. Static validation | B. Executed validation |
+|---|---|---|
+| How it is asked for | `validate` (the default) | `validate --execute` (an explicit, separate mode of the same operation) |
+| Who runs it | Core's own validator (`toolkit_validate.py`, proposed in G1), reading the toolkit's files as data | The toolkit's own code, started by the runner |
+| What it covers | Manifest and schema; file and directory structure; path and symlink inspection; dependency declarations; command declarations, inspected without running them (interpreter on the allowlist, entry inside the root, no shell strings); licence, rights and provenance records (I.3); file hashes against the integrity manifest **pinned in the owner's allowlist** (computed by Core, not by the toolkit's own checker); static source inspection (for example Python `ast` parsing and listing imports that reach the network or spawn processes) | Unit tests; integration tests; runtime checks; toolkit-provided scripts (for example `check_kit.py --syntax`, which runs `node --check`); renderer execution |
+| Executes toolkit code | **Never** | Yes |
+| Allowed for | Every toolkit and every trust level | Only after an explicit owner trust decision (F.7) **and** in an approved execution environment (F.7a). For an `untrusted` toolkit that means an isolated environment with enforced network isolation, never the normal host |
+| What a pass means | The toolkit is well formed and declares itself consistently. **It says nothing about whether running it is safe**, and is never reported as such | The declared tests passed in the named environment. It is not a security review either |
+
+Rules:
+
+1. Plain `validate` is always the static stage. Nothing can change that default: not a manifest field, an environment variable or a toolkit script.
+2. A manifest cannot grant itself permission to execute, and a toolkit cannot raise its own trust level. Trust lives only in the owner's allowlist (F.7), keyed to the manifest's hash, which the toolkit cannot write to.
+3. Every result records `stage: "static"` or `stage: "executed"`, plus, for the executed stage, the trust decision it ran under, the environment and its network state (F.7a). A report that does not name its stage is treated as static.
+4. Revision 2's G1 validator is the static stage. Existing unit tests in CI (for example the think-stick and painted tests in `python-qc.yml`) are executed validation of first-party code in CI; that is what happens today and it stays allowed for first-party code.
+5. This audit's own checks ("How this audit was done", J) ran unit tests and the kit's `check_kit.py --syntax` in a disposable cloud container whose network isolation was not confirmed. Under F.4a those were executed validation in an `isolation-unavailable` environment, which this standard would not allow for an untrusted toolkit. They are evidence of test results only, not of safety, and the maturity ratings in F.6 do not treat them as anything more.
 
 ### F.5 Maturity levels and required evidence
 
@@ -568,7 +601,7 @@ A level is reached only when **all** evidence for that level and every level bel
 |---|---|---|
 | L0 | Proposed | An idea or a folder; nothing checked |
 | L1 | Research validated | Sources and licences recorded; style or capability described with references; owner agreed it is worth packaging |
-| L2 | Packaged | `toolkit.json` valid; `validate` passes in CI; licences and third-party notices present; dependencies declared with approval flags |
+| L2 | Packaged | `toolkit.json` valid; static `validate` passes; executed `validate` passes in an approved environment (CI for first-party code); licences and third-party notices present; dependencies declared with approval flags. A static pass alone never reaches L2 |
 | L3 | Runtime verified | `doctor` passes on a named host; an original example runs to completion and produces frames; runtime (OS, versions, browser/GPU) recorded |
 | L4 | Render validated | An **original** example renders at target size and fps through `render`; `render_report.json` hashes match; frames inspected (contact sheet committed to `proofs/`); toolkit QA run with results recorded; ideally reproduced by a CI job or on a second host |
 | L5 | Studio integrated | Core rendered a shot through the registry and the picture contract, then assembled, captioned, mixed and passed `qc_video.py` and `lint_scenes.py` — with the ledger entry pointing to the exact clip and QC hashes |
@@ -619,14 +652,14 @@ No toolkit is at L5 or L6, formally or provisionally. The proof ledger is empty 
 
 A valid `toolkit.json` is only well-formed JSON. It is not evidence that its commands are safe, so the runner treats every manifest as untrusted until a person has reviewed it, and treats every run as able to fail, hang, leak or overreach.
 
-**Trust levels.** Set by the owner in a Core-held allowlist (`toolkits.lock.json`, proposed), never by the manifest itself:
+**Trust levels.** Set by the owner in a Core-held allowlist (`toolkits.lock.json`, proposed), never by the manifest itself. Each entry pins a manifest hash; any change to the manifest or a pinned file drops the toolkit to `untrusted`. Raising a trust level is an owner decision recorded in the allowlist, and nothing a toolkit writes or declares can make it:
 
 | Trust level | Examples | What the runner allows |
 |---|---|---|
 | `first-party` | think-stick-engine, painted, motion | All declared operations after the manifest hash is pinned in the allowlist |
-| `reviewed-vendored` | ricksclips-style, claude-youtube | As first-party, and only while the package's file hashes still match its own integrity manifest (for the kit: `check_kit.py` PASS). A changed file demotes it to `untrusted` until reviewed again |
-| `external-provider` | collage-director (MuAPI), anatomy, raea | `doctor`, `validate` and `import` only by default. Any operation with `network`, `cost` or `credential` needs the owner's approval for that run |
-| `untrusted` | Anything new, changed since review, or not in the allowlist | `validate` (static checks only, nothing executed from the toolkit) until reviewed |
+| `reviewed-vendored` | ricksclips-style, claude-youtube | As first-party, and only while the package's file hashes still match the integrity manifest pinned in the allowlist. Core computes those hashes itself in static `validate`; the kit's own `check_kit.py` is toolkit code and counts as executed validation, not as the trust check. A changed file demotes it to `untrusted` until reviewed again |
+| `external-provider` | collage-director (MuAPI), anatomy, raea | Core's `doctor` probes, static `validate` and `import` by default. Any operation with `network`, `cost` or `credential` needs the owner's approval for that run and the "network permitted" rules in F.7a |
+| `untrusted` | Anything new, changed since review, or not in the allowlist | Static `validate` only. No toolkit code runs on the normal host, at all. The owner may decide, after reading the static result, to allow one executed run; that run happens only in an isolated environment that F.7a accepts, with network disabled, no credentials and no installs. The decision covers that run and manifest hash only and does not change the trust level |
 
 **Safeguards the runner must enforce:**
 
@@ -636,14 +669,58 @@ A valid `toolkit.json` is only well-formed JSON. It is not evidence that its com
 | Argument injection | Only named placeholders (`{request}`, `{out_dir}`, `{slug}`) are substituted, each validated (`slug` matches `[a-z0-9-]{1,64}`; paths are the runner's own). Values are never parsed by a shell |
 | Paths and workspace | The toolkit root, the episode workspace and the run's `out_dir` are resolved with `realpath`. Entrypoints must stay inside the toolkit root; writes are expected only under `out_dir`; after the run, any file created or changed outside it is reported as a violation |
 | Symlinks | Symlinked entrypoints, toolkit files and outputs are rejected (`lstat`), so a link cannot point a run at another folder |
-| Environment and secrets | Children start from an empty environment plus an explicit list (`PATH`, `HOME` set to a scratch dir, `LANG`, plus named variables the manifest declares and the owner approved for this run). Secrets are never passed by default, never logged, and redacted from captured output |
+| Environment and secrets | Children start from an empty environment plus an explicit list (`PATH`, `HOME` set to a scratch dir, `LANG`, plus named variables the manifest declares and the owner approved for this run). Secrets are never passed by default, never logged, and redacted from captured output. An `untrusted` toolkit never receives a credential, API key, token or secret, approved or not, including CI tokens such as `GITHUB_TOKEN` |
 | Timeouts | Each operation has a `timeout_s` with a Core-set ceiling. On timeout the runner kills the whole process group (headless browsers spawn children), records the timeout and keeps partial output for inspection only |
-| Network and paid APIs | Operations declare `network`. Undeclared network use is a policy breach. Where the host can enforce it, runs without approval get no network; where it cannot (UNVERIFIED for the owner's Windows PC), the rule is enforced by review and by the declared `effects` |
+| Network and paid APIs | Set out in F.7a. In short: a toolkit's declaration that it does not use the network is not evidence; for untrusted code, network isolation must be technically enforced or the run is blocked; logging and review are records, not a boundary |
 | Installs | The runner never installs, upgrades or downloads. Scripts known to install (F.3a) are not callable as operations |
 | Owner approval | Required before any run that is destructive (deletes or overwrites outside `out_dir`), paid, networked to a third party, or signed in. The approval names the toolkit, operation, manifest hash and cost, and covers that one run |
-| Provenance logging | For every run, the runner writes `run_record.json`: toolkit id and trust level, manifest SHA-256, the exact argv, the environment variable *names* passed, working directory, host and tool versions, start and end time, exit code, timeout or kill, stdout and stderr (truncated and redacted) with their hashes, and the list of files created. Core verifies render reports against this record (E5, V9) |
+| Provenance logging | For every run, the runner writes `run_record.json`: toolkit id and trust level, the owner decision it ran under, the validation stage where relevant (F.4a), the environment and its network state (F.7a), manifest SHA-256, the exact argv, the environment variable *names* passed, working directory, host and tool versions, start and end time, exit code, timeout or kill, stdout and stderr (truncated and redacted) with their hashes, and the list of files created. Core verifies render reports against this record (E5, V9) |
 
-The runner is a guard rail, not a sandbox: a reviewed toolkit can still do harm inside its own permissions. Where real isolation is needed (an untrusted toolkit that must render), it would run in a container or a CI job instead of on the owner's machine. That is an open choice for the owner (I.2).
+The runner on the host is a guard rail, not a sandbox: it narrows what a **trusted** toolkit is asked to do, but a trusted toolkit can still do harm inside its own permissions, and no runner rule stops determined code. That is why untrusted code never runs on the host and is only ever executed under F.7a.
+
+### F.7a Network isolation and untrusted execution (proposed, not built)
+
+**Network states.** Every executed run records exactly one of these, decided by Core from the environment, never from the manifest:
+
+| State | Meaning | Who may run in it |
+|---|---|---|
+| `disabled` | The environment **technically prevents** network access, and Core has checked that before the run (for example a container started with no network interface, where a connection test inside it fails) | Any toolkit, including untrusted toolkits under a one-run owner decision |
+| `permitted` | Network access is allowed for this run because the owner approved it, with a declared purpose and scope (which service, for what, which credential) | Trusted toolkits only (`first-party`, `reviewed-vendored`, `external-provider`). Never `untrusted` |
+| `isolation-unavailable` | The environment cannot enforce network isolation, or Core cannot confirm that it does | Trusted toolkits whose operation declares no network, under their existing trust decision, with the state recorded honestly. **Untrusted code: blocked** |
+
+The words "network disabled" are used only for the first state. A run in `isolation-unavailable` is never described as network-disabled, even if the toolkit declares `"network": "none"`.
+
+**Untrusted toolkits:**
+
+- They never execute in the normal host environment: not on the owner's PC, not in the host AI's own working environment.
+- Before any execution is considered, static `validate` (F.4a) runs and the owner reads its result.
+- They get no network by default, and never get `permitted`.
+- They get no credentials, API keys, tokens or secrets.
+- They never install dependencies or download browsers, models or packages. Whatever they need must already be in the isolated environment, put there separately with the owner's approval for each install.
+
+**Executing untrusted toolkit code** requires an isolated environment (for example a disposable container or virtual machine) that meets all of these:
+
+- Network isolation is technically enforced and checked before the run (state `disabled`).
+- Only the toolkit's files (read-only) and a scratch `out_dir` are available; no home folder, no repository checkout with history or tokens, no mounted secrets.
+- It is discarded after the run; outputs come back only through `out_dir` and are then checked by Core under E.5.
+
+If no such environment is available, or Core cannot confirm its network isolation, **execution is blocked**. The runner reports "blocked: isolation unavailable" and offers the static result only. It does not fall back to running on the host.
+
+What does not count as isolation:
+
+- Logging the toolkit's declared network needs, or reviewing them afterwards: records, not a boundary.
+- The toolkit's own declaration that it does not use the network: a claim, not evidence.
+- A plain CI job: GitHub-hosted runners have network access and a job token unless a step is itself run in an isolated container.
+- The host runner's environment scrubbing (F.7): it removes secrets, not network access.
+
+**Trusted toolkits that need the network** (for example the paid voice or image services):
+
+- The owner gives an explicit approval for the run.
+- The manifest declares the purpose and scope (service, what is sent, which credential).
+- The credential is passed only by name for that run, never logged, and redacted from output (F.7 environment row).
+- Paid APIs, generation credits, installs and downloads each still need the owner's explicit approval, as the existing paid gates already require.
+
+**Hosts known today.** Whether the owner's Windows PC can provide an isolated, network-disabled environment (for example through Docker or WSL) is **UNVERIFIED**; until it is shown, that PC is treated as `isolation-unavailable`, so it can run trusted toolkits but no untrusted code. This audit's own cloud container was not tested for it either (**UNVERIFIED**).
 
 ---
 
@@ -656,7 +733,7 @@ Every phase is **additive**: no deletion, no rename, no move of an existing file
 | **G0. Owner decisions** | Decide the fate of PR #21/#24 (entertainment-studio line) and PR #25; confirm profiles; answer the questions in section I.2 | Nothing in code | Written decisions in this document's follow-up |
 | **G1. Standard on paper + validator** | Add `docs/architecture/TOOLKIT_STANDARD.md`, `toolkit.schema.json` (including the F.3a dependency fields and the I.3 rights record), and a stdlib `toolkit_validate.py` with tests. The validator only reads files; it executes nothing from a toolkit | All existing files | Validator tests pass, including rejection of shell strings, paths outside the toolkit root, symlinks, self-declared maturity and auto-install fields; CI green |
 | **G2. Manifests for existing toolkits** | Add one `toolkit.json` beside each existing skill, mapping current entrypoints (no moves). For `ricksclips-style`, the manifest sits **outside** the kit's hashed file set and must be added to `check_kit.py`'s `ADAPTER_FILES`, or it would fail the kit's own "unknown file" check | Engine code, paths in `CLAUDE.md`, agents, CI | `toolkit_validate.py` passes for all; kit integrity check still PASS |
-| **G3. Registry and runner** | Core builds the registry from manifests and adds the F.7 runner with its allowlist (`toolkits.lock.json`); `animation_backends.py` reads both the registry and the old `animation-backends.json` (backward compatible) | Existing JSON catalogue stays | Old and new backend tests pass; runner tests show a disallowed interpreter, an escaping path, a symlink, an undeclared secret and a timeout are each refused or killed and logged |
+| **G3. Registry and runner** | Core builds the registry from manifests and adds the F.7 runner with its allowlist (`toolkits.lock.json`); `animation_backends.py` reads both the registry and the old `animation-backends.json` (backward compatible) | Existing JSON catalogue stays | Old and new backend tests pass; runner tests show a disallowed interpreter, an escaping path, a symlink, an undeclared secret and a timeout are each refused or killed and logged; that plain `validate` executes nothing from a toolkit; that a manifest claiming trust or permission to execute is rejected; and that an untrusted toolkit's executed run is refused on the host and refused whenever network isolation cannot be confirmed |
 | **G4. Picture contract adapters** | Thin adapters: stick (range render via existing `render.mjs` path, skipping its own assemble), painted (already picture-only), ricksclips (shim page exposing `seek(t)` around `renderFrame`, or frames → MP4 without captions/glow-optional) | Kit files byte-for-byte; stick `build.sh` stays as the owner's working path. No adapter calls `RENDER.bat`, `setup.sh` or any other script that installs or downloads | Each adapter renders a 5–10 s **original** fixture to `picture.mp4` + `render_report.json` on a recorded host, and the report passes every E.5 check |
 | **G5. Proof ledger and maturity** | Add `toolkit_proofs.json`, a recorder script, and CI jobs that render the fixture of each toolkit at provisional L3 or above and store its contact sheet | Existing ledgers | Each provisional level in F.6 is either made formal with committed hashes and a contact sheet, or lowered; CI artifacts are no longer the only proof |
 | **G6. Workspace model** | Adopt entertainment-studio's `workspace.json` (if merged) as the episode model with a `profile`; Think! episodes can opt in first | `studio_loop.py` workflow remains valid | One Think! Short and one entertainment fixture built through the workspace |
@@ -700,7 +777,9 @@ G8 items change existing files and therefore need specific owner approval each; 
 | Licensing | Vendored skills without hashes can change silently | Add `MANIFEST.json` to vendored skills in G2 (additive) |
 | Maintenance | Duplicate files inside the kit | Leave vendored copies untouched; adapters reference one copy only |
 | Production | QC failure not blocking the stick build | G8 fix with owner approval |
-| Security | A manifest that names programs to run becomes a way to run anything | F.7 trust levels, allowlist, no shell, no installs, approvals and run records; untrusted toolkits only validated |
+| Security | A manifest that names programs to run becomes a way to run anything | F.7 trust levels held by the owner, allowlist pinned to manifest hashes, no shell, no installs, approvals and run records; untrusted toolkits get static validation only, and any execution happens only in an isolated, network-disabled environment (F.4a, F.7a) |
+| Security | No isolated environment exists yet, and the owner's Windows PC may not be able to provide one | Until one is built and its network isolation is checked, untrusted code is blocked rather than run on the host (F.7a); new toolkits stay at static validation until reviewed |
+| Security | A static pass is mistaken for a safety check | Results always name their stage; F.4a states that a static pass says nothing about runtime safety |
 | Evidence | A toolkit fabricates or misstates its own render report | E.5: Core recomputes hashes and probes the file itself; the report never passes itself |
 | Evidence | CI proof artifacts expire (2027-02-21 and 2027-02-25 for the current ones) | Commit hashes and contact sheets to the proof ledger (G5) before they expire |
 | Production | Proofs only in expiring CI artifacts and notes | Proof ledger (G5) |
@@ -712,7 +791,7 @@ G8 items change existing files and therefore need specific owner approval each; 
 2. Should PR #25 merge as is (with the third-party study media), or with the study media moved to a local, git-ignored folder? Either way, I.3 asks that its rights status be recorded as unresolved.
 3. Which profiles do you want first: Think! education only, or Think! plus Entertainment IP now?
 4. May the stick build be changed so a QC FAIL stops the build (G8)? It currently continues with `|| true`.
-5. Which machine is the reference render host for proofs: your Windows PC, the cloud container, CI, or a mix? Should any toolkit that is not first-party render only in CI or a container (F.7)?
+5. Which machine is the reference render host for proofs: your Windows PC, the cloud container, CI, or a mix? Untrusted toolkits are already limited to an isolated, network-disabled environment (F.7a); should `reviewed-vendored` toolkits such as the Ricks Clips kit also render only there, rather than on your PC?
 6. For the Ricks Clips kit, which installs do you approve when we get there: Playwright, a browser, `opencv-python` for `qa_motion.py`, faster-whisper, Blender?
 7. Should recurring entertainment IP use an original house character style rather than the Ricks-matched bean-head look?
 
