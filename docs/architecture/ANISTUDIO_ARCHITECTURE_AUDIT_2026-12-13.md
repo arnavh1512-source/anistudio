@@ -4,6 +4,19 @@ Date: 2026-12-13. Status: **proposal for owner review. Nothing in this document 
 
 This is a research and design document only. It changes no production file, moves nothing, merges nothing, installs nothing and spends no credits. Every implementation step in sections G and H waits for the owner's explicit approval.
 
+**Revision 2 (2026-12-13), after owner review of PR #26.** A focused correction, not a redesign. It addresses six review findings:
+
+| # | Finding | Where it is addressed |
+|---|---|---|
+| R1 | Maturity ratings did not follow the F.5 definitions (for example think-stick-engine at L5 while not integrated with Core) | F.5 (evidence classes, formal vs provisional), F.6 (corrected table), A.2 and C.1 cross-references |
+| R2 | The proposed runner executes commands from `toolkit.json` without a security model | New F.7 (trust model, runner hardening, approvals, logging) |
+| R3 | Copyright and licensing guidance was too weak, and the size of the third-party material was misstated | B.6 item 5 corrected; new I.3 |
+| R4 | Proof requirements were applied inconsistently and the evidence register was not auditable | F.5 evidence classes; J rebuilt with evidence type, branch and commit |
+| R5 | `render_report.json` was trusted as written | E.4 marked untrusted; new E.5 (independent Core verification) |
+| R6 | Dependency and approval semantics in the example `toolkit.json` were wrong | F.3 example and new F.3a (dependency model); F.4 `doctor` contract |
+
+The architecture, comparisons, PR #25 analysis and roadmap are unchanged except where these findings required a correction. Every new statement that could not be checked from this container is labelled **UNVERIFIED**.
+
 ## How this audit was done
 
 | Item | Value |
@@ -55,20 +68,20 @@ Note: several podcast-scout tests print lines such as `FAIL: 4 fail, 0 warn`. Th
 
 Code lines count `.py .js .mjs .cjs .ts .tsx .sh` files, tests and vendored code included.
 
-| Component | Type | Code | What it actually does (from source) | Executable? | Own engine? | Tests | Demonstrated output | Wired into the main pipeline? | Maturity (section F.5) |
+| Component | Type | Code | What it actually does (from source) | Executable? | Own engine? | Tests | Demonstrated output | Wired into the main pipeline? | Maturity (F.6: formal today / provisional on evidence) |
 |---|---|---|---|---|---|---|---|---|---|
-| `podcast-scout-skill` | **De-facto Core** (orchestration + shared services) | ~12.9k lines, 66 .py | Research gateway, viewer-first gate, narration (6 engines), dialogue adapters, assembly, captions, QC, scene lint, frame review, SFX fetch, paid media gate, backend registry, creative loop state machine, lesson recording, packaging lint | Yes | No picture engine of its own; renders TSX through Remotion in `studio_loop.produce()` | 36 files, 314 tests pass | QC and assembly are exercised in CI; real episodes per memory notes | It *is* the pipeline | Core service, see A.3 |
-| `think-stick-engine` | **Renderable toolkit** (default engine by owner rule) | ~1.3k lines | Canvas stick rig (`engine/stick.html`), scene library `scenes*.js`, faces, backgrounds, SFX bank, beat/expression tools, chunked render via `motion/scripts/render.mjs`, then `assemble.py` and `qc_video.py` | Yes | Yes | 2 (SFX placement, stressed-beat finder) | Night 1 Part 2, ~14 min render with QC 3.90 % fast motion, recorded in `.claude/memory/positive_recipes.md`. The video itself is not in the repo. No CI render. | Yes, by direct script paths in `tools/build.sh`; **not** in the backend registry | L5 (integration), L6 evidence incomplete |
-| `motion` | **Shared render service** + general motion skill | ~0.8k lines | `scripts/render.mjs`: headless Chromium page → MP4 under the "render contract" (`window.MOTION`, `window.seek(t)`, optional `motionAudio`), stills, contact sheets, workers, motion blur; Remotion proof composition | Yes | The renderer every HTML toolkit uses | 4 files, 19 tests pass | CI artifacts `original-motion-proof`, `internal-stick-performance-rebuild` | Yes (used by stick, painted, entertainment-studio) | Shared service, L4 |
-| `painted-character-motion` | **Renderable toolkit** (opt-in) | ~1.05k lines | SVG/2.5D painted character scenes from measured timings (`build_from_timings.py`, `engine.js`), philosopher production folder | Yes | Yes | 6 Python + 13 Node pass | CI artifact `painted-character-technical-proof`; `philosopher-preview.yml` renders a 75 s silent pilot on change | Registered as `render-import` in `animation-backends.json` | L4–L5 |
-| `collage-director` | **External-provider toolkit** (paid cloud generation) | ~2.0k lines | Paper-collage keyframes (Flux) and image-to-video (Veo/Kling) through MuAPI, plus ASR beats, assembly, overlays | Yes, but needs MuAPI credit | No (generation is remote) | None in its folder; `test_collage_provider.py` and `test_paid_gates.py` in podcast-scout | None found in repo or CI | Not registered as a backend | L2 |
-| `animation-styles` | **Reference library** with a small tool | ~0.7k lines | 17 native style docs, 592 catalogue entries, ratings, selection guide, `animation_library.py` (search and Lemo export) | Library search only | No | `test_animation_library.py` | n/a (reference) | Read by visual director | Reference R2 |
-| `huashu-art-motion` | Reference | 0 | 35 art-style recipes, explainer grammars, Canvas helper *source in Markdown* | No | No | None | n/a | Read when chosen | Reference R1 |
-| `stickman-video-director` | Reference (vendored MIT) | 0 | Acting, contact, caption and sound rules | No | No | None | n/a | Cited by stick work | Reference R1 |
-| `motion-design` | Reference (vendored Apache-2.0) | 0 | Beat maps, choreography, timing ranges | No | No | None | n/a | Read when chosen | Reference R1 |
-| `anatomy-figures` | **External-provider adapter** | 0 in folder; `podcast-scout/scripts/anatomy_backend.py` (141 lines) | Preview of isometric mechanism figures through a separately installed Anatomy | Adapter only | No | `test_anatomy_backend.py` (mocked) | None | Optional | L1–L2 |
-| `raea-renderer` | **External-provider adapter** | 0 in folder; `raea_backend.py` (189 lines) | Status and render calls to an owner-installed FSL engine | Adapter only | No | `test_raea_backend.py` (mocked) | None | Optional | L1–L2 |
-| `rea-video` | **External analysis tool** | `setup.sh` (19 lines) | Installs pinned JuneYaooo/rea-video for shot breakdown of references and our cuts | After install | No | None | None in repo | Review step | L1 |
+| `podcast-scout-skill` | **De-facto Core** (orchestration + shared services) | ~12.9k lines, 66 .py | Research gateway, viewer-first gate, narration (6 engines), dialogue adapters, assembly, captions, QC, scene lint, frame review, SFX fetch, paid media gate, backend registry, creative loop state machine, lesson recording, packaging lint | Yes | No picture engine of its own; renders TSX through Remotion in `studio_loop.produce()` | 36 files, 314 tests pass | QC and assembly are exercised in CI; real episodes per memory notes | It *is* the pipeline | Core services, not rated as a toolkit (see A.3) |
+| `think-stick-engine` | **Renderable toolkit** (default engine by owner rule) | ~1.3k lines | Canvas stick rig (`engine/stick.html`), scene library `scenes*.js`, faces, backgrounds, SFX bank, beat/expression tools, chunked render via `motion/scripts/render.mjs`, then `assemble.py` and `qc_video.py` | Yes | Yes | 2 (SFX placement, stressed-beat finder) | Claimed only: `.claude/memory/positive_recipes.md` (session-recorded entry, 2026-11-23) says Night 1 Part 2 was "Rendered 2026-11-22, QC 3.90% fast motion; awaiting owner viewing feedback", with frame evidence cited up to 791 s. The same file states "No tested recipes recorded yet". No video, QC JSON or hash is in the repo, no runtime is recorded, and no CI job renders this engine. **UNVERIFIED.** | By direct script paths in `tools/build.sh` only; **not** in the backend registry and not through the picture contract | L1 / L2 provisional (a long render is claimed in a session note: UNVERIFIED) |
+| `motion` | **Shared render service** + general motion skill | ~0.8k lines | `scripts/render.mjs`: headless Chromium page → MP4 under the "render contract" (`window.MOTION`, `window.seek(t)`, optional `motionAudio`), stills, contact sheets, workers, motion blur; Remotion proof composition | Yes | The renderer every HTML toolkit uses | 4 files, 19 tests pass | CI artifacts `original-motion-proof`, `internal-stick-performance-rebuild` (the latter is rendered by `motion/scripts/build-stick-performance.mjs`, not by think-stick-engine) | Yes (used by stick, painted, entertainment-studio) | L1 / L4 provisional (CI artifacts, expiring) |
+| `painted-character-motion` | **Renderable toolkit** (opt-in) | ~1.05k lines | SVG/2.5D painted character scenes from measured timings (`build_from_timings.py`, `engine.js`), philosopher production folder | Yes | Yes | 6 Python + 13 Node pass | CI artifact `painted-character-technical-proof`; `philosopher-preview.yml` renders a 75 s silent pilot on change | Registered as `render-import` in `animation-backends.json` | L1 / L3 provisional (CI renders are draft size only) |
+| `collage-director` | **External-provider toolkit** (paid cloud generation) | ~2.0k lines | Paper-collage keyframes (Flux) and image-to-video (Veo/Kling) through MuAPI, plus ASR beats, assembly, overlays | Yes, but needs MuAPI credit | No (generation is remote) | None in its folder; `test_collage_provider.py` and `test_paid_gates.py` in podcast-scout | None found in repo or CI | Not registered as a backend | L1 / L2 partial |
+| `animation-styles` | **Reference library** with a small tool | ~0.7k lines | 17 native style docs, 592 catalogue entries, ratings, selection guide, `animation_library.py` (search and Lemo export) | Library search only | No | `test_animation_library.py` | n/a (reference) | Read by visual director | R2 |
+| `huashu-art-motion` | Reference | 0 | 35 art-style recipes, explainer grammars, Canvas helper *source in Markdown* | No | No | None | n/a | Read when chosen | R1 |
+| `stickman-video-director` | Reference (vendored MIT) | 0 | Acting, contact, caption and sound rules | No | No | None | n/a | Cited by stick work | R1 |
+| `motion-design` | Reference (vendored Apache-2.0) | 0 | Beat maps, choreography, timing ranges | No | No | None | n/a | Read when chosen | R1 |
+| `anatomy-figures` | **External-provider adapter** | 0 in folder; `podcast-scout/scripts/anatomy_backend.py` (141 lines) | Preview of isometric mechanism figures through a separately installed Anatomy | Adapter only | No | `test_anatomy_backend.py` (mocked) | None | Optional | L1 / L2 partial (mocked tests) |
+| `raea-renderer` | **External-provider adapter** | 0 in folder; `raea_backend.py` (189 lines) | Status and render calls to an owner-installed FSL engine | Adapter only | No | `test_raea_backend.py` (mocked) | None | Optional | L1 / L2 partial (mocked tests) |
+| `rea-video` | **External analysis tool** | `setup.sh` (19 lines) | Installs pinned JuneYaooo/rea-video for shot breakdown of references and our cuts | After install | No | None | None in repo | Review step | L1 (external tool) |
 | `claude-youtube` | Packaging toolkit (vendored MIT) | ~1.3k lines | SEO, hooks, metadata, Shorts, thumbnails; read-only YouTube API scripts | Yes | n/a | `test_youtube_scripts.py` | n/a | Packaging step, required by owner rule | Service |
 | `marketing-growth`, `humanizer`, `ponytail`, `i-have-adhd`, `design-me` | Non-animation guidance | 0 | Marketing, copy editing, code-change discipline, reply format, design routing | No | No | `test_integrated_writing_marketing_skills.py` checks wiring | n/a | Advisory | Reference |
 | `.claude/agents/` (11) | Crew roles | Markdown | Researcher, scriptwriter, visual director, animator, sound engineer, editor, packager, reality checker, viewer analyst, source indexer, QC log reader, with Opus/Sonnet/Haiku routing | No | n/a | `test_model_routing.py` | n/a | Yes | Roles |
@@ -106,7 +119,7 @@ Code lines count `.py .js .mjs .cjs .ts .tsx .sh` files, tests and vendored code
 - one `workspace.json` per episode pinning the script revision and its SHA-256, versioned assets (`<SERIES>-<KIND>-<NAME>.v<N>.json`), shots that declare exactly which asset versions they `use`, audio cues, variants, takes, selection with reviewer notes, and export;
 - a **render key** per shot (`ep_build.py::render_key`): a hash of the rig, shared scene code, the shot's own scene file, its definition and its asset versions, so only changed shots re-render;
 - profiles: `"profile": "entertainment-ip"` episodes carry their own series brand and are checked by `ep_check.py`; Think! keeps its educational gates;
-- a runtime registry (`references/runtime-registry.md`) recording what was verified on which machine (native Windows: FFmpeg, Node 24 + Playwright 1.64.1 + Chrome, Python 3.11; a 5.2 s two-shot fixture built, reviewed and exported; a single-shot edit took 16.42 s and reused one cached clip).
+- a runtime registry (`references/runtime-registry.md`) recording what was verified on which machine (native Windows: FFmpeg, Node 24 + Playwright 1.64.1 + Chrome, Python 3.11; a 5.2 s two-shot fixture built, reviewed and exported; a single-shot edit took 16.42 s and reused one cached clip). This is a session-written record on an unmerged branch (`claude/m4-reference-episode`, `200e276`). No rendered file from it is committed, and it was not reproduced here. **UNVERIFIED**, and not evidence of any capability on `main`.
 
 The future architecture depends heavily on whether this line is merged, so it is treated as an input throughout, with its unmerged status stated.
 
@@ -181,7 +194,7 @@ Compared with anything else in the repository, PR #25 is the only package that h
 2. **Platform split.** The production render path is Windows-only (Edge/Brave via D3D11); cloud renders are stills only by design.
 3. **Dependency drift.** `RENDER.bat` pins `playwright@1.49.1`; `motion/package.json` uses `^1.64.1`; the entertainment-studio runtime registry verified 1.64.1. Two Playwright versions in one studio.
 4. **Duplication inside the kit.** `engine/web/main_template.js`, `motion.js`, `paint.js`, `roman.js` duplicate `kit/engine/*`; `tools/render.mjs`, `timing.py`, `sheet.py` duplicate `kit/tools/*`; `motion.js` appears three times. Harmless while vendored byte-for-byte, but a maintenance trap if anyone edits one copy.
-5. **Third-party study material committed.** About 9 MB of frame sheets and transcripts from Ricks Clips and Celyxi videos (`reference/ricks-study/`, `reference/celyxi/`, `characters/sheets/faces_vs_ricks.jpg`, `reference/triple_hook_transcript.txt`). The owner chose this on 2026-12-13 and the adapter restricts it to craft study. It stays a licensing exposure if the repository is ever made public or shared.
+5. **Third-party study material committed.** About 22 MB in 50 JPEG frame and contact sheets under `reference/ricks-study/` (19 MB on disk including its `data/` folder) and `reference/celyxi/` (2.9 MB), plus transcripts and script text (`reference/ricks-study/data/scripts.txt`, `trans.json`, `reference/triple_hook_transcript.txt`) and `characters/sheets/faces_vs_ricks.jpg`. (Revision 1 said "about 9 MB"; that figure was wrong.) The kit's MIT licence covers the kit author's own code and text; it does not, on the evidence in the repo, cover frames and transcripts of other creators' videos, and no permission from those creators is recorded. The owner chose on 2026-12-13 to keep this material for craft study, and the adapter forbids using it in any video, thumbnail or description. That is a use restriction, not a permission. Its rights status is **unresolved**; section I.3 sets out how to treat it.
 6. **Style lock to another creator's look.** The character renderer is described as "matched to Ricks Clips frames". The adapter forbids copying characters, props, shots or scripts, but the *look* itself is the product. For original entertainment IP, the studio should treat this as a learning reference and derive its own house look before building recurring IP on it.
 7. **Genre mismatch.** The kit says "never an explainer"; Think! is an explainer channel. The adapter keeps story craft inside explainers.
 
@@ -207,11 +220,11 @@ Legend: ● implemented and evidenced · ◐ partial or unverified · ○ absent
 | Renderer | own (Playwright) | shared `motion/render.mjs` | shared | **is the renderer** | remote API | shared | Remotion in `studio_loop` |
 | Parallel / incremental render | ◐ RESUME frames | ● 6 chunks + patch splice | ○ | ● `--workers` | ○ | ● per-shot render-key cache | ○ |
 | Pre-render frame check | ● mid-shot stills rule | ● `precheck.sh` contact sheets (owner rule) | ● stills | ● `--stills`, `--sheet` | ○ | ● `--precheck` | ● `review_frames.py` |
-| Technical QC | ◐ `finish.sh` freeze/black detect (predecessor) | ● `qc_video.py` (but `|| true`, see D) | ● CI decode check | ● CI | ○ | ● `ep_check.py` + `qc_video.py` | ● |
+| Technical QC | ◐ `finish.sh` freeze/black detect (predecessor) | ● `qc_video.py` (but `\|\| true`, see D) | ● CI decode check | ● CI | ○ | ● `ep_check.py` + `qc_video.py` | ● |
 | Integrity manifest | ● | ○ | ○ | ○ | ○ | ◐ hashes per workspace | ◐ `studio_loop` hashes artifacts |
 | Tests | ◐ integrity only | ◐ 2 helper tests | ● 19 | ● 19 | ◐ provider tests elsewhere | ● 105 | ● 314 |
-| CI render proof | ○ | ○ (the CI stick proof is `motion`'s) | ● | ● | ○ | ○ in CI; ● on owner's Windows | — |
-| Real episode output | ○ | ● per memory record | ◐ pilot drafts | ● proofs | ○ | ● A07 reference episode (r10) | — |
+| CI render proof | ○ | ○ (the CI stick proof is `motion`'s) | ◐ draft size only | ● | ○ | ○ in CI; ◐ claimed on a Windows host (unmerged, UNVERIFIED) | — |
+| Real episode output | ○ | ◐ claimed in a session note, UNVERIFIED | ◐ silent draft-size pilot (CI artifact) | ● short proofs (CI artifacts) | ○ | ◐ A07 reference episode claimed on unmerged branch, UNVERIFIED | — |
 | Registered as backend | ● | ○ | ● | ● (`remotion`) | ○ | ○ | — |
 | Licence / provenance | ● MIT + notices + manifest | ● CC0 credits | ● original | ● NOTICE | ◐ upstream MIT noted | ● attribution file | ● NOTICE |
 
@@ -225,7 +238,7 @@ Legend: ● implemented and evidenced · ◐ partial or unverified · ○ absent
 
 ### C.3 Where existing systems are ahead of PR #25
 
-1. **Proven output.** think-stick-engine has a real long-form render recorded; painted and motion produce CI artifacts; entertainment-studio exported a reference episode. PR #25 has produced nothing in this studio yet.
+1. **Output evidence.** `motion` and painted produce CI artifacts on `main` (painted at draft size only). think-stick-engine has a long-form render *claimed* in a session note, and entertainment-studio has a reference episode *claimed* on an unmerged branch; neither is verified here. PR #25 has produced nothing in this studio yet, so even the weaker existing evidence is ahead of it.
 2. **Incremental rendering.** think-stick's `patch.sh` (re-render changed shots, splice: ~15 min vs ~75 min) and entertainment-studio's per-shot render-key cache are far more advanced than the kit's frame-level `RESUME`.
 3. **Episode data model.** entertainment-studio's `workspace.json` (pinned script hash, versioned assets, shots → asset versions, takes, selection, export) is the right model for recurring characters and series. The kit has a folder convention only.
 4. **Voice and narration.** Core's `narrate.py` with the owner narrator, ASR checks and retakes is the house standard; the kit's ElevenLabs path is paid and off-policy.
@@ -247,7 +260,7 @@ Legend: ● implemented and evidenced · ◐ partial or unverified · ○ absent
 
 ### C.5 Which systems should remain independent
 
-- **think-stick-engine**: the owner's default and the only engine with recorded long-form output. Wrap it; do not restructure it.
+- **think-stick-engine**: the owner's default, and the only engine with a long-form render claimed in the studio's notes (UNVERIFIED, F.6). Wrap it; do not restructure it.
 - **ricksclips-style**: vendored byte-for-byte; edits would break its integrity check. Wrap it from outside.
 - **painted-character-motion** and **collage-director**: distinct looks with distinct runtimes (local SVG vs paid remote generation).
 - **Reference skills** (`animation-styles`, `huashu-art-motion`, `stickman-video-director`, `motion-design`): stay reference-only; they need a manifest entry, not an engine.
@@ -262,9 +275,9 @@ Legend: ● implemented and evidenced · ◐ partial or unverified · ○ absent
 | D2 | **"Router" does not route.** `creative_router.py` validates plans against 10 abstract formats that map to no toolkit. | `creative_router.py::FORMATS`, `validate_plan` | Shot plans cannot name the engine that renders them |
 | D3 | **No common toolkit output contract.** think-stick builds a finished video itself; the kit outputs a finished MP4 with captions and mix; painted outputs picture; `studio_loop.produce()` expects picture-only. | `think-stick-engine/tools/build.sh`; kit `RENDER.bat`; `studio_loop.py::produce` | Double captions or bypassed QC when composing toolkits |
 | D4 | **Three orchestration paths.** `studio_loop.produce()` (Remotion/import), stick `build.sh` (direct script calls), `ep_build.py` (unmerged). | files above | Rules and gates applied inconsistently |
-| D5 | **QC failure does not stop the stick build.** The last line of `build.sh` ends `qc_video.py ... || true`. | `think-stick-engine/tools/build.sh` | A failing video can be reported as built; review relies on humans reading `qc.json` |
+| D5 | **QC failure does not stop the stick build.** The last line of `build.sh` ends `qc_video.py ... \|\| true`. | `think-stick-engine/tools/build.sh` | A failing video can be reported as built; review relies on humans reading `qc.json` |
 | D6 | **No shared character / IP registry.** Characters live inside engine code (`drawBeard` in `stick.html`, casts in `rick.js`, painted poses). Only the unmerged entertainment-studio has versioned asset files. | files above | Recurring characters across episodes and styles are not possible |
-| D7 | **No maturity or proof records.** `production_ledger.json` and `skill_evaluations.json` are empty; proof videos exist only as CI artifacts (which expire) and memory notes. | `.claude/memory/*.json`; Actions artifacts | "Production ready" cannot be checked |
+| D7 | **No maturity or proof records.** `production_ledger.json` and `skill_evaluations.json` are empty; proof videos exist only as CI artifacts (which expire) and session notes (unverified claims). | `.claude/memory/*.json`; Actions artifacts | "Production ready" cannot be checked |
 | D8 | **Integrity checks exist for one package only.** | only PR #25 has a manifest | Vendored skills can drift silently |
 | D9 | **Profiles are implicit.** Think! rules (8 min, owner narrator, logo, viewer-first gate) are global in `CLAUDE.md`. The entertainment-IP profile exists only on the unmerged branch. | `CLAUDE.md`; entertainment-studio `SKILL.md` | The stated vision (original IP, branded entertainment, Shorts) cannot be served without bending Think! rules |
 | D10 | **Runtime matrix not recorded per toolkit.** Only entertainment-studio records which runtime was verified where. | `references/runtime-registry.md` (unmerged) | Agents rediscover missing Playwright/Voicebox on every run (see `docs/PRODUCTION_ROUTE.md` "Current runtime blockers") |
@@ -382,7 +395,7 @@ Plain-text version:
 }
 ```
 
-**Render result** (toolkit → Core), proposed `render_report.json`:
+**Render result** (toolkit → Core), proposed `render_report.json`. The report is **untrusted input**: it is the toolkit's claim about what it did, and Core verifies every field it relies on independently (E.5). The `qa` block below records what the toolkit says it ran; it never counts as a pass by itself.
 
 ```json
 {
@@ -399,9 +412,29 @@ Plain-text version:
 }
 ```
 
-Rules: the picture carries **no burned captions and no final audio**; any toolkit-specific look (for example the kit's face glow) is part of the picture; sound ideas go to `cues.json`; Core validates `width/height/fps/frames` against the request with `ffprobe` before assembly.
+Rules: the picture carries **no burned captions and no final audio**; any toolkit-specific look (for example the kit's face glow) is part of the picture; sound ideas go to `cues.json`; Core verifies the result as E.5 sets out before anything is assembled.
 
 **Import** (external providers): unchanged from `animation_backends.validate_import()` (picture inside the episode, `rights_verified`, `creator`, `source`, `license`, `export_method`), plus the same `render_report.json` with `runtime.host` describing where it was made.
+
+### E.5 Independent verification of render reports (proposed)
+
+A toolkit cannot certify its own success. Writing `"status": "PASS"` changes nothing: Core accepts a clip only after its own checks below, and rejects the clip, with the reason recorded, on any missing, inconsistent or unverifiable field. All checks are read-only and offline.
+
+| # | What Core checks | How (proposed) | Reject when |
+|---|---|---|---|
+| V1 | Report is well formed | Parse with a schema that has `additionalProperties: false`, required fields, and size limits; `schema_version` known | Parse error, unknown field, missing field, wrong type |
+| V2 | Every referenced file exists and is inside the episode workspace | Resolve each path with `os.path.realpath`; require it to stay under the request's `out_dir`; refuse absolute paths, `..` segments and symlinks (`os.lstat`) | Missing file, path outside `out_dir`, symlink, device or FIFO |
+| V3 | Hashes match | Core computes SHA-256 of `picture.mp4`, every still, the contact sheet, `cues.json` and every QA report itself | Any hash in the report differs from Core's |
+| V4 | Real video properties | `ffprobe -v error -show_streams -show_format -of json`; full decode with `ffmpeg -v error -i picture.mp4 -f null -` (the same method the existing CI jobs use) | Decode error; width, height, frame rate, frame count or duration differ from the **request** (duration tolerance one frame; frame count exact where the container reports it, otherwise counted with `-count_frames`) |
+| V5 | Report agrees with reality | Compare the report's own `width`, `height`, `fps`, `frames`, `audio` with V4 | Any disagreement, even if the real file matches the request (a wrong report is a broken toolkit) |
+| V6 | No audio when picture-only | ffprobe stream list | Any audio stream when the contract says picture-only |
+| V7 | No captions where verifiable | No subtitle stream (ffprobe). Burned-in text cannot be proven absent from pixels; Core records `captions_burned` as **toolkit-declared, not verified**, and the human frame review stays the check | A subtitle stream is present |
+| V8 | Stills and contact sheet are real and from this clip | Decode each image (`ffprobe`); check dimensions match the clip; where the report names a timestamp, Core extracts its own frame at that time and stores it beside the toolkit's | Missing or undecodable image; dimensions differ |
+| V9 | Provenance | The runner (F.7), not the toolkit, writes the command, toolkit id and manifest hash, start and end time, exit code and host into a separate `run_record.json`; Core compares the report's `toolkit`, `command` and `runtime` with it | Report names another toolkit, manifest hash or command than the run record |
+| V10 | QA results | Each QA entry must point to a report file inside `out_dir` with a matching hash. Where Core owns the QA tool (for example `qc_video.py`, or `qa_motion.py` once approved), Core **reruns it itself** and uses its own result | QA file missing; Core's rerun disagrees; the toolkit claims a QA tool that the manifest does not declare |
+| V11 | Freshness | `out_dir` contains the render key (E.4); the run record's start time is after the request was written | Stale or reused output passed off as new |
+
+Only a clip that passes V1–V11 enters assembly or the proof ledger. A failed check is recorded in the ledger as a failed attempt, not deleted.
 
 ---
 
@@ -451,40 +484,81 @@ Applies to new toolkits. Existing toolkits keep their current layout and **map**
                    "max_tested_duration_s": 840, "incremental": "patch-ranges"},
   "license": {"code": "original", "assets": "assets/CREDITS.md"},
   "vendored": null,
+  "trust": "first-party",
   "dependencies": [
-    {"name": "node", "version": ">=22", "approval_required": false},
-    {"name": "playwright", "version": "^1.64.1", "approval_required": true},
-    {"name": "ffmpeg", "approval_required": false}
+    {"name": "node", "kind": "runtime", "need": "required", "version": ">=22",
+     "used_by": ["render", "inspect"], "install": "owner"},
+    {"name": "ffmpeg", "kind": "system", "need": "required", "used_by": ["render", "report"], "install": "owner"},
+    {"name": "playwright", "kind": "npm", "need": "required", "version": "^1.64.1",
+     "used_by": ["render", "inspect"], "install": "owner-approval",
+     "browser_download": true, "note": "needs a Chromium download the first time; never fetched by doctor or render"},
+    {"name": "elevenlabs", "kind": "paid-api", "need": "optional", "used_by": ["character voices, outside this toolkit's render"],
+     "network": true, "cost": "per character", "credential": "ELEVENLABS_API_KEY", "use": "owner-approval-per-run"}
   ],
   "operations": {
-    "doctor":   {"argv": ["python3", "scripts/toolkit_adapter.py", "doctor"]},
-    "validate": {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests"]},
-    "prepare":  {"argv": ["bash", "new_episode.sh", "{slug}"]},
-    "render":   {"argv": ["python3", "scripts/toolkit_adapter.py", "render", "{request}"]},
-    "inspect":  {"argv": ["bash", "tools/precheck.sh"]},
-    "report":   {"argv": ["python3", "scripts/toolkit_adapter.py", "report", "{out_dir}"]}
+    "doctor":   {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["doctor"],
+                 "effects": ["read-only"], "timeout_s": 60},
+    "validate": {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["validate"],
+                 "effects": ["read-only"], "timeout_s": 300},
+    "prepare":  {"interpreter": "bash", "entry": "new_episode.sh", "args": ["{slug}"],
+                 "effects": ["writes-workspace"], "timeout_s": 120},
+    "render":   {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["render", "{request}"],
+                 "effects": ["writes-workspace", "spawns-browser"], "timeout_s": 7200},
+    "inspect":  {"interpreter": "bash", "entry": "tools/precheck.sh", "args": [],
+                 "effects": ["writes-workspace", "spawns-browser"], "timeout_s": 1800},
+    "report":   {"interpreter": "python3", "entry": "scripts/toolkit_adapter.py", "args": ["report", "{out_dir}"],
+                 "effects": ["writes-workspace"], "timeout_s": 120}
   },
   "outputs": {"picture_only": true, "cues": "cues.json"},
-  "qa_profiles": ["think-stick"],
-  "maturity": {"level": 5, "evidence": ["ledger:…"]}
+  "qa_profiles": ["think-stick"]
 }
 ```
 
-`approval_required: true` means `doctor` may report it missing but nothing may install it without the owner's yes, matching the root `CLAUDE.md`.
+Two deliberate omissions: the manifest does **not** declare its own maturity (Core computes it from the proof ledger, F.5), and it does **not** say whether a dependency is installed (that is a fact about a host, which only `doctor` reports, F.3a). The example above is illustrative; the entrypoint `scripts/toolkit_adapter.py` does not exist today.
+
+### F.3a Dependency and approval model (proposed)
+
+Revision 1 used a single `approval_required` flag and marked Node and FFmpeg as needing no approval. That mixed up two different questions: *is it present on this host?* and *may anything be installed, downloaded, paid for or signed in to?* They are now separate.
+
+**What the manifest declares** (static, the same on every host):
+
+| Field | Values | Meaning |
+|---|---|---|
+| `kind` | `runtime`, `system`, `python`, `npm`, `browser`, `app`, `paid-api`, `service` | What sort of thing it is |
+| `need` | `required`, `optional` | `required`: the listed operations cannot run without it. `optional`: a feature degrades (for example `timing.py` falls back to silence detection without Whisper) |
+| `used_by` | operation names | Which operations need it, so `doctor` can say which operations are blocked |
+| `install` | `owner` (the owner installs it themselves), `owner-approval` (Claude may install it only after the owner's explicit yes for that install) | **Nothing is ever auto-installed.** There is no "may install freely" value |
+| `browser_download` | `true` / `false` | Installing it also downloads a browser (Playwright). Counts as an install |
+| `network`, `cost`, `credential` | flags and names | Using it reaches the network, can spend money, or needs a key or sign-in. The manifest names the environment variable; it never holds the value |
+| `use` | `free`, `owner-approval-per-run` | `owner-approval-per-run` for anything paid, networked to a third party, or signed in: the owner approves each run, as `tts.py --yes` and the existing paid gates already require |
+
+**What `doctor` reports** (dynamic, per host, read-only), one row per dependency:
+
+| State | Meaning |
+|---|---|
+| `present` | Found, version satisfies the range |
+| `present-wrong-version` | Found, but outside the declared range (for example Playwright 1.49.1 from the kit's `RENDER.bat` vs `^1.64.1`) |
+| `missing-required` | Not found; the operations in `used_by` are blocked |
+| `missing-optional` | Not found; a named feature degrades |
+| `not-checked` | Checking would need the network, a sign-in or running paid code, so `doctor` does not check (for example whether an API key is valid) |
+
+`doctor` reports the **name** of a credential variable and whether it is set; it never prints, logs or tests the value.
+
+**Hard rules.** No operation, including `doctor`, `validate`, `prepare`, `render` and `inspect`, may install or upgrade a package, download a browser or model, call a paid API, sign in, or use a credential unless the owner has approved that specific action. Scripts that do any of these as a side effect (kit `tools/RENDER.bat` runs `npm i playwright@1.49.1`; `kit/tools/setup.sh` downloads three.js and `toon.ts`; `setup_studio.sh` pip-installs packages) are never called by an operation; an adapter that needs their effect calls only the post-install step, or stops and reports `missing-required`. CI is a separate case: the existing workflows install Playwright and Chromium on GitHub's throwaway runners, which touches none of the owner's machines or accounts; that stays allowed and is listed per job, not per toolkit.
 
 ### F.4 Operations
 
 | Operation | Contract | Must never |
 |---|---|---|
-| `doctor` | Read-only environment check: which declared dependencies are present, versions, GPU/browser found. Exit 0 = ready, 2 = missing optional, 1 = missing required. Writes nothing outside a temp dir. | Install, download, call a paid API, sign in |
+| `doctor` | Read-only environment check: which declared dependencies are present and at what version, whether a GPU and browser are found, which credential variables are set (names only). Reports the F.3a states. Exit 0 = ready, 2 = optional missing, 1 = required missing. Writes only its own report to the runner's log directory. | Install, upgrade, download, reach the network, call a paid API, sign in, read or print a credential value, start a render |
 | `validate` | Static checks: manifest schema, file integrity (if `MANIFEST.json`), syntax, unit tests, wiring. | Execute engine code that renders or calls the network |
 | `prepare` | Scaffold the toolkit's per-shot or per-episode working files from a render request. Idempotent. | Overwrite existing work |
 | `render` | Produce `picture.mp4` for the request's range, plus `render_report.json`. Deterministic for identical inputs where the engine allows. | Burn captions, mix final audio, publish |
 | `inspect` | Stills, contact sheets, and the toolkit's own QA (for example `qa_motion.py` with its profile). | Claim artistic approval |
-| `report` | Write or verify `render_report.json`, hashing every output. | Invent fields not measured |
+| `report` | Write `render_report.json`, hashing every output. The report is a claim; Core verifies it (E.5). | Invent fields not measured; mark its own output as passed |
 | `import` (providers) | Validate an externally made picture and its provenance. | Accept a file without rights provenance |
 
-Core implements these once as a small runner (`toolkit_run.py <id> <operation> [args]`) that reads `toolkit.json`, runs the argv, enforces timeouts and records results. Most toolkits need only a short adapter script; existing entrypoints (`new_episode.sh`, `precheck.sh`, `check_kit.py`) are reused as-is.
+Core implements these once as a small runner (`toolkit_run.py <id> <operation> [args]`, proposed, not built) that reads `toolkit.json`, runs the operation and records the result. Because a manifest names programs to run, the runner is a security boundary; F.7 sets out its trust model and safeguards. Most toolkits need only a short adapter script; existing entrypoints (`new_episode.sh`, `precheck.sh`, `check_kit.py`) are reused as-is where F.7 allows.
 
 ### F.5 Maturity levels and required evidence
 
@@ -502,19 +576,74 @@ A level is reached only when **all** evidence for that level and every level bel
 
 Reference resources use a separate, simpler scale: R1 documented with sources and licence, R2 indexed and searchable with tests, R3 cited by at least one L5+ production.
 
-### F.6 Current assessment under this scale
+**Evidence classes.** Every piece of evidence in this document has exactly one class, and the class decides what it can prove:
 
-| Toolkit | Proposed level | Why not higher |
+| Class | Meaning | Can support |
 |---|---|---|
-| think-stick-engine | **L5** (evidence partly informal) | Real 14-min render with QC recorded only in `positive_recipes.md`; no ledger entry; no `toolkit.json`; QC failure not enforced in `build.sh` |
-| motion (service) | **L4** | CI renders proofs; no ledger |
-| painted-character-motion | **L4**, L5 route exists | CI renders; registered import route; no ledger-recorded assembled production |
-| entertainment-studio (unmerged) | **L4** on Windows | Reference episode exported per runtime registry; not on `main` |
-| ricksclips-style (PR #25) | **L2** | Packaged and integrity-checked; never run on any recorded host in this studio; no original render |
-| collage-director | **L2** | Code and provider tests; paid runtime never evidenced; no tests in its folder |
-| anatomy-figures, raea-renderer | **L1–L2** | Mocked adapter tests only |
-| animation-styles | **R2** | Indexed and tested library |
-| huashu, stickman, motion-design | **R1** | Docs with licences |
+| E1 Committed | A file in the repository at a named commit on `main` (code, test, proof still, ledger entry) | Any level, if it shows what that level requires |
+| E2 Run here | A check run in this audit on a named commit, with the command and result recorded in J | L2 (tests, integrity); not a render, because no render was run here |
+| E3 CI artifact | Output of a GitHub Actions job on a named commit, run id and expiry recorded | L3–L4 substance; provisional until a hash and contact sheet are committed (E1), because artifacts expire |
+| E4 Session or owner report | A note in `.claude/memory/`, a review doc, or a runtime registry written by a session or the owner, with no committed output | Nothing on its own; recorded as **claimed** |
+| E5 Unmerged branch | Any of the above on a branch not merged to `main` | That branch only; **never** `main` capability |
+| E6 Third-party output | Images or videos made by a vendored package's author | Nothing about this studio |
+
+A unit test that passes (E2) is not a render. A render (E3) is not a Core production: L5 needs a clip that went through the registry, the picture contract, assembly and QC, recorded in the ledger.
+
+**Formal level vs provisional level.** The Standard is a proposal: no `toolkit.json`, runner, render report or proof ledger exists yet. Read strictly, F.5 therefore puts **every toolkit at L1 at most today**, because L2 already requires a valid manifest. So that the ratings still say something useful, F.6 gives two numbers:
+
+- **Formal level**: what F.5 grants today, as written.
+- **Provisional level**: the highest level whose *substance* is shown by E1–E3 evidence on `main` (for example "an original example renders at target size and fps, verified by ffprobe"), ignoring only the artefact formats that do not exist yet (manifest, render report, ledger). Provisional levels become formal only when the missing artefacts are produced in phases G1–G5.
+
+Claims (E4), unmerged work (E5) and third-party output (E6) are listed separately and never raise either number.
+
+### F.6 Current assessment under this scale (corrected in revision 2)
+
+Revision 1 rated think-stick-engine L5, motion L4, painted L4 and entertainment-studio L4. Those ratings mixed claims, CI artifacts and unmerged work, and gave think-stick-engine L5 although it is not integrated with Core through the registry or the picture contract, which L5 requires. The table below applies F.5 and the evidence classes strictly. `main` means `fb0505a`. CI run `45937654650` ("Creative loop and motion proof") and run `45937654595` ("Python QC Checks") both ran on `fb0505a` and succeeded on 2026-11-27; their artifacts expire on 2027-02-25.
+
+| Toolkit | Formal (F.5 today) | Provisional on `main` | Strongest evidence, class, branch @ commit | Claimed but not counted | Missing for the next level |
+|---|---|---|---|---|---|
+| think-stick-engine | L1 | **L2 (partial)** | 2 unit tests pass in CI run `45937654595` and here (E2/E3, `main` @ `fb0505a`); licences in `assets/CREDITS.md` (E1) | A long Night 1 Part 2 render with QC 3.90 % (E4: session note in `.claude/memory/positive_recipes.md`, "awaiting owner viewing feedback"; no file, hash or runtime). Even if verified, it was built by `tools/build.sh`, outside the registry and picture contract, so it could support L4 substance, not L5 | Dependencies declared (L2); `doctor` on a named host and an original fixture rendered by this engine with a recorded runtime (L3); that fixture at target size with hashes and a committed contact sheet (L4) |
+| motion (shared renderer) | L1 | **L4 (provisional)** | `internal-stick-performance-rebuild`: `motion/scripts/build-stick-performance.mjs` → `render.mjs`, 1920×1080, 30 fps, 435 frames, 14.5 s, asserted with ffprobe in the job, frames reviewed with `review_frames.py`; `original-motion-proof` (Remotion). E3, `main` @ `fb0505a`, run `45937654650` | — | Committed hashes and contact sheet (E1) before the artifacts expire; a `render_report.json` that passes E5 |
+| painted-character-motion | L1 | **L3 (provisional)** | `painted-character-technical-proof`: `philosopher-map.html`, `--draft`, 640×360, 315 frames, 21 s, decoded and asserted with ffprobe; stills. E3, `main` @ `fb0505a`, run `45937654650`. Also `philosopher-75s-silent-visual-draft`: 960×540, 1,125 frames, 75 s, no audio, asserted. E3, `main` @ `5752260` (an ancestor of `fb0505a`), run `45182184322`, expires 2027-02-21 | Pilot quality (no owner approval recorded) | A render at the production size (both CI renders use `--draft`), with hashes and a committed contact sheet (L4); an assembled, QC-passed production through the import route, recorded in the ledger (L5) |
+| ricksclips-style (PR #25) | L0 on `main` (not merged); L1 on its branch | **None on `main`.** On its branch: L2 substance (partial) | `check_kit.py --syntax` PASS, 140 files; 6 tests pass. E2 here and E3 in CI, branch `feature/ricksclips-style-kit` @ `e35e81d` (E5) | Author's demo stills `blender/demo_*.jpg`, `kit/example/soldier/stills.jpg`, `characters/sheets/roster.jpg` (E6) | Merge decision; manifest; licence questions in I.3 resolved for anything that stays (L2); an original fixture run on a named host (L3, needs approved installs); target-size render with `qa_motion.py` result (L4) |
+| entertainment-studio | L0 on `main` (not merged) | **None on `main`** | 102 of 105 tests pass here, 1 needs Playwright, 2 skipped. E2, branch `claude/m4-reference-episode` @ `200e276` (E5) | Windows fixture build and A07 reference episode (E4 + E5: `references/runtime-registry.md`) | Merge decision first; then the same path as the others |
+| collage-director | L1 | **L1 (L2 partial)** | `test_collage_provider.py` and `test_paid_gates.py` (in podcast-scout) pass in CI and here (E2/E3, `main` @ `fb0505a`); upstream licence noted in `SKILL.md` (E1) | — | No tests in its own folder; dependencies and the paid MuAPI service not declared in a manifest; narrator rule conflict (D12). L3 would need an approved paid run |
+| anatomy-figures (adapter) | L1 | **L1 (L2 partial)** | `test_anatomy_backend.py`, mocked (E2/E3, `main`) | — | The external app is never run; L3 needs an owner-installed app and a recorded run |
+| raea-renderer (adapter) | L1 | **L1 (L2 partial)** | `test_raea_backend.py`, mocked (E2/E3, `main`) | — | As above |
+| animation-styles | R2 | R2 | `animation_library.py` + `test_animation_library.py` (E1/E2) | — | R3 needs a recorded L5+ production that cites it |
+| huashu-art-motion, stickman-video-director, motion-design | R1 | R1 | Docs with licence notices (E1) | — | R2 needs an index and tests |
+
+No toolkit is at L5 or L6, formally or provisionally. The proof ledger is empty (`.claude/memory/production_ledger.json` has `"videos": []`), so nothing in the repository meets L5's evidence requirement today.
+
+### F.7 Runner security and trust model (proposed, not built)
+
+A valid `toolkit.json` is only well-formed JSON. It is not evidence that its commands are safe, so the runner treats every manifest as untrusted until a person has reviewed it, and treats every run as able to fail, hang, leak or overreach.
+
+**Trust levels.** Set by the owner in a Core-held allowlist (`toolkits.lock.json`, proposed), never by the manifest itself:
+
+| Trust level | Examples | What the runner allows |
+|---|---|---|
+| `first-party` | think-stick-engine, painted, motion | All declared operations after the manifest hash is pinned in the allowlist |
+| `reviewed-vendored` | ricksclips-style, claude-youtube | As first-party, and only while the package's file hashes still match its own integrity manifest (for the kit: `check_kit.py` PASS). A changed file demotes it to `untrusted` until reviewed again |
+| `external-provider` | collage-director (MuAPI), anatomy, raea | `doctor`, `validate` and `import` only by default. Any operation with `network`, `cost` or `credential` needs the owner's approval for that run |
+| `untrusted` | Anything new, changed since review, or not in the allowlist | `validate` (static checks only, nothing executed from the toolkit) until reviewed |
+
+**Safeguards the runner must enforce:**
+
+| Concern | Rule |
+|---|---|
+| Arbitrary commands | No shell. Operations are argv lists run with `shell=False`. `interpreter` must come from a fixed allowlist (`python3`, `node`, `bash`, `ffmpeg`, `ffprobe`); `entry` must be a file inside the toolkit root. Free-form command strings, `-c`/`-e` inline code and pipes are rejected |
+| Argument injection | Only named placeholders (`{request}`, `{out_dir}`, `{slug}`) are substituted, each validated (`slug` matches `[a-z0-9-]{1,64}`; paths are the runner's own). Values are never parsed by a shell |
+| Paths and workspace | The toolkit root, the episode workspace and the run's `out_dir` are resolved with `realpath`. Entrypoints must stay inside the toolkit root; writes are expected only under `out_dir`; after the run, any file created or changed outside it is reported as a violation |
+| Symlinks | Symlinked entrypoints, toolkit files and outputs are rejected (`lstat`), so a link cannot point a run at another folder |
+| Environment and secrets | Children start from an empty environment plus an explicit list (`PATH`, `HOME` set to a scratch dir, `LANG`, plus named variables the manifest declares and the owner approved for this run). Secrets are never passed by default, never logged, and redacted from captured output |
+| Timeouts | Each operation has a `timeout_s` with a Core-set ceiling. On timeout the runner kills the whole process group (headless browsers spawn children), records the timeout and keeps partial output for inspection only |
+| Network and paid APIs | Operations declare `network`. Undeclared network use is a policy breach. Where the host can enforce it, runs without approval get no network; where it cannot (UNVERIFIED for the owner's Windows PC), the rule is enforced by review and by the declared `effects` |
+| Installs | The runner never installs, upgrades or downloads. Scripts known to install (F.3a) are not callable as operations |
+| Owner approval | Required before any run that is destructive (deletes or overwrites outside `out_dir`), paid, networked to a third party, or signed in. The approval names the toolkit, operation, manifest hash and cost, and covers that one run |
+| Provenance logging | For every run, the runner writes `run_record.json`: toolkit id and trust level, manifest SHA-256, the exact argv, the environment variable *names* passed, working directory, host and tool versions, start and end time, exit code, timeout or kill, stdout and stderr (truncated and redacted) with their hashes, and the list of files created. Core verifies render reports against this record (E5, V9) |
+
+The runner is a guard rail, not a sandbox: a reviewed toolkit can still do harm inside its own permissions. Where real isolation is needed (an untrusted toolkit that must render), it would run in a container or a CI job instead of on the owner's machine. That is an open choice for the owner (I.2).
 
 ---
 
@@ -525,11 +654,11 @@ Every phase is **additive**: no deletion, no rename, no move of an existing file
 | Phase | What changes | What does not change | Exit check |
 |---|---|---|---|
 | **G0. Owner decisions** | Decide the fate of PR #21/#24 (entertainment-studio line) and PR #25; confirm profiles; answer the questions in section I.2 | Nothing in code | Written decisions in this document's follow-up |
-| **G1. Standard on paper + validator** | Add `docs/architecture/TOOLKIT_STANDARD.md`, `toolkit.schema.json`, and a stdlib `toolkit_validate.py` with tests | All existing files | Validator tests pass; CI green |
+| **G1. Standard on paper + validator** | Add `docs/architecture/TOOLKIT_STANDARD.md`, `toolkit.schema.json` (including the F.3a dependency fields and the I.3 rights record), and a stdlib `toolkit_validate.py` with tests. The validator only reads files; it executes nothing from a toolkit | All existing files | Validator tests pass, including rejection of shell strings, paths outside the toolkit root, symlinks, self-declared maturity and auto-install fields; CI green |
 | **G2. Manifests for existing toolkits** | Add one `toolkit.json` beside each existing skill, mapping current entrypoints (no moves). For `ricksclips-style`, the manifest sits **outside** the kit's hashed file set and must be added to `check_kit.py`'s `ADAPTER_FILES`, or it would fail the kit's own "unknown file" check | Engine code, paths in `CLAUDE.md`, agents, CI | `toolkit_validate.py` passes for all; kit integrity check still PASS |
-| **G3. Registry** | Core builds the registry from manifests; `animation_backends.py` reads both the registry and the old `animation-backends.json` (backward compatible) | Existing JSON catalogue stays | Old and new backend tests pass |
-| **G4. Picture contract adapters** | Thin adapters: stick (range render via existing `render.mjs` path, skipping its own assemble), painted (already picture-only), ricksclips (shim page exposing `seek(t)` around `renderFrame`, or frames → MP4 without captions/glow-optional) | Kit files byte-for-byte; stick `build.sh` stays as the owner's working path | Each adapter renders a 5–10 s **original** fixture to `picture.mp4` + `render_report.json` on a recorded host |
-| **G5. Proof ledger and maturity** | Add `toolkit_proofs.json`, a recorder script, and CI jobs that render each L4 toolkit's fixture and store its contact sheet | Existing ledgers | Levels in F.6 recorded with hashes |
+| **G3. Registry and runner** | Core builds the registry from manifests and adds the F.7 runner with its allowlist (`toolkits.lock.json`); `animation_backends.py` reads both the registry and the old `animation-backends.json` (backward compatible) | Existing JSON catalogue stays | Old and new backend tests pass; runner tests show a disallowed interpreter, an escaping path, a symlink, an undeclared secret and a timeout are each refused or killed and logged |
+| **G4. Picture contract adapters** | Thin adapters: stick (range render via existing `render.mjs` path, skipping its own assemble), painted (already picture-only), ricksclips (shim page exposing `seek(t)` around `renderFrame`, or frames → MP4 without captions/glow-optional) | Kit files byte-for-byte; stick `build.sh` stays as the owner's working path. No adapter calls `RENDER.bat`, `setup.sh` or any other script that installs or downloads | Each adapter renders a 5–10 s **original** fixture to `picture.mp4` + `render_report.json` on a recorded host, and the report passes every E.5 check |
+| **G5. Proof ledger and maturity** | Add `toolkit_proofs.json`, a recorder script, and CI jobs that render the fixture of each toolkit at provisional L3 or above and store its contact sheet | Existing ledgers | Each provisional level in F.6 is either made formal with committed hashes and a contact sheet, or lowered; CI artifacts are no longer the only proof |
 | **G6. Workspace model** | Adopt entertainment-studio's `workspace.json` (if merged) as the episode model with a `profile`; Think! episodes can opt in first | `studio_loop.py` workflow remains valid | One Think! Short and one entertainment fixture built through the workspace |
 | **G7. Asset registry** | Versioned character/asset files (`<SERIES>-<KIND>-<NAME>.v<N>.json`) shared across toolkits, each with design sheet and licence | Drawing code inside engines | A recurring character used in two episodes with identical versions |
 | **G8. Small fixes found by this audit** | Make the stick build fail visibly on QC FAIL (or report it prominently); align `collage-director`'s narrator text with the owner rule; decide one Playwright version | Behaviour beyond those lines | Tests for each fix |
@@ -545,10 +674,10 @@ G8 items change existing files and therefore need specific owner approval each; 
 | 1 | **Owner decisions (G0)** | Everything else depends on whether the entertainment-studio line merges and how PR #25 lands | — | Decisions recorded |
 | 2 | **Toolkit Standard + schema + validator (G1)** | Gives every later step one shared definition; costs nothing at runtime | 1 | Schema, validator and tests merged; CI green; no existing file changed |
 | 3 | **Manifests for the 5 renderable/provider toolkits and the 2 services (G2)** | Turns D1 (no registry) into data; exposes real dependency lists | 2 | Each manifest validates; kit integrity still PASS; existing 381+ tests still pass |
-| 4 | **Picture contract + stick and painted adapters (G4 part 1)** | The two toolkits with proven output reach a common contract first, so the standard is tested on working code | 3 | 5–10 s original fixture from each, `ffprobe` matches request, no captions burned, contact sheet reviewed |
-| 5 | **Proof ledger + CI fixture renders (G5)** | Makes maturity checkable and stops proofs expiring with CI artifacts | 4 | Ledger entries with hashes; CI job per L4 toolkit |
+| 4 | **Picture contract + stick and painted adapters (G4 part 1)** | The owner's default engine and the toolkit with CI render evidence reach a common contract first, so the standard is tested on code that already runs | 3 | 5–10 s original fixture from each, `ffprobe` matches request, no captions burned, contact sheet reviewed |
+| 5 | **Proof ledger + CI fixture renders (G5)** | Makes maturity checkable and stops proofs expiring with CI artifacts (current ones expire 2027-02-21 and 2027-02-25) | 4 | Ledger entries with hashes that Core re-verified (E.5); CI job per provisional-L4 toolkit |
 | 6 | **Registry-driven routing in `creative_router.py` (G3)** | Lets shot plans name the toolkit; closes D2 | 3 | Plans with an unknown or under-L4 toolkit fail validation with a clear message |
-| 7 | **ricksclips adapter + first original fixture on the owner's PC (G4 part 2)** | Moves PR #25 from L2 to L3/L4 with real evidence; needs owner-approved installs (Playwright, opencv for `qa_motion.py`) | 4, owner approval | One original 10 s scene rendered on the owner's PC; `qa_motion.py` result recorded with profile `ricksclips`; contact sheet in `proofs/` |
+| 7 | **ricksclips adapter + first original fixture on the owner's PC (G4 part 2)** | Moves PR #25 from branch-only L2 substance to L3/L4 with real evidence; needs owner-approved installs (Playwright, opencv for `qa_motion.py`) | 4, owner approval | One original 10 s scene rendered on the owner's PC; `qa_motion.py` result recorded with profile `ricksclips`; contact sheet in `proofs/` |
 | 8 | **Workspace model with profiles (G6)** | Needed for series, recurring characters and branded work | 1 (merge decision), 5 | One Think! Short and one entertainment-IP fixture built from `workspace.json` |
 | 9 | **Asset/character registry (G7)** | Recurring IP across episodes and toolkits | 8 | Same character version reused across two episodes; render keys change only when the asset version changes |
 | 10 | **Per-style motion target profiles** | Lets `qa_motion`-style gates measure each look against its own targets | 5 | Profiles for think-stick and ricksclips; Think! profile calibrated on a delivered episode |
@@ -566,62 +695,85 @@ G8 items change existing files and therefore need specific owner approval each; 
 | Technical | Windows-only render path for the kit | Treat cloud as stills-only (as the kit does); record host in every report |
 | Architectural | Over-engineering: a "Core" that duplicates `podcast-scout-skill` | Core is the existing scripts plus a registry and a runner; no new framework |
 | Architectural | Building the standard on `main` while the newest design lives on PR #21 | Decide G0 first |
-| Licensing | ~9 MB of third-party frames and transcripts committed by PR #25 | Keep the repo private; keep the adapter rule; consider moving study media to a git-ignored local folder if the repo is ever shared |
-| Licensing | Building recurring IP on a look "matched to Ricks Clips" | Use the kit to learn craft; design an original house character style before investing in recurring IP |
+| Licensing | ~22 MB of third-party frames plus transcripts committed by PR #25, rights basis unresolved | Treat as I.3 says: record as unresolved, keep out of any public or production use; owner decides whether it stays in git or moves to a local, git-ignored folder |
+| Licensing | Building recurring IP on a look "matched to Ricks Clips" | Use the kit to learn craft; design an original house character style before investing in recurring IP (I.3, rule 6) |
 | Licensing | Vendored skills without hashes can change silently | Add `MANIFEST.json` to vendored skills in G2 (additive) |
 | Maintenance | Duplicate files inside the kit | Leave vendored copies untouched; adapters reference one copy only |
 | Production | QC failure not blocking the stick build | G8 fix with owner approval |
+| Security | A manifest that names programs to run becomes a way to run anything | F.7 trust levels, allowlist, no shell, no installs, approvals and run records; untrusted toolkits only validated |
+| Evidence | A toolkit fabricates or misstates its own render report | E.5: Core recomputes hashes and probes the file itself; the report never passes itself |
+| Evidence | CI proof artifacts expire (2027-02-21 and 2027-02-25 for the current ones) | Commit hashes and contact sheets to the proof ledger (G5) before they expire |
 | Production | Proofs only in expiring CI artifacts and notes | Proof ledger (G5) |
-| Cost | Paid paths (ElevenLabs in kit `tts.py`, MuAPI in collage and `gen_media.py`) | `approval_required` in manifests; existing cost gates stay |
+| Cost | Paid paths (ElevenLabs in kit `tts.py`, MuAPI in collage and `gen_media.py`) | `kind: paid-api` with `use: owner-approval-per-run` in manifests (F.3a); the runner refuses unapproved runs (F.7); existing cost gates stay |
 
 ### I.2 Questions for the owner
 
 1. Should PR #21 and PR #24 (entertainment-studio, learning engine, A07 reference episode) be merged before the Toolkit Standard work starts? The proposed Core reuses their workspace model.
-2. Should PR #25 merge as is (with the third-party study media), or with the study media moved to a local, git-ignored folder?
+2. Should PR #25 merge as is (with the third-party study media), or with the study media moved to a local, git-ignored folder? Either way, I.3 asks that its rights status be recorded as unresolved.
 3. Which profiles do you want first: Think! education only, or Think! plus Entertainment IP now?
 4. May the stick build be changed so a QC FAIL stops the build (G8)? It currently continues with `|| true`.
-5. Which machine is the reference render host for proofs: your Windows PC, the cloud container, or both?
+5. Which machine is the reference render host for proofs: your Windows PC, the cloud container, CI, or a mix? Should any toolkit that is not first-party render only in CI or a container (F.7)?
 6. For the Ricks Clips kit, which installs do you approve when we get there: Playwright, a browser, `opencv-python` for `qa_motion.py`, faster-whisper, Blender?
 7. Should recurring entertainment IP use an original house character style rather than the Ricks-matched bean-head look?
+
+### I.3 Copyright and licensing guidance (proposed)
+
+This is engineering guidance for the studio, not legal advice. It draws no legal conclusion about any specific item; where the repository holds no evidence of permission, the status is recorded as **unresolved**.
+
+1. **Keeping material private is not permission.** A private repository limits who sees a file; it does not grant a right to copy or keep it. Private storage lowers exposure, nothing more.
+2. **Attribution is not permission.** Naming the creator, or a notice such as "not affiliated with or endorsed by", records where material came from. It does not license it. The MIT licence of the kit covers the kit author's own work, not third-party video frames or transcripts inside it.
+3. **Separate the uses.** Studying and measuring other work to learn craft (timing, pacing, shot length) is a different activity from reproducing it, redistributing it, or using it commercially. Measurements and the studio's own written observations (for example the numeric targets in the kit's `docs/07`) are the useful output of study; the copied frames are the input and carry the risk.
+4. **Record every third-party item's status.** Proposed per-toolkit `assets/RIGHTS.md` (or a field in the manifest): path, source, owner, permission basis (`own work`, `licence: <name>`, `written permission: <ref>`, `unresolved`), and allowed use (`study only`, `production`). For PR #25 today: the study sheets, transcripts and `faces_vs_ricks.jpg` are `unresolved / study only`; the kit code and text are `licence: MIT`; three.js `MIT`; fonts `SIL OFL`.
+5. **Unresolved material stays out of anything distributed.** No file marked `unresolved` goes into a public repository, a release, a delivery package, a video, a thumbnail, a description or a training or reference set used for production. The validator (G1) can enforce this from the rights record; Core's `package_lint` can refuse a delivery that references one.
+6. **Original IP must be original.** AniStudio characters, designs, shots, scripts and series identities must not reproduce another creator's distinctive characters, designs, specific shots, scripts or recognisable visual identity. Learning a general technique (inked outlines, a depth-of-field pass, a pacing target) is not the issue; a look recognisable as a named channel's is. The kit's own rule ("Copy the *style*; write your own stories") and the adapter's ban on copying Ricks Clips characters, props, shots and scripts stay in force; for recurring IP, I.2 question 7 asks whether to design a distinct house style first.
+7. **Decisions with dates.** Owner decisions about third-party material (such as the 2026-12-13 choice to keep the study media for craft study) are recorded with their date and scope, and revisited before the repository is shared, made public, or used for client or commercial work.
 
 ---
 
 ## J. Evidence register
 
-| # | Claim | Evidence | Verified here? |
-|---|---|---|---|
-| J1 | `main` is at `fb0505a`, last changed 2026-11-27 | `git log -1` on the clone | Yes |
-| J2 | PR #25: 156 files, +72,615/−3, 2 commits, base `main` | GitHub API `pulls/25` | Yes |
-| J3 | PR #25 kit has 140 manifest files, all intact; JS/Python parse | `python3 .claude/skills/ricksclips-style/scripts/check_kit.py --syntax` → `PASS: 140 kit files checked` | Yes |
-| J4 | PR #25 tests pass | `python3 -m unittest discover -s .claude/skills/ricksclips-style/tests` → 6 OK | Yes |
-| J5 | PR #25 CI runs nothing from the kit | `.github/workflows/python-qc.yml` diff: unittest + `check_kit.py --syntax` only | Yes (read) |
-| J6 | CI artifacts on PR #25 branch come from existing toolkits | Actions artifacts list: `original-motion-proof`, `painted-character-technical-proof`, `internal-stick-performance-rebuild` | Yes (API) |
-| J7 | `engine/web/` lacks `story.js` and `toon.js` that `main_template.js` imports | `main_template.js` lines 2 and 4; directory listing | Yes |
-| J8 | Kit world section is hard-coded per video | `main_template.js` lines 90–247 (river shader, deck, helmet prop); `tools/new_project.py` docstring | Yes |
-| J9 | Kit PC render is Windows-only and installs Playwright 1.49.1 on first run | `tools/render_pc.mjs` (msedge/Brave, d3d11); `tools/RENDER.bat` (`npm i playwright@1.49.1`) | Yes (read) |
-| J10 | Kit `RENDER.bat` burns captions and mixes audio into its MP4 | `tools/RENDER.bat` FFmpeg filter `ass=captions.ass` and `-i mix.wav` | Yes (read) |
-| J11 | `studio_loop.produce()` imports a picture then runs `assemble.py` (burns captions) and `qc_video.py` | `studio_loop.py::produce`; `assemble.py` `--burn` default true | Yes (read) |
-| J12 | `qa_motion.py` needs OpenCV | `tools/study/motion.py` line 7 `import … cv2` | Yes (read); not run |
-| J13 | Kit has 5 duplicate file groups | MD5 comparison of `engine/web/*`, `kit/engine/*`, `tools/*`, `kit/tools/*`, `blender/web/motion.js` | Yes |
-| J14 | Kit renders a video in this studio | — | **Not verified**: no Playwright, browser, GPU or Blender here; no render recorded anywhere in the repo |
-| J15 | Kit demo images exist | `blender/demo_street.jpg`, `blender/demo_study.jpg`, `kit/example/soldier/stills.jpg`, `characters/sheets/roster.jpg` | Files exist; **made by the kit author, not by this studio** |
-| J16 | 314 podcast-scout tests pass | `python3 -m unittest discover -s .claude/skills/podcast-scout-skill/tests` → `Ran 314 … OK (skipped=1)` | Yes |
-| J17 | Other main suites pass (23 + 2 + 6 + 5 Python; 13 + 19 Node) | commands in "Test results observed" | Yes |
-| J18 | `creative_router.py` validates but does not route | `creative_router.py::FORMATS`, `validate_plan`; no engine invocation in the file | Yes (read) |
-| J19 | Backend registry lacks think-stick, motion, collage, entertainment | `assets/animation-backends.json` (10 entries on `main`) | Yes |
-| J20 | think-stick build ignores QC failure | `think-stick-engine/tools/build.sh` last line `… qc_video.py … || true` | Yes (read) |
-| J21 | think-stick produced a ~14-minute owner-reviewed episode with QC 3.90 % | `.claude/memory/positive_recipes.md` (night-1-part-2 entries); `SKILL.md` "about 75 minutes on 6 chunks" | Recorded claim; **video not in repo, not verified here** |
-| J22 | Production and skill-evaluation ledgers are empty | `.claude/memory/production_ledger.json` (`"videos": []`), `skill_evaluations.json` (`"reviews": []`) | Yes |
-| J23 | motion, painted and stick-performance proofs render in CI | `.github/workflows/creative-loop.yml`; artifacts listed (latest 2026-12-13) | Artifacts exist (API); **not downloaded or watched** |
-| J24 | painted pilot renders on change | `.github/workflows/philosopher-preview.yml` (push on `painted-character-motion/**`) | Yes (read) |
-| J25 | collage-director uses paid MuAPI and has no tests in its folder | `collage-director/scripts/provider.py`, `muapi_client.py`; no `tests/` dir | Yes |
-| J26 | collage narrator rule conflicts with the owner narrator rule | `collage-director/SKILL.md` ("Kokoro `am_michael`") vs `CLAUDE.md` ("always the owner-supplied narrator on voicebox") | Yes (read) |
-| J27 | Playwright versions differ | kit `RENDER.bat` `1.49.1`; `motion/package.json` `^1.64.1` | Yes (read) |
-| J28 | entertainment-studio has workspace manifest, render keys, profiles | PR #24 branch: `entertainment-studio/SKILL.md`, `scripts/ep_build.py::render_key` | Yes (read) |
-| J29 | entertainment-studio tests | 105 run: 102 OK, 2 skipped, 1 error needing Playwright | Yes |
-| J30 | entertainment-studio rendered on native Windows | `references/runtime-registry.md` (PR #24 branch) | Recorded claim; **not reproduced here** |
-| J31 | Vendored skills other than PR #25 lack hash manifests | No `*MANIFEST*.json` under other skills | Yes |
-| J32 | Rendered output quality of any toolkit | — | **Not verified**: no video was watched in this audit |
+Class codes are defined in F.5 (E1 committed, E2 run here, E3 CI artifact, E4 session or owner report, E5 unmerged branch, E6 third-party output). "Read" means the source was read but not executed. Nothing in this table was rendered here.
+
+| # | Claim | Evidence (file, function, test, workflow or run) | Class | Branch @ commit | Status |
+|---|---|---|---|---|---|
+| J1 | Audited `main` is `fb0505a`, last changed 2026-11-27 | `git log -1` on the clone | E2 | `main` @ `fb0505a` | Verified here |
+| J2 | PR #25: 156 files, +72,615/−3, 2 commits, base `main` | GitHub REST `pulls/25` | E2 | PR #25 | Verified here |
+| J3 | PR #25 kit: 140 manifest files intact; JS and Python parse | `python3 .claude/skills/ricksclips-style/scripts/check_kit.py --syntax` → `PASS: 140 kit files checked` | E2 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Verified here |
+| J4 | PR #25 tests pass | `python3 -m unittest discover -s .claude/skills/ricksclips-style/tests` → 6 OK | E2 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Verified here (unit tests only, not a render) |
+| J5 | PR #25 CI runs nothing from the kit | `.github/workflows/python-qc.yml` diff: unittest + `check_kit.py --syntax` only | E1 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Read |
+| J6 | CI artifacts on the PR #25 branch come from existing toolkits | Actions artifacts `original-motion-proof`, `painted-character-technical-proof`, `internal-stick-performance-rebuild` (runs `49149149736`, `49149153424`) | E3 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Verified via API; not downloaded |
+| J7 | `engine/web/` lacks `story.js` and `toon.js` that `main_template.js` imports | `main_template.js` import lines; directory listing | E1 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Verified here |
+| J8 | Kit world section is hard-coded per video | `main_template.js` lines 90–247; `tools/new_project.py` docstring | E1 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Read |
+| J9 | Kit PC render is Windows-only and installs Playwright 1.49.1 on first run | `tools/render_pc.mjs` (Edge/Brave, D3D11); `tools/RENDER.bat` line 11 `npm i playwright@1.49.1` | E1 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Read |
+| J10 | Kit `RENDER.bat` burns captions and mixes audio into its MP4 | `tools/RENDER.bat` line 18: `-i mix.wav`, filter `ass=captions.ass` | E1 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Read |
+| J11 | `studio_loop.produce()` imports a picture then runs `assemble.py` (burns captions) and `qc_video.py` | `studio_loop.py::produce`; `assemble.py` `--burn` default `True` (line 97) | E1 | `main` @ `fb0505a` | Read |
+| J12 | `qa_motion.py` needs OpenCV | `tools/study/motion.py` line 7 `import … cv2` | E1 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Read; not run (no OpenCV) |
+| J13 | Kit has 5 duplicate file groups | MD5 of `engine/web/*`, `kit/engine/*`, `tools/*`, `kit/tools/*`, `blender/web/motion.js` | E2 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Verified here |
+| J14 | Third-party study media is ~22 MB in 50 JPEGs, plus transcripts | `du` and `find` over `reference/ricks-study`, `reference/celyxi`; `data/scripts.txt`, `data/trans.json`, `reference/triple_hook_transcript.txt` | E2 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Verified here; rights basis **unresolved** |
+| J15 | The kit renders a video in this studio | — | — | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | **UNVERIFIED**: no Playwright, browser, GPU or Blender here; no render recorded anywhere |
+| J16 | Kit demo images exist | `blender/demo_street.jpg`, `blender/demo_study.jpg`, `kit/example/soldier/stills.jpg`, `characters/sheets/roster.jpg` | E6 | `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Files exist; made by the kit author, not by this studio |
+| J17 | 314 podcast-scout tests pass | `python3 -m unittest discover -s .claude/skills/podcast-scout-skill/tests` → 314 run, OK, 1 skipped | E2 | `main` @ `fb0505a` | Verified here |
+| J18 | Other `main` suites pass (Python 23 + 2 + 6 + 5; Node 13 + 19) | Commands in "Test results observed" | E2 | `main` @ `fb0505a` | Verified here |
+| J19 | Python QC workflow green on `main` | Run `45937654595` ("Python QC Checks"), success, 2026-11-27 | E3 | `main` @ `fb0505a` | Verified via API |
+| J20 | `motion` renders a full-size stick performance clip | `creative-loop.yml` "Render internal whole-body stick performance rebuild": `build-stick-performance.mjs` → `render.mjs`; ffprobe asserts 1920×1080, `30/1`, 435 frames, 14.5 s; artifact `internal-stick-performance-rebuild`, run `45937654650`, expires 2027-02-25 | E3 | `main` @ `fb0505a` | Artifact exists (API); not downloaded or watched |
+| J21 | Remotion proof renders | `creative-loop.yml` `npm run render:proof`; artifact `original-motion-proof`, run `45937654650` | E3 | `main` @ `fb0505a` | Artifact exists (API); not watched |
+| J22 | painted renders at draft size | `creative-loop.yml` `render.mjs … philosopher-map.html --draft`; ffprobe asserts 640×360, 315 frames, 21 s; artifact `painted-character-technical-proof`, run `45937654650` | E3 | `main` @ `fb0505a` | Artifact exists (API); not watched |
+| J23 | painted 75 s silent pilot renders at draft size | `philosopher-preview.yml`: `--draft`; asserts 960×540, 1,125 frames, 75 s, no audio; artifact `philosopher-75s-silent-visual-draft`, run `45182184322`, expires 2027-02-21 | E3 | `main` @ `5752260` (ancestor of `fb0505a`) | Artifact exists (API); not watched |
+| J24 | think-stick-engine is not rendered by CI | No think-stick render step in any workflow; the stick CI proof is `motion`'s `build-stick-performance.mjs` | E1 | `main` @ `fb0505a` | Read |
+| J25 | think-stick-engine produced a long owner-reviewed episode with QC 3.90 % | `.claude/memory/positive_recipes.md` entry recorded 2026-11-23: "Rendered 2026-11-22, QC 3.90% fast motion; awaiting owner viewing feedback"; the same file says "No tested recipes recorded yet" | E4 | `main` @ `fb0505a` | **Claimed; UNVERIFIED**: no video, QC JSON, hash or runtime in the repo |
+| J26 | think-stick build ignores QC failure | `think-stick-engine/tools/build.sh` line 45 ends `\|\| true` | E1 | `main` @ `fb0505a` | Read |
+| J27 | Production and skill-evaluation ledgers are empty | `.claude/memory/production_ledger.json` (`"videos": []`), `skill_evaluations.json` (`"reviews": []`) | E1 | `main` @ `fb0505a` | Verified here |
+| J28 | `creative_router.py` validates but does not route | `creative_router.py::FORMATS`, `validate_plan`; no engine invocation | E1 | `main` @ `fb0505a` | Read |
+| J29 | Backend registry lacks think-stick, motion, collage, entertainment | `assets/animation-backends.json` (10 entries) | E1 | `main` @ `fb0505a` | Verified here |
+| J30 | collage-director uses paid MuAPI and has no tests in its folder | `collage-director/scripts/provider.py`, `muapi_client.py`; no `tests/`; its tests are `test_collage_provider.py`, `test_paid_gates.py` in podcast-scout, run in `python-qc.yml` | E1/E3 | `main` @ `fb0505a` | Verified here |
+| J31 | collage narrator rule conflicts with the owner narrator rule | `collage-director/SKILL.md` (Kokoro `am_michael`) vs root `CLAUDE.md` (owner narrator on Voicebox) | E1 | `main` @ `fb0505a` | Read |
+| J32 | Playwright versions differ | kit `RENDER.bat` `1.49.1`; `motion/package.json` `^1.64.1` | E1 | `main` @ `fb0505a` and `feature/ricksclips-style-kit` @ `e35e81d` (unmerged) | Read |
+| J33 | Vendored skills other than PR #25 lack hash manifests | No `*MANIFEST*.json` under other skills | E2 | `main` @ `fb0505a` | Verified here |
+| J34 | entertainment-studio has workspace manifest, render keys, profiles | `entertainment-studio/SKILL.md`, `scripts/ep_build.py::render_key` | E1 + E5 | `claude/m4-reference-episode` @ `200e276` (unmerged) | Read; not on `main` |
+| J35 | entertainment-studio tests | 105 run: 102 OK, 2 skipped, 1 error needing Playwright | E2 + E5 | `claude/m4-reference-episode` @ `200e276` (unmerged) | Verified here; not on `main` |
+| J36 | entertainment-studio rendered on native Windows; A07 reference episode exported | `references/runtime-registry.md` | E4 + E5 | `claude/m4-reference-episode` @ `200e276` (unmerged) | **Claimed; UNVERIFIED**; not on `main` |
+| J37 | PR #26 itself passes CI | Check runs on `321e3fa`: `check-python`, `loop`, `remotion`, `painted` all success | E3 | `docs/anistudio-architecture-audit` @ `321e3fa` | Verified via API (revision 1 commit) |
+| J38 | Rendered quality of any toolkit | — | — | — | **UNVERIFIED**: no video was watched in this audit |
 
 ---
 
