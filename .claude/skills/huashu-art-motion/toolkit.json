@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "huashu-art-motion",
+  "name": "Huashu Art Motion (reference pack)",
+  "description": "Vendored craft guidance only: art-direction and motion recipe cards in Markdown. Its renderer, characters, fonts and assets were not vendored, so this pack has no runtime and renders nothing.",
+  "version": "upstream.d861767",
+  "kind": "reference",
+  "license": {
+    "code": "MIT",
+    "notices": [
+      "LICENSE",
+      "SOURCES.md"
+    ]
+  },
+  "entrypoints": {
+    "guide": "SKILL.md"
+  },
+  "dependencies": [],
+  "operations": {
+    "validate": {
+      "static": "core"
+    }
+  },
+  "rights": [
+    {
+      "paths": [
+        "LICENSE",
+        "SKILL.md",
+        "SOURCES.md",
+        "references"
+      ],
+      "source": "github.com/alchaincyf/huashu-art-motion at commit d861767 (recorded in SOURCES.md)",
+      "owner": "alchaincyf",
+      "permission_basis": "licence",
+      "licence": "MIT",
+      "allowed_use": [
+        "development"
+      ],
+      "status": "resolved",
+      "recorded": "2026-12-13",
+      "notes": "Text only. MIT may allow wider use; only the owner widens allowed_use. The licence does not cover the upstream demo characters, fonts or assets, which are not in this repository. The local copy was not compared with upstream."
+    },
+    {
+      "paths": [
+        "toolkit.json"
+      ],
+      "source": "manifest written for AniStudio G2 on 2026-12-13",
+      "owner": "AniStudio",
+      "permission_basis": "own-work",
+      "allowed_use": [
+        "development"
+      ],
+      "status": "resolved",
+      "recorded": "2026-12-13"
+    }
+  ]
+}
