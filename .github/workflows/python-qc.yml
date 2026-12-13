@@ -38,6 +38,7 @@ jobs:
         run: |
           python -m py_compile toolkit_validate.py
           python -m unittest discover -s tests -p "test_toolkit_validate.py" -v
+          python -m unittest discover -s tests -p "test_g2_manifests.py" -v
 
       - name: Run studio preflight, evaluation, and audio download regression tests
         run: |

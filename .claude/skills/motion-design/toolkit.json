@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "motion-design",
+  "name": "Motion Design (reference pack)",
+  "description": "Motion craft guidance only: SKILL.md and one Markdown reference, from the Open Design project. No engine, character assets, sample film or style cards are included, so this pack has no runtime and renders nothing.",
+  "version": "unversioned",
+  "kind": "reference",
+  "license": {
+    "code": "Apache-2.0",
+    "notices": [
+      "LICENSE",
+      "SOURCES.md"
+    ]
+  },
+  "entrypoints": {
+    "guide": "SKILL.md"
+  },
+  "dependencies": [],
+  "operations": {
+    "validate": {
+      "static": "core"
+    }
+  },
+  "rights": [
+    {
+      "paths": [
+        "LICENSE",
+        "SKILL.md",
+        "SOURCES.md",
+        "references"
+      ],
+      "source": "Open Design project skill (SOURCES.md); upstream repository and commit not recorded",
+      "owner": "unknown (LICENSE names no copyright holder)",
+      "permission_basis": "licence",
+      "licence": "Apache-2.0",
+      "allowed_use": [
+        "development"
+      ],
+      "status": "unresolved",
+      "recorded": "2026-12-13",
+      "notes": "Unresolved because the upstream repository, commit and copyright holder are not recorded. Not for production or distribution until the owner records them."
+    },
+    {
+      "paths": [
+        "toolkit.json"
+      ],
+      "source": "manifest written for AniStudio G2 on 2026-12-13",
+      "owner": "AniStudio",
+      "permission_basis": "own-work",
+      "allowed_use": [
+        "development"
+      ],
+      "status": "resolved",
+      "recorded": "2026-12-13"
+    }
+  ]
+}

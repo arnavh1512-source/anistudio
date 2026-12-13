@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "stickman-video-director",
+  "name": "Stickman Video Director (reference pack)",
+  "description": "Vendored stickman craft rules only: SKILL.md and Markdown references. The upstream generators, renderer scripts, examples and sample assets were not vendored, so this pack has no runtime and renders nothing.",
+  "version": "upstream.7af3957",
+  "kind": "reference",
+  "license": {
+    "code": "MIT",
+    "notices": [
+      "LICENSE"
+    ]
+  },
+  "entrypoints": {
+    "guide": "SKILL.md"
+  },
+  "dependencies": [],
+  "operations": {
+    "validate": {
+      "static": "core"
+    }
+  },
+  "rights": [
+    {
+      "paths": [
+        "LICENSE",
+        "SKILL.md",
+        "references"
+      ],
+      "source": "github.com/kaomei/stickman-video-director at commit 7af3957 (recorded in SKILL.md, vendored 2026-11-11)",
+      "owner": "Stickman Video Director contributors",
+      "permission_basis": "licence",
+      "licence": "MIT",
+      "allowed_use": [
+        "development"
+      ],
+      "status": "resolved",
+      "recorded": "2026-12-13",
+      "notes": "Text only. SKILL.md carries a local scope note added on vendoring. MIT may allow wider use; only the owner widens allowed_use. Upstream sample characters and styles are not covered and not present. The local copy was not compared with upstream."
+    },
+    {
+      "paths": [
+        "toolkit.json"
+      ],
+      "source": "manifest written for AniStudio G2 on 2026-12-13",
+      "owner": "AniStudio",
+      "permission_basis": "own-work",
+      "allowed_use": [
+        "development"
+      ],
+      "status": "resolved",
+      "recorded": "2026-12-13"
+    }
+  ]
+}
