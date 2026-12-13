@@ -3,9 +3,7 @@
 
 Usage: python3 .claude/skills/ricksclips-style/scripts/check_kit.py [--syntax] [--json]
 
-- Every 'committed' file in KIT_MANIFEST.json must exist with the recorded size and SHA-256.
-- 'local-only' files (third-party frames and transcripts kept out of git) may be absent;
-  when present they must match too. Restore them with scripts/restore_local_reference.py.
+- Every file in KIT_MANIFEST.json must exist with the recorded size and SHA-256.
 - No unknown files may sit inside the kit folders (adapter files are listed in ADAPTER_FILES).
 - --syntax also parses every kit .py file with compile() and every .js/.mjs file with
   `node --check` (skipped when node is missing). Nothing from the kit is executed.
@@ -27,9 +25,7 @@ MANIFEST = KIT / "KIT_MANIFEST.json"
 ADAPTER_FILES = {
     "SKILL.md",
     "KIT_MANIFEST.json",
-    "reference/LOCAL_ONLY.md",
     "scripts/check_kit.py",
-    "scripts/restore_local_reference.py",
     "tests/test_ricksclips_kit.py",
 }
 IGNORED_PARTS = {"__pycache__", "node_modules", ".pytest_cache"}
@@ -46,7 +42,7 @@ def manifest():
     if len(paths) != len(set(paths)):
         raise ValueError("Duplicate paths in KIT_MANIFEST.json")
     for f in files:
-        if f.get("storage") not in {"committed", "local-only"}:
+        if f.get("storage") != "committed":
             raise ValueError(f"Bad storage for {f.get('path')}")
         p = Path(f["path"])
         if p.is_absolute() or ".." in p.parts:
@@ -64,14 +60,11 @@ def sha256(path: Path) -> str:
 
 def check_files(root: Path = KIT):
     files = manifest()
-    problems, local_missing = [], []
+    problems = []
     for f in files:
         path = root / f["path"]
         if not path.is_file():
-            if f["storage"] == "committed":
-                problems.append(f"missing: {f['path']}")
-            else:
-                local_missing.append(f["path"])
+            problems.append(f"missing: {f['path']}")
             continue
         if path.stat().st_size != f["bytes"] or sha256(path) != f["sha256"]:
             problems.append(f"changed: {f['path']}")
@@ -84,7 +77,7 @@ def check_files(root: Path = KIT):
             continue
         if rel.as_posix() not in known:
             problems.append(f"unknown file: {rel.as_posix()}")
-    return problems, local_missing
+    return problems
 
 
 def check_syntax(root: Path = KIT):
@@ -117,22 +110,18 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="print a JSON report")
     args = ap.parse_args(argv)
     files = manifest()
-    problems, local_missing = check_files()
+    problems = check_files()
     syntax_problems, skipped = check_syntax() if args.syntax else ([], [])
     report = {
         "status": "FAIL" if problems or syntax_problems else "PASS",
         "files": len(files),
-        "committed": sum(f["storage"] == "committed" for f in files),
-        "local_only": sum(f["storage"] == "local-only" for f in files),
-        "local_only_not_restored": len(local_missing),
         "problems": problems + syntax_problems,
         "syntax_skipped_no_node": skipped,
     }
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"{report['status']}: {report['files']} kit files ({report['committed']} committed, "
-              f"{report['local_only']} local-only, {report['local_only_not_restored']} not restored here)")
+        print(f"{report['status']}: {report['files']} kit files checked")
         for p in report["problems"]:
             print("  " + p)
         if skipped:

@@ -19,16 +19,15 @@ The kit is a style tool. References guide craft: never copy Ricks Clips characte
 | Blender stage | `blender/` (`build.py`, `parts/a_lib.py`–`f_drive.py`, `export.mjs`, `web/`, `RENDER_BLENDER.bat`, demo stills) | Optional Blender route for richer sets |
 | Pipeline tools | `tools/` (`new_project.py`, `tts.py`, `tighten_voice.py`, `timing.py`, `captions.py`, `build_toon.py`, `sheet.py`, `render.mjs`, `render_pc.mjs`, `RENDER.bat`, `package.json`, `fonts/LilitaOne.ttf`) | Scaffold → voice → timing → captions → cast → stills → PC render |
 | Study tools | `tools/study/` (`motion.py`, `pass2.py`, `stats.py`, `aud.py`, `trans.py`, `transcribe.py`, `qa_motion.py`) | Measurement tools and the `qa_motion.py` motion gate |
-| Reference | `reference/kit-reports/`, `reference/ricks-study/data/` (measurements), `reference/ricks-study/` and `reference/celyxi/` study sheets | The evidence behind the rules; see `reference/LOCAL_ONLY.md` |
+| Reference | `reference/kit-reports/`, `reference/ricks-study/data/` (measurements), `reference/ricks-study/` and `reference/celyxi/` study sheets | The evidence behind the rules: measurements, frame studies and transcripts |
 | Original kit | `kit/` (`engine/`, `tools/`, `example/soldier/`, `vendor/toon.ts`) | The cartoon-short-kit it grew from, with a worked example |
-| Adapter (ours) | `SKILL.md`, `KIT_MANIFEST.json`, `scripts/check_kit.py`, `scripts/restore_local_reference.py`, `tests/test_ricksclips_kit.py`, `reference/LOCAL_ONLY.md` | Precedence, integrity check, local restore of study files |
+| Adapter (ours) | `SKILL.md`, `KIT_MANIFEST.json`, `scripts/check_kit.py`, `tests/test_ricksclips_kit.py` | Precedence and integrity check |
 
 ## Before using it on a machine
 
 1. Check the kit is whole: `python3 .claude/skills/ricksclips-style/scripts/check_kit.py --syntax` (parses the code, runs nothing).
-2. The third-party study frames and transcripts are not in this public repo. If you have the original zip, restore them locally: `python3 .claude/skills/ricksclips-style/scripts/restore_local_reference.py --from ricksclips-style-kit.zip`. They stay git-ignored. Without them the kit still works; only the side-by-side look comparison against the study sheets is missing.
-3. Dependencies the tools need, none installed by this repo: Node with Playwright and a Chromium/Edge browser (`render.mjs`, `render_pc.mjs`), ffmpeg, Python packages `numpy` and `Pillow`, `faster-whisper` (`timing.py`, falls back to silence detection), an ElevenLabs API key for `tts.py` (it uses only the standard library), and for the study tools `opencv-python`, `scipy`, `soundfile`, `pyloudnorm`. Blender for the Blender stage. **Install nothing without the owner's approval**, as the root CLAUDE.md says.
-4. Work outside the repo or in git-ignored `studio-output/<slug>/`. Never commit renders, voice files, `.env` or keys (the kit's own `.gitignore` and the root `.gitignore` cover `projects/`, `frames/`, `stills/`, `out/`, audio and video).
+2. Dependencies the tools need, none installed by this repo: Node with Playwright and a Chromium/Edge browser (`render.mjs`, `render_pc.mjs`), ffmpeg, Python packages `numpy` and `Pillow`, `faster-whisper` (`timing.py`, falls back to silence detection), an ElevenLabs API key for `tts.py` (it uses only the standard library), and for the study tools `opencv-python`, `scipy`, `soundfile`, `pyloudnorm`. Blender for the Blender stage. **Install nothing without the owner's approval**, as the root CLAUDE.md says.
+3. Work outside the repo or in git-ignored `studio-output/<slug>/`. Never commit renders, voice files, `.env` or keys (the kit's own `.gitignore` and the root `.gitignore` cover `projects/`, `frames/`, `stills/`, `out/`, audio and video).
 
 ## Where the kit and the channel rules differ (owner decides)
 
@@ -48,7 +47,7 @@ The kit was written for a different channel. Until the owner says otherwise for 
 
 - **No paid calls, logins or installs without the owner's approval** (ElevenLabs credits, browser downloads, pip/npm packages, Blender).
 - Never commit API keys; `ELEVEN_API_KEY` lives in a local, git-ignored `.env`.
-- The study material describes another creator's videos and belongs to them: the frames and transcripts stay local (`reference/LOCAL_ONLY.md`), and nothing from them goes into a video, a description or a public file.
+- The study frames and transcripts (`reference/ricks-study/`, `reference/celyxi/`, `characters/sheets/faces_vs_ricks.jpg`, `reference/triple_hook_transcript.txt`) come from other creators' videos and belong to them. The owner chose to keep them in the repo for the studio to study (2026-12-13). Study them for craft only: nothing from them goes into a video, a thumbnail or a description.
 - New cast every video, built on the locked `rick.js`; show a design sheet before building.
 - Run `qa_motion.py` on a preview and check a still from the middle of every shot before a full render.
 - Record verified lessons in the repo's memory loop (`record_lesson.py`) as well as the kit's `docs/05`.

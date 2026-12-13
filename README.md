@@ -196,7 +196,7 @@ The optional [VoiceStudio dialogue adapter](.claude/skills/podcast-scout-skill/r
 
 ## Ricks Clips Style Kit
 
-The [Ricks Clips Style Kit](.claude/skills/ricksclips-style/SKILL.md) (MIT, @caesarscales) is vendored whole: its rulebook, style and script guides, measured motion study, locked character renderer, three.js and Blender stages, voice, timing, caption and render tools, the `qa_motion.py` motion gate and the original cartoon-short-kit. It makes vertical character Shorts and is registered as a `render-import` animation backend. `scripts/check_kit.py --syntax` checks every file against `KIT_MANIFEST.json`. Third-party study frames and transcripts are kept out of this public repo and restored locally from the original zip with `scripts/restore_local_reference.py`. Channel rules (narrator, branding, length, QC) take precedence over the kit's own.
+The [Ricks Clips Style Kit](.claude/skills/ricksclips-style/SKILL.md) (MIT, @caesarscales) is vendored whole: its rulebook, style and script guides, measured motion study, locked character renderer, three.js and Blender stages, voice, timing, caption and render tools, the `qa_motion.py` motion gate and the original cartoon-short-kit. It makes vertical character Shorts and is registered as a `render-import` animation backend. `scripts/check_kit.py --syntax` checks every file against `KIT_MANIFEST.json`. Its study frames and transcripts from other creators' videos are included for study only (owner choice). Channel rules (narrator, branding, length, QC) take precedence over the kit's own.
 
 ## Optional ElevenLabs character dialogue
 

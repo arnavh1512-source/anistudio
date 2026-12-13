@@ -1,16 +1,11 @@
 """Checks that the vendored Ricks Clips style kit is whole and wired into the studio.
 
-Nothing from the kit is executed: files are hashed, Python is parsed with compile(),
-and the restore script is exercised on a synthetic zip.
+Nothing from the kit is executed: files are hashed and Python is parsed with compile().
 """
-import hashlib
 import importlib.util
-import io
 import json
 import subprocess
-import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
@@ -25,7 +20,6 @@ def load(name):
 
 
 check_kit = load("check_kit")
-restore = load("restore_local_reference")
 
 
 class ManifestTests(unittest.TestCase):
@@ -34,15 +28,16 @@ class ManifestTests(unittest.TestCase):
 
     def test_manifest_covers_the_whole_kit(self):
         self.assertEqual(len(self.files), 140)
-        self.assertEqual(sum(f["storage"] == "committed" for f in self.files), 87)
-        self.assertEqual(sum(f["storage"] == "local-only" for f in self.files), 53)
+        self.assertTrue(all(f["storage"] == "committed" for f in self.files))
         for path in ("RULEBOOK.md", "CLAUDE.md", "README.md", "LICENSE", "characters/rick.js",
                      "engine/web/lib/three.module.js", "tools/study/qa_motion.py", "blender/build.py",
-                     "kit/vendor/toon.ts", "tools/RENDER.bat", "tools/fonts/LilitaOne.ttf"):
+                     "kit/vendor/toon.ts", "tools/RENDER.bat", "tools/fonts/LilitaOne.ttf",
+                     "reference/ricks-study/data/scripts.txt", "reference/celyxi/sheet0.jpg",
+                     "characters/sheets/faces_vs_ricks.jpg", "reference/triple_hook_transcript.txt"):
             self.assertIn(path, {f["path"] for f in self.files})
 
     def test_committed_files_are_present_and_unchanged(self):
-        problems, _ = check_kit.check_files()
+        problems = check_kit.check_files()
         self.assertEqual(problems, [])
 
     def test_python_parses_without_running(self):
@@ -56,7 +51,7 @@ class ManifestTests(unittest.TestCase):
                     problems.append(f"{f['path']}: {exc}")
         self.assertEqual(problems, [])
 
-    def test_local_only_files_are_git_ignored_and_committed_ones_are_not(self):
+    def test_no_kit_file_is_git_ignored(self):
         paths = [str(Path(".claude/skills/ricksclips-style") / f["path"]) for f in self.files]
         try:
             run = subprocess.run(["git", "-C", str(REPO), "check-ignore", "--no-index", "--stdin"],
@@ -65,57 +60,7 @@ class ManifestTests(unittest.TestCase):
             self.skipTest("git not available")
         if run.returncode not in (0, 1):
             self.skipTest("not a git checkout")
-        ignored = set(run.stdout.split())
-        for f, path in zip(self.files, paths):
-            self.assertEqual(path in ignored, f["storage"] == "local-only", f["path"])
-
-
-class RestoreTests(unittest.TestCase):
-    def test_restores_only_matching_local_only_files(self):
-        entries = restore.local_only_entries()
-        good = entries[0]
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            dest = root / "kit"
-            data = b"fake frame"
-            # Point a copy of the manifest at a fake payload so the real files are not needed.
-            fake = dict(good, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
-            archive = root / "kit.zip"
-            with zipfile.ZipFile(archive, "w") as zf:
-                zf.writestr(restore.PREFIX + fake["path"], data)
-                zf.writestr(restore.PREFIX + entries[1]["path"], b"wrong bytes")
-                zf.writestr(restore.PREFIX + "tools/tts.py", b"not local-only")
-                zf.writestr("../escape.txt", b"climbing path")
-            original = restore.local_only_entries
-            restore.local_only_entries = lambda: [fake, entries[1]]
-            try:
-                done, missing, mismatched = restore.restore(archive, dest)
-            finally:
-                restore.local_only_entries = original
-            self.assertEqual(done, [fake["path"]])
-            self.assertEqual(missing, [])
-            self.assertEqual(mismatched, [entries[1]["path"]])
-            self.assertEqual((dest / fake["path"]).read_bytes(), data)
-            self.assertFalse((dest / "tools/tts.py").exists())
-            self.assertFalse((root / "escape.txt").exists())
-
-    def test_dry_run_writes_nothing(self):
-        entry = restore.local_only_entries()[0]
-        data = b"x"
-        fake = dict(entry, bytes=1, sha256=hashlib.sha256(data).hexdigest())
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            archive = root / "kit.zip"
-            with zipfile.ZipFile(archive, "w") as zf:
-                zf.writestr(restore.PREFIX + fake["path"], data)
-            original = restore.local_only_entries
-            restore.local_only_entries = lambda: [fake]
-            try:
-                done, _, _ = restore.restore(archive, root / "kit", dry_run=True)
-            finally:
-                restore.local_only_entries = original
-            self.assertEqual(done, [fake["path"]])
-            self.assertFalse((root / "kit").exists())
+        self.assertEqual(run.stdout.split(), [])
 
 
 class WiringTests(unittest.TestCase):

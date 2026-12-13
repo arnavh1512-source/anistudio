@@ -20,13 +20,5 @@ cookies*.txt
 *client_secret*.json
 .claude/settings.local.json
 
-# Ricks Clips Style Kit: third-party study frames and transcripts stay local (public repo).
-# Listed in KIT_MANIFEST.json; restore with scripts/restore_local_reference.py.
-/.claude/skills/ricksclips-style/reference/ricks-study/sheets/
-/.claude/skills/ricksclips-style/reference/celyxi/*.jpg
-/.claude/skills/ricksclips-style/reference/ricks-study/*.jpg
-/.claude/skills/ricksclips-style/characters/sheets/faces_vs_ricks.jpg
-/.claude/skills/ricksclips-style/reference/ricks-study/data/scripts.txt
-/.claude/skills/ricksclips-style/reference/triple_hook_transcript.txt
 # Ricks Clips kit work folders (per-video projects and renders)
 /.claude/skills/ricksclips-style/projects/
