@@ -113,12 +113,13 @@ manifest that guesses.
 4. **Allowed use.** The MIT packs are recorded for `development` only. Widening that is the owner's
    decision.
 5. **`motion` licence.** What licence covers its own (non-adapted) code.
-6. **CI.** `python-qc.yml` runs named test files only, so `tests/test_g2_manifests.py` does not run
-   in CI until a workflow line is added. That workflow change is outside G2's allowed files.
+6. **CI.** `python-qc.yml` runs named test files only. On the owner's approval, one line was added
+   to its G1 validator step so that `tests/test_g2_manifests.py` runs in CI too.
 
 ## Implemented and planned
 
-Implemented in G2: this inventory, three `toolkit.json` files, and `tests/test_g2_manifests.py`.
+Implemented in G2: this inventory, three `toolkit.json` files, `tests/test_g2_manifests.py`, and
+the one CI line that runs it.
 
 Planned, not done: an owner-held allowlist, any runner or registry, adapters for the render
 engines (G4), and every runtime, render, integration or production check. Every toolkit, including
