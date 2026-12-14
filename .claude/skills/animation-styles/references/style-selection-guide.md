@@ -53,6 +53,10 @@ Rules that came out of that build, with the vendored stickman craft rules (`.cla
 
 **Suggested default for the next psychology video:** this look, with `chalkboard` or `flat-vector` for mechanism chapters. Worth writing up as an eighteenth style file once the owner has approved a finished video in it.
 
+## The Ricks Clips 3D-world character look (vendored kit, not one of the 17)
+
+`.claude/skills/ricksclips-style/` (MIT, @caesarscales) gives a second character-led look: flat 2D bean-head canvas characters acting inside a detailed, inked three.js or Blender 3D world, one continuous camera flight, colourful high-contrast grade, one bold word of caption at a time. It suits a vertical summary Short or a stand-alone story Short told around one person, a trick and a twist; for a full 8-minute video it is untested here and the stick engine stays the default. Read its `SKILL.md` (which lists where its rules give way to the channel's) and `RULEBOOK.md`, and run its `qa_motion.py` on a preview. It does not change the catalog counts.
+
 ## External catalogs (575 entries)
 
 Every one of the 575 entries is rated individually in `style-ratings-all.md` (44 full-video candidates, 143 chapter looks, 221 inserts, 43 title or transition looks, 5 structures, 111 not to use, 8 with no description to rate). The table below summarises each catalog.

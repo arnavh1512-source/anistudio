@@ -4,7 +4,7 @@ Podcast Scout Studio is original work. Most external tools are integrated by ref
 installed separately. Some third-party skills and helpers are vendored in this repository with
 their own licence files (for example `.claude/skills/humanizer`, `ponytail`, `motion-design`,
 `huashu-art-motion`, `claude-youtube`, `marketing-growth`, `i-have-adhd`,
-`stickman-video-director`, and `scripts/vendor/youtube-agent`). The studio adapts ideas and rules
+`stickman-video-director`, `ricksclips-style`, and `scripts/vendor/youtube-agent`). The studio adapts ideas and rules
 from these projects:
 
 | Project | Licence | How it is used |
@@ -48,6 +48,10 @@ from these projects:
 | [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | PolyForm Noncommercial | Ideas only (carry, rhythm variance, operated camera, no particle flourishes); no code used |
 | [pyang5166/gbro-collage-broll](https://github.com/pyang5166/gbro-collage-broll) | MIT | Method idea: one metaphor per narration line, gated metaphor → still → motion |
 | Synfig / OpenToonz / Pencil2D | GPL-3 / BSD / GPL-2 | Optional desktop engines for owner-drawn shots |
+| Ricks Clips Style Kit by @caesarscales | MIT (`.claude/skills/ricksclips-style/LICENSE`) | Vendored unmodified under `.claude/skills/ricksclips-style/` from the zip the owner supplied on 2026-12-13; every file listed with its SHA-256 in `KIT_MANIFEST.json`. Our additions are `SKILL.md`, the manifest, `scripts/` and `tests/`. Its study frames and transcripts come from Ricks Clips and Celyxi videos, which belong to their creators and are not covered by the kit's MIT licence; they are included at the owner's choice for style study only. The kit is not affiliated with the Ricks Clips channel. |
+| [three.js](https://github.com/mrdoob/three.js) | MIT, Copyright 2010-2026 three.js authors | `three.module.js` bundled inside the Ricks Clips kit (`engine/web/lib/`) |
+| [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | MIT | `toon.ts` drawing base bundled inside the Ricks Clips kit (`kit/vendor/`) |
+| Lilita One font | SIL Open Font License 1.1 | Caption font bundled inside the Ricks Clips kit (`tools/fonts/`) |
 | Kokoro-82M / [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | Apache-2.0 / MIT | Default male narration (am_michael) |
 | [Piper](https://github.com/rhasspy/piper) voices | MIT (voice cards vary; check each) | Fallback male narration (en_US-ryan-high) |
 | [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) | MIT, Copyright (c) 2026 Stickman Video Director contributors | Vendored `SKILL.md` and `references/` from commit `7af3957` under `.claude/skills/stickman-video-director/` with its license. Changes: frontmatter rewritten and a scope note added. Upstream scripts, sample films, character art, fonts and sponsor material are not included. |

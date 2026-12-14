@@ -19,3 +19,6 @@ voices-v1.0.bin
 cookies*.txt
 *client_secret*.json
 .claude/settings.local.json
+
+# Ricks Clips kit work folders (per-video projects and renders)
+/.claude/skills/ricksclips-style/projects/

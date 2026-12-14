@@ -50,6 +50,11 @@
       "purpose": "Original deterministic SVG character scenes timed to narration",
       "connection": "render-import",
       "status": "bundled-optional"
+    },
+    "ricksclips-style": {
+      "purpose": "Vendored Ricks Clips Style Kit: vertical character Shorts with 2D bean-head canvas characters in an inked three.js or Blender 3D world, rendered on the owner's PC",
+      "connection": "render-import",
+      "status": "bundled-optional"
     }
   }
 }

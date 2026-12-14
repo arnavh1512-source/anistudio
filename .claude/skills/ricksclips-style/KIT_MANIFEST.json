@@ -1,0 +1,847 @@
+{
+  "schema_version": 1,
+  "kit": "Ricks Clips Style Kit by @caesarscales (MIT), received as ricksclips-style-kit.zip on 2026-12-13",
+  "note": "Every file of the kit, byte for byte, all committed. Check with scripts/check_kit.py.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 71,
+      "sha256": "c1f465e1072e3086e4736000ccef54e92084dd615ddfaab3fb2b73c85326c99a",
+      "storage": "committed"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 1991,
+      "sha256": "db562078798aa1d470d3893866b117e6831c8848ff370c4db4f4d920543b1f8a",
+      "storage": "committed"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1070,
+      "sha256": "7708ad8662a7f244201728168261f54a3553496141b203dd59d3ef690b4daa9d",
+      "storage": "committed"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4751,
+      "sha256": "3f2eabaf5b60e8f88d7d2e1ee03f3562b272208aec82a7451915a9053a1ae06d",
+      "storage": "committed"
+    },
+    {
+      "path": "RULEBOOK.md",
+      "bytes": 11758,
+      "sha256": "fc8438b16d25deff0331e9454c276cb3e29dda2f1fffeef74a7233fe8fe3884d",
+      "storage": "committed"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 574,
+      "sha256": "9145c9b18cd43eb250fea8763357fad4a1f33298815d4eff4274f4f4559d2195",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/README.md",
+      "bytes": 1906,
+      "sha256": "dbb61db3417bf49d33fec1797af441c4263453bce031e576518f3c836db4e268",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/RENDER_BLENDER.bat",
+      "bytes": 1894,
+      "sha256": "16b37ad0442ef923dc673091e53b4a3e77253eb5c59528c2efbc703997be5d03",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/build.py",
+      "bytes": 470,
+      "sha256": "5c8a727c5e8726811b1e5a66088254a108b1f5f920c94c5594c651964315f8e4",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/demo_street.jpg",
+      "bytes": 42429,
+      "sha256": "6158a2dfa4fada6a5d4ebb48b3fddfe38bef5182bb84ccdaaee813f559f97c6b",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/demo_study.jpg",
+      "bytes": 23411,
+      "sha256": "9deb1114e2bcc44a8f8934f56a2db1a6214c2e445483028c5848b1cec5cfb832",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/export.mjs",
+      "bytes": 2132,
+      "sha256": "0ea956ec1c05a4ce406a5c7b0a7b88881ec137fa944842963766181bed3b7be3",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/parts/a_lib.py",
+      "bytes": 12159,
+      "sha256": "4d3750f7c405a25de2dbe8b1b337e7f9aaafa0876949fa1c2d7f7359ea0a6315",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/parts/b_props.py",
+      "bytes": 5349,
+      "sha256": "2297c2d8d1d98656911f15da756706c055f4650b0860b7e7eb4b25dcf7843479",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/parts/c_fx.py",
+      "bytes": 2954,
+      "sha256": "825f0cfc4b36bcdd28b84a41ce2ac67c1f675074ad90097132e7bd1b8839420e",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/parts/d_sets_example.py",
+      "bytes": 3596,
+      "sha256": "9e17e72816ce15b8884df124c5fc19472070853c7210760ff12fa5283318be40",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/parts/e_cards_cam.py",
+      "bytes": 1519,
+      "sha256": "cf14bbe840d331b72a9813d9b49e67b39c8505640ce17110c68dece7b49aecc1",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/parts/f_drive.py",
+      "bytes": 3888,
+      "sha256": "0b0e0a4c83fd737c8670f5afd2bbf701d777cba4243b5d0c4e02df8ac80bcc60",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/web/export.html",
+      "bytes": 127,
+      "sha256": "511f6c75e0a4cb1a58c809bcc278801babb9b03a896bc8086ed679747670015f",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/web/export_page.js",
+      "bytes": 1718,
+      "sha256": "d9899f4495ecae7ef5ea4f9b59a322d9d9bf1709b7ad5c0074a24da01a5a1fd5",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/web/motion.js",
+      "bytes": 3826,
+      "sha256": "d895b4d0531fbd1126596e8a558801660edab305c7bfd2d0544dcb64c4e4ffcd",
+      "storage": "committed"
+    },
+    {
+      "path": "blender/web/textures.js",
+      "bytes": 670,
+      "sha256": "9240e502f8793c3ca19e33107e9957a537d399c137a23dba5399ce0ea6106b91",
+      "storage": "committed"
+    },
+    {
+      "path": "characters/rick.js",
+      "bytes": 33574,
+      "sha256": "9dcd7c763cb8675d07283d19c53ff7c79063aa08a2052f490cdc384d173e334a",
+      "storage": "committed"
+    },
+    {
+      "path": "characters/rick_ext.js",
+      "bytes": 4868,
+      "sha256": "a1ad9d3a89a46f391397bf32e52cd26255ee4b292728462461e958929082f859",
+      "storage": "committed"
+    },
+    {
+      "path": "characters/sheets/faces_vs_ricks.jpg",
+      "bytes": 432297,
+      "sha256": "c65b97689e156da6b0025a0b7d682dc16e687c7eeed5fb112f71c461a0c11677",
+      "storage": "committed"
+    },
+    {
+      "path": "characters/sheets/roster.jpg",
+      "bytes": 398656,
+      "sha256": "8b49748a7e042e9d5b7fcfffe15e1fb174b21f2dd43f948865506c6399cca119",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/01_STYLE_BIBLE.md",
+      "bytes": 7392,
+      "sha256": "7e6bf4f20bbd998959b46afee382716a37ad0a9ac2fbd07f7abaea8775568455",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/02_SCRIPT_WRITING.md",
+      "bytes": 4231,
+      "sha256": "1d60b8660239509d2f26c9ffb6db48258d5719689437f91686c5b14a61c386d5",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/03_HOOK_WRITING.md",
+      "bytes": 2023,
+      "sha256": "d1844739198e9e2a9133be39d85a50bd1e708bc8cda9a16897c6f4d384e04a26",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/04_PIPELINE.md",
+      "bytes": 3421,
+      "sha256": "61c46b99ada3e98ece1ecc96ed2df24973fb8961f4de5b34bf88c65a1906b8ce",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/05_LESSONS_AND_FEEDBACK.md",
+      "bytes": 4330,
+      "sha256": "5182e2b5ad91a4af61f65c0c8af8c3fe59f792e6af012238539f3e491356efc5",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/07_RICKS_DEEP_STUDY.md",
+      "bytes": 24512,
+      "sha256": "aa1f7754d7ad2b398b20e618b92ccc6d5f959766f7a894008cc2d02f4527a0d8",
+      "storage": "committed"
+    },
+    {
+      "path": "docs/08_SET_QUALITY_CELYXI_STUDY.md",
+      "bytes": 4961,
+      "sha256": "f36a67ec5c3a08c0edcea3319fed12a97914ea035b3d82b71077576c9f7ae046",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/index.html",
+      "bytes": 361,
+      "sha256": "1f0bf31a7ac6b8768d308e076b0f08bbd2135287b535cf3a535c786c0c06812b",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/lib/three.module.js",
+      "bytes": 1272972,
+      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/main_template.js",
+      "bytes": 31418,
+      "sha256": "cedea9f4cccc747d3c54d1880f6434bdff1e6a9d1f1cfa5072d53d221aed1e56",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/motion.js",
+      "bytes": 3826,
+      "sha256": "d895b4d0531fbd1126596e8a558801660edab305c7bfd2d0544dcb64c4e4ffcd",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/paint.js",
+      "bytes": 11477,
+      "sha256": "90b342fc03a632aa192dc98debf2bcc2d6f8e33f5d3ffc2093360c1a90d65a71",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/roman.js",
+      "bytes": 18980,
+      "sha256": "8d53a82332f8974289ccc07fef67ff42b1caee39c10f88480f56dab798b7a4bc",
+      "storage": "committed"
+    },
+    {
+      "path": "engine/web/toonbase.js",
+      "bytes": 66483,
+      "sha256": "8fbe2efb40c8e643c09f01d540d3ec23493a31ae713aac2dcdf7f5f7c5b70c64",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/README.md",
+      "bytes": 956,
+      "sha256": "574f1a91094120ba90048494113c24be8a9c039b3c7263451eec97e498f86179",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/engine/index.html",
+      "bytes": 361,
+      "sha256": "1f0bf31a7ac6b8768d308e076b0f08bbd2135287b535cf3a535c786c0c06812b",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/engine/main.js",
+      "bytes": 31418,
+      "sha256": "cedea9f4cccc747d3c54d1880f6434bdff1e6a9d1f1cfa5072d53d221aed1e56",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/engine/motion.js",
+      "bytes": 3826,
+      "sha256": "d895b4d0531fbd1126596e8a558801660edab305c7bfd2d0544dcb64c4e4ffcd",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/engine/paint.js",
+      "bytes": 11477,
+      "sha256": "90b342fc03a632aa192dc98debf2bcc2d6f8e33f5d3ffc2093360c1a90d65a71",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/engine/roman.js",
+      "bytes": 18980,
+      "sha256": "8d53a82332f8974289ccc07fef67ff42b1caee39c10f88480f56dab798b7a4bc",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/example/soldier/audio.py",
+      "bytes": 9194,
+      "sha256": "2384466df631d999e5f93550d8f5e26ce0b15a4092d8c703b19621eff1019b2e",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/example/soldier/stills.jpg",
+      "bytes": 406429,
+      "sha256": "8a6791234ec3cbe82291e7804b32626979391a729bac30780b198d1425e3cf96",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/example/soldier/story.js",
+      "bytes": 14033,
+      "sha256": "5ba77a6a909b84e69d19ea656a24bfc7cea33ef32ead14e748dd9e91eaa96322",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/tools/finish.sh",
+      "bytes": 888,
+      "sha256": "43672c85845dd6d4e84c77bde34f92fc2bc4170154a5545fd269ec9fed082bbc",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/tools/render.mjs",
+      "bytes": 2163,
+      "sha256": "ca0dbd27b5cd8b8e3cb6a97117d2c6b48b86451c40d9516dce06676579d792ba",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/tools/setup.sh",
+      "bytes": 2085,
+      "sha256": "799cff19c0b6f302970794e220cd6f250f1a7e5c59ed609f837e825eda91877e",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/tools/sheet.py",
+      "bytes": 516,
+      "sha256": "49090c5391cda0dc8b66522900684aac39ed50180e60228a7cd168c103037c04",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/tools/timing.py",
+      "bytes": 5983,
+      "sha256": "7bcb23376156d013a1c0255c2c7036eea16ada775444deb44f3368e4551eb450",
+      "storage": "committed"
+    },
+    {
+      "path": "kit/vendor/toon.ts",
+      "bytes": 54503,
+      "sha256": "ed6823daad4cc5cdb88a7215502af545fe621efc18d58ea175f7464cc02fd725",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/celyxi/detail_frames.jpg",
+      "bytes": 389801,
+      "sha256": "2e8c1635f5a1e26d64ed7963ed308ac9f9ca3ce1a29d022e10d8b1978615fae5",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/celyxi/sheet0.jpg",
+      "bytes": 761937,
+      "sha256": "7e10a01178f8a7a6e909b00cce910223321bca6f7a97930c1fb610ef707450d7",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/celyxi/sheet1.jpg",
+      "bytes": 651420,
+      "sha256": "121e42e1e88890a84ae02429b46760ae30cc3fc7abc7543ccba8c8452f284af4",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/celyxi/sheet2.jpg",
+      "bytes": 588706,
+      "sha256": "7899d28cbdc561f417a5004f09217226dca6dc8e1afbbc7361959f50a228a0fc",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/celyxi/sheet3.jpg",
+      "bytes": 583182,
+      "sha256": "4e017d75b1b3d7864e6f75db24288fd459f83d656d771615d4f91fc078fe60bb",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/CONTEXT.md",
+      "bytes": 4788,
+      "sha256": "01c9ea39ef3657207a5bc626485f09bb9c87dee25431126b2c2239a4a59159c5",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/characters.md",
+      "bytes": 48362,
+      "sha256": "789cee3f3c1bb77535fe3d32b68ac0e3c48555157b2b0423835f03311302203b",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/depth.md",
+      "bytes": 32449,
+      "sha256": "a523e8f12a8ba6f37230957ea6596cd66640366d6b61243db5ba535c17ca295f",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/grade.md",
+      "bytes": 27287,
+      "sha256": "451d6938af4f945afb55a107a4d6c1e90d5b2ae1a1ff8350f305a407b9acde38",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/lighting.md",
+      "bytes": 42547,
+      "sha256": "524389ee191a741aae0ea902ce1b55982c3afd861c73d31c8f5c5a8aeb490321",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/motion.md",
+      "bytes": 28092,
+      "sha256": "7b4b41b44f3dcdae9285a13ef589c6efd4f0353065e0e5c68acf2bc1964f25e8",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/outlines.md",
+      "bytes": 36391,
+      "sha256": "27133318848da6e1a74975b43da5ba90cc00e30b9d50c0bd89b94d8aa845b897",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/kit-reports/textures.md",
+      "bytes": 67164,
+      "sha256": "c4bc6266b3709548368df2b404a6970a570d9a4347ea405bd58bb3f7a75fe85a",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/chars.jpg",
+      "bytes": 209379,
+      "sha256": "2f782f72c9ef75c81a8905fc60c44af76b87097ff13a13d368db2824f074ce75",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/coaster_5s.jpg",
+      "bytes": 405853,
+      "sha256": "a9e06956f70f181cabfc08f8c0b64e0910f8ab9921fba8595660413caaec7212",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/coaster_sheet.jpg",
+      "bytes": 826733,
+      "sha256": "d0124a8d61ad8866983a22aed3422d7ffe06cfca6e07e3762ef5ce23aa77125f",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/aud.json",
+      "bytes": 14608,
+      "sha256": "ffcd21e718a90b3408ceb8fd6ec05461c76b8e1306761813f2a2d54d9b79813f",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/channel_views_2026-11-08.md",
+      "bytes": 1930,
+      "sha256": "428935c8f88091dfa5ca5af71a81425b7c11f92a66703202345727866305ab4b",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/pass2.json",
+      "bytes": 12714,
+      "sha256": "ea7e505a9c7e73940678a66c5f82ad65f38f666da978a816de7b06b4372f2f3b",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/scripts.txt",
+      "bytes": 22141,
+      "sha256": "a4f69f985e0eac6f281139ea08ade2f045f5bc17b4c38910b50f7fad3e433f57",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/sfx_desc.json",
+      "bytes": 37724,
+      "sha256": "4ccd45ec518d87b564af26e3611a0b9059288a37e66073e43e04c2833127e4d3",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/stats.json",
+      "bytes": 18307,
+      "sha256": "1c48c0731b72f35c52203562bc47415c26fada240e6e1868fd72fd6cb7d08ef8",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/data/trans.json",
+      "bytes": 28802,
+      "sha256": "a7d61353612917f12df4b18f43f29091851cf8520f8cd54a35d753e4c269af60",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/jar_21s.jpg",
+      "bytes": 395357,
+      "sha256": "e44a9bfc0131af91619935aa29273ef5bc0d53c643ae6fb1aa9488b870d9051b",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/jar_41s.jpg",
+      "bytes": 351182,
+      "sha256": "f6fd03f2ae30fc3024743d63e563c348d54795e5b0e5dba806a361ce15caf42a",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/jar_sheet.jpg",
+      "bytes": 942708,
+      "sha256": "626fbd5c3ed95aed69eeae5c681d3cdd86f2eb3dcfe36377483f7b201b56dd0e",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_How_a_Mirror_Rigged_a_Horse_Race_8.jpg",
+      "bytes": 471600,
+      "sha256": "f74065e9f667f298b0da026b135f195014aa9d08a30b0d5490617083b693154b",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_The_Ancient_Jar_That_Warned_an_Empire_20.5.jpg",
+      "bytes": 441138,
+      "sha256": "3da6c51beae7d71886d1180ebcebe38bb6fd3163e0237a0fd7070754385ee4b3",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_The_Burglar_Who_Only_Moved_Furniture_30.jpg",
+      "bytes": 326916,
+      "sha256": "bd814acaf2df61c5d6f5094125915eac6fd0338bf51d1513c36034edabafcd5e",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_The_Job_Nobody_Wants_in_Japan_10.jpg",
+      "bytes": 381739,
+      "sha256": "8bd0d76000a48f2ac54e54f117787cbb09a05b94fd2cd0d26092c658c6f4f37e",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_The_Pink_Prison_Cell_Experiment_24.jpg",
+      "bytes": 303931,
+      "sha256": "7e2cc6d9809f7bfec87a0bdbb0930dbc500dca6936b349bd5853dbaeb9cf9d89",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_The_Town_Built_Around_a_Button_33.jpg",
+      "bytes": 416548,
+      "sha256": "d82c0be7880f4a8098cfedd648921c902a8efe732c499a2cd9cd9d563d7d9b50",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_What_the_Grave_Bell_Really_Meant_14.jpg",
+      "bytes": 395847,
+      "sha256": "91eb2f966c8be3daf9065d5e6c204623e76e05351b153931470cb5e3f62cc290",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_Why_Perfect_Railroads_Don_t_Work_0.jpg",
+      "bytes": 443993,
+      "sha256": "9eaee0befc2402b92dda6750bac83226a9c7f5b24d96b7014baba65bc732a774",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_Why_Sailors_Carried_Storm_Oil_6.jpg",
+      "bytes": 459755,
+      "sha256": "e493e076c411aee176562eb71edad8740f84b1755ea5990d24894b9b95355077",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/d_Why_the_Second_Draw_Always_Wins_8.jpg",
+      "bytes": 373188,
+      "sha256": "236a06141ccb4cfaa31ca72ac17b13cd9a9051489b742b98aae4f1d1b56202df",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/endings.jpg",
+      "bytes": 810849,
+      "sha256": "4d78fa4babf43b66672b14b11d6b5f62617d98d4ba67d36dcdb18ec57300d837",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/hooks.jpg",
+      "bytes": 801971,
+      "sha256": "1a829e88f561ad52f5a57085d9ca7b78da8b0328efd7f92841429e38f71fc3d2",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_An_Unstoppable_Spear_vs_an_Unbreakable_Shield.jpg",
+      "bytes": 347587,
+      "sha256": "f8c49a66215c133b503a99f27a85a19896c4205392c3a192c6d3567f55f3b23f",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_He_Could_Spot_Winning_Tickets_Just_by_Looking.jpg",
+      "bytes": 569740,
+      "sha256": "657ea32bbf429d6f992caddcd54d2b4890c17d43af0403cf4c35c29a83e52873",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_How_a_Mirror_Rigged_a_Horse_Race.jpg",
+      "bytes": 560628,
+      "sha256": "ea6b06e5b4b24728a53d97640274583b71287fdc4e067494ef0718ddb48c38a6",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Levels_of_Pirate_Cannonballs.jpg",
+      "bytes": 477686,
+      "sha256": "fccaf08cbdeca33360673768d24459f3480822ad5d54f94416579cb2a773a7d8",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Ancient_Jar_That_Warned_an_Empire.jpg",
+      "bytes": 535360,
+      "sha256": "35060af7905b4e338042b0c54002dad95b373949fdec9cfcfe0bfee8721edf50",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Burglar_Who_Only_Moved_Furniture.jpg",
+      "bytes": 459415,
+      "sha256": "34d3a0d39d69a19c9bc2feaabf67868ba5392fa13460d1eacaeee1097df7addc",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Job_Nobody_Wants_in_Japan.jpg",
+      "bytes": 440105,
+      "sha256": "17a1f172c2b7c1927a9d8ae01db081d64423242a81ea4fcc0079486c841be6c7",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Pink_Prison_Cell_Experiment.jpg",
+      "bytes": 472609,
+      "sha256": "7611dd041e25d55bd515fa0fed386f79663ed7bf402800aeca8a453c6e88467f",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Scientists_Insane_Time_Test.jpg",
+      "bytes": 352858,
+      "sha256": "f89636470a5f8d08bdf3cad3f4fd8d345eed185486deb0b12940da27d6cfc806",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Town_Built_Around_a_Button.jpg",
+      "bytes": 503911,
+      "sha256": "21b2706e1e3584ea3ac344e5048e1aa5617d6854f65a01a197d8afb76d167ed6",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_The_Window_That_Breaks_Japans_Gambling_Law.jpg",
+      "bytes": 355781,
+      "sha256": "157e4064d0e24bb52e3a54c22ec2c9678b6313c61f99e246271e3a471c1787c7",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_This_Shape_Saved_Roller_Coasters.jpg",
+      "bytes": 483987,
+      "sha256": "fda41d1429cfd2c479afd25d31fb307c684835afbf2623fdbe559b4b4569cf76",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_What_the_Grave_Bell_Really_Meant.jpg",
+      "bytes": 453880,
+      "sha256": "eb3df66622d97e4f1f8bb8aef12784486ab93d59cacee11fa0606f3e51cb5f56",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Why_Cashiers_Keep_Winning_The_Lottery.jpg",
+      "bytes": 479045,
+      "sha256": "2bddbafecca03f50e22cc7771718ee95c57719f4be0cf4a4f0331d466c0f6945",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Why_Humans_Cant_Pick_Random_Numbers.jpg",
+      "bytes": 398012,
+      "sha256": "f69b4583f0087ec937e18e73b789537cd6007524fbde9ad4b40e8b86089d56ff",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Why_Perfect_Railroads_Don_t_Work.jpg",
+      "bytes": 534281,
+      "sha256": "135c5fb20d12646d1470cd029c0c240a41027316cc487e864c2fcd12aaa509fc",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Why_Sailors_Carried_Storm_Oil.jpg",
+      "bytes": 518994,
+      "sha256": "d8d3a4421ef0e45471fac1dc37fbd2291f02d819569da30470f1e866998c86f5",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Why_the_Second_Draw_Always_Wins.jpg",
+      "bytes": 410212,
+      "sha256": "4a658291a0fd1eaa9d3e5a06394b07311b4a73a231b4cca1c75ab6b4f50c74b4",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/ov_Your_Brains_Secret_Idea_Zone.jpg",
+      "bytes": 255388,
+      "sha256": "e4abf6b88c5004aff32243321456d28f2f37d904baeb825f136d720019c540b0",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/tr_How_a_Mirror.jpg",
+      "bytes": 76561,
+      "sha256": "44bd3fdf2ad2228f77499f72a94646137c877c6ebb5b2b2716151bfeaeb878d3",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/tr_Levels_of_Pi.jpg",
+      "bytes": 81259,
+      "sha256": "15ea8e1abc80eba588f63fe097ad565e526d4e16454e111c4e3d01da8b2d3ee7",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/tr_The_Job_Nobo.jpg",
+      "bytes": 68796,
+      "sha256": "e91291723cfb75a5b9fbd76eeb54821730267ee8ca81c27b19193e6972670ee1",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/tr_The_Town_Bui.jpg",
+      "bytes": 80199,
+      "sha256": "790f5dbd817367a373e336a21d328124b527aa83b490a55734332c7b8b75bdcd",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/tr_What_the_Gra.jpg",
+      "bytes": 62374,
+      "sha256": "0cdbe5c18b901ec05d14d75d045325417333a687a26274dd8b4787c93ecece23",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/tr_Why_Perfect_.jpg",
+      "bytes": 46058,
+      "sha256": "85e42f65251c4db2bc42b190f3b1a80568aa8c777df257595ac991e15f3c54eb",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/transitions.jpg",
+      "bytes": 411895,
+      "sha256": "20229a804634e0c5d514323ed74405efc5066e62d982c67fa132980cbf0fd557",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/ricks-study/sheets/yousee.jpg",
+      "bytes": 791706,
+      "sha256": "437d3245aa8ed01b69e1c327b34c58b4f04c2e4bffc7c555c8a8351fc73063d0",
+      "storage": "committed"
+    },
+    {
+      "path": "reference/triple_hook_transcript.txt",
+      "bytes": 3126,
+      "sha256": "e0ba93ff814251b92ea249df531a07875793a80dbc1d078811b4bb55d7a96946",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/RENDER.bat",
+      "bytes": 1142,
+      "sha256": "ca62096fa56695f143598dada56ea6615d99509c161b4a8f9bbed97b02c9a988",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/build_toon.py",
+      "bytes": 1081,
+      "sha256": "25f56def8cc759de74e515055244bc143526cda65f17465424b1e926d87c18e1",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/captions.py",
+      "bytes": 2156,
+      "sha256": "80456db38022e26ebe441c04d88df2a283648f5ea676970200af06c3671faa71",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/fonts/LilitaOne.ttf",
+      "bytes": 24368,
+      "sha256": "9b35536279997b0147a6727dcfe611bd2d9b2331ffc07a18d87b4dc9c40c92e9",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/new_project.py",
+      "bytes": 1330,
+      "sha256": "c3b4f1ffae4c5ab19f4b38e633c18c9831668dba004ad74e628900795e60bce8",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/package.json",
+      "bytes": 73,
+      "sha256": "2b7e31b88f5d782a67bc4d81d322b8c098197fcd1d6699801ef133aa88f96297",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/render.mjs",
+      "bytes": 2163,
+      "sha256": "ca0dbd27b5cd8b8e3cb6a97117d2c6b48b86451c40d9516dce06676579d792ba",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/render_pc.mjs",
+      "bytes": 2544,
+      "sha256": "a00f1438994c68278649b1323994bd38b9fea83e7f7fd202ef5e18ba073491e0",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/sheet.py",
+      "bytes": 516,
+      "sha256": "49090c5391cda0dc8b66522900684aac39ed50180e60228a7cd168c103037c04",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/aud.py",
+      "bytes": 2366,
+      "sha256": "433db4d295f43d70fd3f7bfcba7b7c2a3277edc52d2ddcf1f058d3d2ac87dbb7",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/motion.py",
+      "bytes": 2817,
+      "sha256": "43e96a4cfc1c6d2f34e9ab8026ba78415291f1d3f659c74a85633db005b3cca8",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/pass2.py",
+      "bytes": 6267,
+      "sha256": "71c9cf86f3777d7536594c101801a106980d372bc6ac8c66cf10451746d4e29e",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/qa_motion.py",
+      "bytes": 2968,
+      "sha256": "2a9cb38fd07fbda5fe121607605302440bf538a9fe570da159f5abe779e405df",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/stats.py",
+      "bytes": 4335,
+      "sha256": "19ade2bca75a6b9a14c3f0075721b141c8cfacf6ae34415567d792023922d099",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/trans.py",
+      "bytes": 1519,
+      "sha256": "ab0301acbe758c827245d27903961876fec6aa0b679e48dfc0c404472a5ead0c",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/study/transcribe.py",
+      "bytes": 830,
+      "sha256": "f6fab7561a8448012d179c6e47ef2c714cd8981a23fe8b23ef57a22a5f0cc2c5",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/tighten_voice.py",
+      "bytes": 2162,
+      "sha256": "5f0d395e66bc944194408f4e53a629575748f744ed06f25e8d5b8d33056af626",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/timing.py",
+      "bytes": 5983,
+      "sha256": "7bcb23376156d013a1c0255c2c7036eea16ada775444deb44f3368e4551eb450",
+      "storage": "committed"
+    },
+    {
+      "path": "tools/tts.py",
+      "bytes": 2135,
+      "sha256": "884e6a5bcbdd44bcaef76135a6238e4ebdd81ecdd3a2303ef222962013a8409f",
+      "storage": "committed"
+    }
+  ]
+}

@@ -33,3 +33,7 @@ Remotion has its own license terms; do not describe it as MIT. Check [current li
 ## Bundled painted-character route
 
 `painted-character-motion` is an original optional SVG kit with five scene types and measured narration timing. Generate its picture using the existing HTML motion renderer, then import that picture through studio_loop.py for narration, captions and QC. It is not hand-painted footage, anatomical motion capture, phoneme lip sync or a general scene generator. VoiceStudio is an integrated opt-in dialogue adapter, tested with local HTTP tone fixtures; no actual voice quality is established by those tests.
+
+## Bundled Ricks Clips style route
+
+`ricksclips-style` is the Ricks Clips Style Kit by @caesarscales (MIT), vendored whole in `.claude/skills/ricksclips-style/` (owner request, 2026-12-13). It makes vertical character Shorts: 2D bean-head canvas characters acting inside an inked three.js (or Blender) world, one continuous camera flight, word-timed captions, with a home-PC render through `tools/RENDER.bat`. Render the picture with the kit, then import it through studio_loop.py like any render-import backend, with `picture_provenance` naming the kit and the original cast. Its `tools/study/qa_motion.py` is an extra motion check, never a replacement for `qc_video.py`. Its default ElevenLabs voice, 40–65 s length and "never an explainer" rule give way to the channel rules; read its `SKILL.md`. Its Node, Playwright, Whisper and study-tool dependencies are not installed by this repo, and nothing has been render-tested here yet.

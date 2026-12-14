@@ -1,2 +1,4 @@
 # Shell scripts keep LF endings; with CRLF, bash on Windows stops with "command not found" errors.
 *.sh text eol=lf
+# Windows batch files in the Ricks Clips kit keep CRLF endings, as cmd.exe expects.
+*.bat text eol=crlf
